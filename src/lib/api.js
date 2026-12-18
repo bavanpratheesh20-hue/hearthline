@@ -1,0 +1,89 @@
+import { MAIN_URL, LOGIN_URL } from './config'
+
+async function post(url, body) {
+  let res
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new Error('network')
+  }
+  const text = await res.text()
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!text) return null
+  try { return JSON.parse(text) } catch { return text }
+}
+
+// Gemini replies come back as text that holds JSON, sometimes in ``` fences.
+export function parseAiText(text) {
+  if (typeof text !== 'string') return text
+  const clean = text.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim()
+  try { return JSON.parse(clean) } catch { return clean }
+}
+
+// Turn any backend reply into plain data.
+export function unwrap(json) {
+  if (json == null) return null
+  if (Array.isArray(json)) {
+    if (json.length === 1) return unwrap(json[0])
+    return json.map(unwrap)
+  }
+  if (typeof json !== 'object') return parseAiText(json)
+  if (json.content?.parts) return parseAiText(json.content.parts.map(p => p.text || '').join(''))
+  if (json.candidates?.[0]?.content?.parts) return unwrap(json.candidates[0])
+  if ('body' in json && ('statusCode' in json || Object.keys(json).length <= 2)) return json.body
+  if (json.data !== undefined && Object.keys(json).length === 1) return unwrap(json.data)
+  if (typeof json.content === 'string') return parseAiText(json.content)
+  if (typeof json.text === 'string') return parseAiText(json.text)
+  return json
+}
+
+// Reads are safe to repeat, so try once more if the backend times out.
+async function read(url, body) {
+  try { return await post(url, body) } catch { return post(url, body) }
+}
+
+const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
+
+export const api = {
+  async login(email, password) {
+    const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
+    return rows[0] || null
+  },
+  async residents() {
+    return asList(unwrap(await read(MAIN_URL, { action: 'resident_list' })))
+  },
+  async resident(resident_id) {
+    return asList(unwrap(await read(MAIN_URL, { action: 'resident_list', data: { resident_id } })))[0] || null
+  },
+  async addResident(data) {
+    return unwrap(await post(MAIN_URL, { action: 'resident', data }))
+  },
+  async tasks(assigned_worker_id) {
+    return asList(unwrap(await read(MAIN_URL, { action: 'task', operation: 'list', data: { assigned_worker_id } })))
+  },
+  async addTask(data) {
+    return unwrap(await post(MAIN_URL, { action: 'task', operation: 'create', data }))
+  },
+  async updateTask(task_id, status) {
+    return unwrap(await post(MAIN_URL, { action: 'task', operation: 'update', data: { task_id, status } }))
+  },
+  async reassignTask(task_id, new_worker_id, reason) {
+    return unwrap(await post(MAIN_URL, { action: 'task', operation: 'reassign', data: { task_id, new_worker_id, reason } }))
+  },
+  async incident(data, language) {
+    return unwrap(await post(MAIN_URL, { action: 'incident', language, data }))
+  },
+  async claim(data, language) {
+    return unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data }))
+  },
+  async compliance() {
+    return asList(unwrap(await read(MAIN_URL, { action: 'compliance' })))
+  },
+  async report(language) {
+    return unwrap(await post(MAIN_URL, { action: 'report', language }))
+  },
+}

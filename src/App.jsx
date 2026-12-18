@@ -1,0 +1,37 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './lib/auth'
+import Layout from './components/Layout'
+import Landing from './pages/Landing'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import Residents from './pages/Residents'
+import Tasks from './pages/Tasks'
+import Incidents from './pages/Incidents'
+import Claims from './pages/Claims'
+import Compliance from './pages/Compliance'
+import Reports from './pages/Reports'
+
+function Private({ children }) {
+  const { user } = useAuth()
+  return user ? children : <Navigate to="/login" replace />
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/app" element={<Private><Layout /></Private>}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="residents" element={<Residents />} />
+        <Route path="tasks" element={<Tasks />} />
+        <Route path="incidents" element={<Incidents />} />
+        <Route path="claims" element={<Claims />} />
+        <Route path="compliance" element={<Compliance />} />
+        <Route path="reports" element={<Reports />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
