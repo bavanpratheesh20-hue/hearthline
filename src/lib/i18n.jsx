@@ -176,6 +176,39 @@ Object.assign(ta, {
   noneIfNone: 'இல்லையெனில் "None" என்று எழுதவும்', impactHint: 'விழுதல், காயங்களுக்குக் கட்டாயம்',
 })
 
+Object.assign(en, {
+  lpHeadA: 'The heartbeat of', lpHeadB: 'your care home.',
+  lpSub: 'Hearthline keeps every resident, every carer and every task in one calm rhythm, with AI that checks the details and speaks Tamil too.',
+  getStarted: 'Get started', seeDay: 'See a day with Hearthline',
+  lpFeatKick: 'What it does', lpFeatTitle: 'Everything your team handles, in one rhythm',
+  dayKick: 'A day at the care home', dayTitle: 'From the first medicine to the last check',
+  d1t: '7:00 AM · Morning round', d1d: 'Anita opens her shift. Her checklist says “Give insulin to Lakshmi”. She taps it, and it turns green.',
+  d2t: '2:00 PM · A small fall', d2d: 'Rajan slips in the dining hall. Anita reports it in under a minute, and the AI lists what is missing and what to do next.',
+  d3t: '9:00 PM · All done', d3d: 'The admin sees every task finished and reads the AI summary of the day, in English or Tamil.',
+  pInsulin: 'Give insulin to Lakshmi', pBp: 'BP check · Meena', pWalk: 'Evening walk · Rajan',
+  pFall: 'Fall · Dining hall', pAiNext: 'Next: doctor review in 24h', pAiMissing: 'Missing: who saw it',
+  pAllDone: 'All done for today', pSummary: 'A calm day. 12 tasks done, 1 fall reviewed.',
+  numKick: 'In numbers', n1: 'tasks tracked in the demo home', n2: 'incident reviewed by AI in seconds', n3: 'languages, switch any time', n4: 'place for the whole team',
+  tamilKick: 'Made for Tamil Nadu', tamilTitle: 'One tap, and the whole app speaks Tamil', tamilSub: 'Staff read the screen, and the AI replies, in the language they are most at ease with.',
+  endTitle: 'Bring warmth to your care home', endSub: 'Sign in with the staff account your care home gave you.',
+})
+Object.assign(ta, {
+  lpHeadA: 'உங்கள் பராமரிப்பு இல்லத்தின்', lpHeadB: 'இதயத்துடிப்பு.',
+  lpSub: 'ஒவ்வொரு குடியிருப்பாளர், ஒவ்வொரு பராமரிப்பாளர், ஒவ்வொரு பணியும் ஒரே அமைதியான தாளத்தில். விவரங்களைச் சரிபார்க்கும், தமிழும் பேசும் AI உடன்.',
+  getStarted: 'தொடங்குங்கள்', seeDay: 'Hearthline உடன் ஒரு நாள்',
+  lpFeatKick: 'என்ன செய்கிறது', lpFeatTitle: 'உங்கள் குழுவின் அனைத்துப் பணிகளும், ஒரே தாளத்தில்',
+  dayKick: 'பராமரிப்பு இல்லத்தில் ஒரு நாள்', dayTitle: 'முதல் மருந்திலிருந்து கடைசி சரிபார்ப்பு வரை',
+  d1t: 'காலை 7:00 · காலைச் சுற்று', d1d: 'அனிதா தன் பணிநேரத்தைத் தொடங்குகிறார். “லக்ஷ்மிக்கு இன்சுலின்” என்ற பணியைத் தட்டுகிறார், அது பச்சையாகிறது.',
+  d2t: 'மதியம் 2:00 · சிறு விழுதல்', d2d: 'சாப்பாட்டு அறையில் ராஜன் வழுக்கி விழுகிறார். அனிதா ஒரு நிமிடத்தில் பதிவு செய்கிறார்; AI விடுபட்டவற்றையும் அடுத்த படிகளையும் சொல்கிறது.',
+  d3t: 'இரவு 9:00 · அனைத்தும் முடிந்தது', d3d: 'நிர்வாகி அனைத்துப் பணிகளும் முடிந்ததைக் காண்கிறார், அன்றைய AI சுருக்கத்தைத் தமிழில் படிக்கிறார்.',
+  pInsulin: 'லக்ஷ்மிக்கு இன்சுலின்', pBp: 'இரத்த அழுத்தம் · மீனா', pWalk: 'மாலை நடை · ராஜன்',
+  pFall: 'விழுதல் · சாப்பாட்டு அறை', pAiNext: 'அடுத்து: 24 மணிக்குள் மருத்துவர்', pAiMissing: 'விடுபட்டது: யார் பார்த்தார்',
+  pAllDone: 'இன்றைய பணிகள் முடிந்தன', pSummary: 'அமைதியான நாள். 12 பணிகள், 1 விழுதல் ஆய்வு.',
+  numKick: 'எண்களில்', n1: 'மாதிரி இல்லத்தில் கண்காணிக்கப்பட்ட பணிகள்', n2: 'நொடிகளில் AI ஆய்வு செய்த சம்பவம்', n3: 'மொழிகள், எப்போதும் மாற்றலாம்', n4: 'முழுக் குழுவுக்கும் ஒரே இடம்',
+  tamilKick: 'தமிழ்நாட்டுக்காக', tamilTitle: 'ஒரு தட்டு, முழுச் செயலியும் தமிழில்', tamilSub: 'ஊழியர்கள் தங்களுக்கு எளிதான மொழியில் திரையையும் AI பதில்களையும் படிக்கலாம்.',
+  endTitle: 'உங்கள் இல்லத்துக்கு அன்பைக் கொண்டு வாருங்கள்', endSub: 'உங்கள் இல்லம் வழங்கிய ஊழியர் கணக்கில் உள்நுழையவும்.',
+})
+
 const dict = { en, ta }
 const LangCtx = createContext(null)
 
