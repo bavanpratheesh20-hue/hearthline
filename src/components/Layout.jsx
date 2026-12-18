@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import LangToggle from './LangToggle'
+import HearthLine from './HearthLine'
+import Sos from './Sos'
+import { useTheme } from '../lib/theme'
+import { initials as toInitials } from '../lib/risk'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 
@@ -22,12 +26,16 @@ export default function Layout() {
   const { user, isAdmin, signOut } = useAuth()
   const { t } = useLang()
   const nav = useNavigate()
+  const loc = useLocation()
   const [open, setOpen] = useState(false)
+  const [theme, setTheme] = useTheme()
   const items = ['dashboard', 'residents', 'tasks', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : [])]
-  const initials = (user?.full_name || '?').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase()
+  const initials = toInitials(user?.full_name)
+  const page = loc.pathname.split('/')[2] || 'dashboard'
+  const idx = Math.max(0, items.indexOf(page))
 
   return (
-    <div className="shell">
+    <div className="shell" data-theme={theme}>
       <aside className={`side ${open ? 'open' : ''}`}>
         <div className="side-top">
           <Logo light size={30} />
@@ -48,10 +56,17 @@ export default function Layout() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <div />
-          <LangToggle />
+          <HearthLine index={idx} count={items.length} routeKey={page} />
+          <div className="topbar-right">
+            <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>
+              <span className={theme === 'dark' ? 'on' : ''}>☾ {t('themeDark')}</span>
+              <span className={theme === 'light' ? 'on' : ''}>☀ {t('themeLight')}</span>
+            </button>
+            <LangToggle />
+          </div>
         </header>
-        <main className="content"><Outlet /></main>
+        <main className="content" key={page}><Outlet /></main>
+        <Sos />
       </div>
     </div>
   )

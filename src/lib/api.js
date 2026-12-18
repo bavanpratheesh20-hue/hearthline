@@ -84,6 +84,6 @@ export const api = {
     return asList(unwrap(await read(MAIN_URL, { action: 'compliance' })))
   },
   async report(language) {
-    return unwrap(await post(MAIN_URL, { action: 'report', language }))
+    return unwrap(await read(MAIN_URL, { action: 'report', language }))
   },
 }

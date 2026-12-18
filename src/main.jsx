@@ -6,6 +6,9 @@ import { AuthProvider } from './lib/auth'
 import { LangProvider } from './lib/i18n'
 import './styles.css'
 
+// After a failed submit, outline the fields that still need filling in.
+document.addEventListener('invalid', e => e.target.form?.classList.add('tried'), true)
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

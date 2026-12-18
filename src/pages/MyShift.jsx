@@ -1,0 +1,115 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { useLang } from '../lib/i18n'
+import { useLoad } from '../lib/useLoad'
+import { loadTasks, isDone, isOverdue, sortTasks } from '../lib/tasks'
+import { ErrorBox, Loading, Pill, Toast } from '../components/ui'
+import Greeting from '../components/Greeting'
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+// Mobile-first home for caregivers: today's checklist with big buttons.
+export default function MyShift() {
+  const { user } = useAuth()
+  const { t } = useLang()
+  const list = useLoad(() => loadTasks(user, false), [user?.worker_id])
+  const residents = useLoad(() => api.residents(), [])
+  const who = id => (residents.data || []).find(r => r.resident_id === id)?.full_name || id
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState(null)
+  const [toast, setToast] = useState('')
+  const [party, setParty] = useState(false)
+  const wasOpen = useRef(null)
+
+  const today = iso(new Date())
+  const all = sortTasks(list.data || [])
+  const shift = all.filter(x => x.due_date <= today && (!isDone(x) || x.due_date === today))
+  const upcoming = all.filter(x => x.due_date > today && !isDone(x)).slice(0, 5)
+  const done = shift.filter(isDone).length
+  const openCount = shift.length - done
+  const allDone = !list.loading && !list.error && all.length > 0 && openCount === 0
+
+  // Celebrate when the last open task gets ticked off.
+  useEffect(() => {
+    if (list.loading) return
+    if (wasOpen.current > 0 && openCount === 0) { setParty(true); setTimeout(() => setParty(false), 4000) }
+    wasOpen.current = openCount
+  }, [openCount, list.loading])
+
+  async function set(x, status) {
+    setBusy(x.task_id); setErr(null)
+    try {
+      await api.updateTask(x.task_id, status)
+      list.setData((list.data || []).map(y => y.task_id === x.task_id ? { ...y, status } : y))
+      setToast(t('taskUpdated')); setTimeout(() => setToast(''), 2500)
+    } catch (e) { setErr(e) } finally { setBusy('') }
+  }
+
+  const pct = shift.length ? Math.round((done / shift.length) * 100) : 0
+  return (
+    <div className="stack shift">
+      <section className="hero-card rise">
+        <Greeting name={user?.full_name?.split(' ')[0]} sub={t('myShift')} />
+        {!list.loading && shift.length > 0 && (
+          <div className="shift-bar" aria-label={`${done} / ${shift.length} ${t('shiftProgress')}`}>
+            <div className="shift-track"><span style={{ width: `${pct}%` }} /></div>
+            <span><b>{done} / {shift.length}</b> <span className="muted">{t('shiftProgress')}</span></span>
+          </div>
+        )}
+      </section>
+      <Toast msg={toast} />
+      <ErrorBox error={err} />
+
+      {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : allDone ? (
+        <section className={`panel all-done rise ${party ? 'party' : ''}`}>
+          {party && <div className="confetti" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
+          <span className="done-heart" aria-hidden="true">♥</span>
+          <h2>{t('allDoneTitle')}</h2>
+          <p className="muted">{t('allDoneSub')}</p>
+        </section>
+      ) : shift.length === 0 && upcoming.length === 0 ? (
+        <p className="panel empty">{t('noTasksShift')}</p>
+      ) : (
+        <section className="stack">
+          <h2 className="sec-title">{t('todayAndOverdue')}</h2>
+          <ul className="checklist">
+            {shift.map((x, i) => {
+              const d = isDone(x), late = isOverdue(x), prog = (x.status || '').toLowerCase() === 'in progress'
+              return (
+                <li key={x.task_id} className={`check-item rise ${d ? 'is-done' : ''} ${late ? 'is-late' : ''}`} style={{ '--i': i }}>
+                  <button className="tick" disabled={d || busy === x.task_id} onClick={() => set(x, 'Completed')} aria-label={t('markDone')}>{d ? '✓' : busy === x.task_id ? '…' : ''}</button>
+                  <div className="check-body">
+                    <b>{x.task_title || x.task_description || x.task_id}</b>
+                    <small>{x.due_time?.slice(0, 5)} · {who(x.resident_id)}{x.description ? ` · ${x.description}` : ''}</small>
+                  </div>
+                  <div className="check-side">
+                    {d ? <Pill kind="ok">{t('completed')}</Pill> : late ? <Pill kind="bad">{t('overdue')}</Pill> : prog ? <Pill kind="info">{t('inProgress')}</Pill> : null}
+                    {!d && !prog && <button className="btn btn-soft btn-sm" disabled={busy === x.task_id} onClick={() => set(x, 'In Progress')}>{t('start')}</button>}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {!list.loading && upcoming.length > 0 && (
+        <section className="stack">
+          <h2 className="sec-title">{t('upcoming')}</h2>
+          <ul className="checklist soft">
+            {upcoming.map(x => (
+              <li key={x.task_id} className="check-item">
+                <span className="tick ghost" />
+                <div className="check-body"><b>{x.task_title || x.task_id}</b><small>{x.due_date} {x.due_time?.slice(0, 5)} · {who(x.resident_id)}</small></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Link to="/app/incidents" className="report-fab">△ {t('reportIncident')}</Link>
+    </div>
+  )
+}

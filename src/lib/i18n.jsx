@@ -126,6 +126,56 @@ const ta = {
   adminOnly: 'இந்தப் பக்கம் நிர்வாகிகளுக்கு மட்டும்.',
 }
 
+// Added in the redesign.
+Object.assign(en, {
+  openTasksTile: 'Open tasks', incidentsLogged: 'Incidents logged', alerts: 'Alerts', claimsFiled: 'Claims filed',
+  homeAtGlance: 'Your home at a glance', liveNow: 'Live',
+  readInTamil: 'Read in தமிழ்', readInEnglish: 'Read in English', aiNoteCard: 'A note from your AI assistant',
+  taskProgress: 'Task progress', tasksThisWeek: 'Tasks this week', doneLabel: 'Done', openLabel: 'Open',
+  chartTableView: 'Show as table', chartHint: 'Counted from the tasks of all staff, by due date.',
+  incidentChartSoon: 'Incident trends will appear once the backend can list past incidents.',
+  riskHigh: 'High attention', riskMed: 'Watch', riskLow: 'Steady', riskGuide: 'Colour guide (estimated from the record)',
+  careTimeline: 'Care timeline', admitted: 'Admitted to the home', taskDue: 'Task due', taskDone: 'Task completed',
+  incidentLogged: 'Incident reported', claimLogged: 'Claim filed', fromThisDevice: 'recorded on this device',
+  timelineEmpty: 'Nothing on the timeline yet.', timelineNote: 'Incidents and claims show here once filed from this app.', profile: 'Profile',
+  myShift: 'My shift', shiftProgress: 'done today', todayAndOverdue: 'Today and overdue', upcoming: 'Coming up',
+  allDoneTitle: 'All done for today!', allDoneSub: 'Every task is finished. Thank you for the care you gave today.',
+  noTasksShift: 'No tasks for you yet.',
+  sos: 'SOS', sosTitle: 'Emergency alert', sosPreview: 'Preview', sosType: 'What is happening?',
+  sosMedical: 'Medical emergency', sosFall: 'Serious fall', sosFire: 'Fire or smoke', sosMissing: 'Resident missing',
+  sosWhere: 'Where?', sosSend: 'Send alert to all staff', sosSentTitle: 'Alert ready',
+  sosSentSub: 'In the full version this will ring every staff phone on shift. The emergency alerts feature is coming next.',
+  themeDark: 'Deep Sea', themeLight: 'Aqua Mist', themeLabel: 'Theme',
+  requiredNote: 'Fields marked * are required.', recordSaved: 'Saved', recordId: 'Record ID',
+  receiptFor: 'Report for', amountTooBig: 'Please check the amount.',
+  phoneHint: '10-digit mobile number', minChars: 'Please write at least a short sentence (15 characters).',
+  noneIfNone: 'type "None" if none', impactHint: 'required for falls and injuries',
+})
+Object.assign(ta, {
+  openTasksTile: 'திறந்த பணிகள்', incidentsLogged: 'பதிவான சம்பவங்கள்', alerts: 'எச்சரிக்கைகள்', claimsFiled: 'கோரிக்கைகள்',
+  homeAtGlance: 'உங்கள் இல்லம் ஒரே பார்வையில்', liveNow: 'நேரலை',
+  readInTamil: 'தமிழில் படிக்க', readInEnglish: 'Read in English', aiNoteCard: 'உங்கள் AI உதவியாளரின் குறிப்பு',
+  taskProgress: 'பணி முன்னேற்றம்', tasksThisWeek: 'இந்த வாரப் பணிகள்', doneLabel: 'முடிந்தது', openLabel: 'நிலுவை',
+  chartTableView: 'அட்டவணையாகக் காட்டு', chartHint: 'அனைத்து ஊழியர்களின் பணிகள், கெடு தேதிப்படி.',
+  incidentChartSoon: 'பழைய சம்பவங்களைப் பட்டியலிடும் வசதி வந்தவுடன் சம்பவப் போக்கு இங்கே தெரியும்.',
+  riskHigh: 'அதிக கவனம்', riskMed: 'கவனிக்கவும்', riskLow: 'நிலையானது', riskGuide: 'வண்ண வழிகாட்டி (பதிவிலிருந்து மதிப்பீடு)',
+  careTimeline: 'பராமரிப்பு காலவரிசை', admitted: 'இல்லத்தில் சேர்க்கப்பட்டார்', taskDue: 'பணி கெடு', taskDone: 'பணி முடிந்தது',
+  incidentLogged: 'சம்பவம் பதிவு', claimLogged: 'கோரிக்கை பதிவு', fromThisDevice: 'இந்தச் சாதனத்தில் பதிவு',
+  timelineEmpty: 'காலவரிசையில் இன்னும் எதுவும் இல்லை.', timelineNote: 'இந்தச் செயலியில் பதிவு செய்த சம்பவங்களும் கோரிக்கைகளும் இங்கே தெரியும்.', profile: 'விவரம்',
+  myShift: 'என் பணிநேரம்', shiftProgress: 'இன்று முடிந்தது', todayAndOverdue: 'இன்றும் தாமதமானவையும்', upcoming: 'வரவிருப்பவை',
+  allDoneTitle: 'இன்றைய பணிகள் அனைத்தும் முடிந்தன!', allDoneSub: 'எல்லாப் பணிகளும் முடிந்தன. இன்று நீங்கள் அளித்த அன்பான பராமரிப்புக்கு நன்றி.',
+  noTasksShift: 'உங்களுக்கு இன்னும் பணிகள் இல்லை.',
+  sos: 'SOS', sosTitle: 'அவசர எச்சரிக்கை', sosPreview: 'முன்னோட்டம்', sosType: 'என்ன நடக்கிறது?',
+  sosMedical: 'மருத்துவ அவசரம்', sosFall: 'கடுமையான விழுதல்', sosFire: 'தீ அல்லது புகை', sosMissing: 'குடியிருப்பாளர் காணவில்லை',
+  sosWhere: 'எங்கே?', sosSend: 'அனைத்து ஊழியர்களுக்கும் அனுப்பு', sosSentTitle: 'எச்சரிக்கை தயார்',
+  sosSentSub: 'முழு பதிப்பில் இது பணியில் உள்ள அனைவரின் கைப்பேசியிலும் ஒலிக்கும். அவசர எச்சரிக்கை வசதி அடுத்து வருகிறது.',
+  themeDark: 'Deep Sea', themeLight: 'Aqua Mist', themeLabel: 'தோற்றம்',
+  requiredNote: '* குறியிட்டவை கட்டாயம்.', recordSaved: 'சேமிக்கப்பட்டது', recordId: 'பதிவு எண்',
+  receiptFor: 'யாருக்கான பதிவு', amountTooBig: 'தொகையைச் சரிபார்க்கவும்.',
+  phoneHint: '10 இலக்க கைப்பேசி எண்', minChars: 'குறைந்தது ஒரு சிறு வாக்கியம் எழுதவும் (15 எழுத்துகள்).',
+  noneIfNone: 'இல்லையெனில் "None" என்று எழுதவும்', impactHint: 'விழுதல், காயங்களுக்குக் கட்டாயம்',
+})
+
 const dict = { en, ta }
 const LangCtx = createContext(null)
 
