@@ -1,0 +1,141 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+
+const en = {
+  tagline: 'The warm heart of your care home, connected.',
+  staffLogin: 'Staff login', seeFeatures: 'See features', features: 'Features', howItWorks: 'How it works',
+  kicker: 'Care home operations, made simple',
+  heroTitleA: 'The warm heart of your care home,', heroTitleB: 'connected.',
+  heroSub: 'Hearthline links every carer, task and alert in one calm place. Know who needs what, who is doing it, and what needs attention today.',
+  trust1: 'English and தமிழ்', trust2: 'AI-assisted reviews', trust3: 'Secure staff accounts',
+  featTitle: 'Everything your team handles, in one place',
+  featLead: 'Built for busy care staff: big clear text, simple steps, and colours that tell you at a glance what is fine and what is urgent.',
+  f1t: 'Resident records', f1d: 'Profiles, care needs and history for every resident.',
+  f2t: 'Tasks and deadlines', f2d: 'Assign, track and reassign care tasks so nothing slips.',
+  f3t: 'AI incident and claim review', f3d: 'Report an incident or claim and get a clear AI summary, in English or Tamil.',
+  f4t: 'Compliance alerts', f4d: 'See overdue checks before they become problems.',
+  f5t: 'Smart reports', f5d: 'One-click AI summary of your care home for managers.',
+  s1t: '1. Log in', s1d: 'Each carer and admin signs in with their own account.',
+  s2t: '2. See your day', s2d: 'Tasks, residents and alerts wait on one dashboard.',
+  s3t: '3. Act and record', s3d: 'Complete tasks, report incidents and file claims in a few taps.',
+  ready: 'Ready to start your shift?', readySub: 'Sign in with the staff account your care home gave you.',
+  footer: 'Care home operations',
+
+  welcomeBack: 'Welcome back', loginSub: 'Sign in to your Hearthline staff account.',
+  email: 'Email', password: 'Password', signIn: 'Sign in', signingIn: 'Signing in…',
+  badLogin: 'Email or password is not correct.', demoAccounts: 'Demo accounts', backHome: '← Back to home',
+
+  dashboard: 'Dashboard', residents: 'Residents', tasks: 'Tasks', incidents: 'Incidents', claims: 'Claims',
+  compliance: 'Compliance', reports: 'Reports', logout: 'Log out',
+  goodMorning: 'Good morning', goodAfternoon: 'Good afternoon', goodEvening: 'Good evening',
+  totalResidents: 'Residents', totalIncidents: 'Incidents', totalClaims: 'Claims',
+  pendingTasks: 'Pending tasks', overdueTasks: 'Overdue tasks', complianceIssues: 'Compliance issues',
+  aiSummary: 'AI summary', myTasks: 'My tasks', openTasks: 'Open tasks', quickActions: 'Quick actions',
+  noTasks: 'No tasks right now.', viewAll: 'View all', overdueAlert: 'compliance items overdue', allClear: 'All compliance checks are up to date.',
+
+  loading: 'Loading…', retry: 'Try again', error: 'Something went wrong. Please try again.',
+  networkError: 'Cannot reach the server. Check your internet and try again.',
+  save: 'Save', saving: 'Saving…', cancel: 'Cancel', submit: 'Submit', close: 'Close', refresh: 'Refresh', saved: 'Saved',
+  search: 'Search…', optional: 'optional', required: 'Required',
+
+  addResident: 'Add resident', fullName: 'Full name', age: 'Age', gender: 'Gender', male: 'Male', female: 'Female', other: 'Other',
+  emergencyContact: 'Emergency contact', admissionDate: 'Admission date', medicalConditions: 'Medical conditions',
+  allergies: 'Known allergies', medication: 'Medication details', careNeeds: 'Care requirements', notes: 'Additional notes',
+  noResidents: 'No residents yet.', residentId: 'Resident ID', years: 'yrs', details: 'Details', residentAdded: 'Resident added.',
+
+  addTask: 'New task', taskTitle: 'Task', description: 'Description', priority: 'Priority', high: 'High', medium: 'Medium', low: 'Low',
+  dueDate: 'Due date', dueTime: 'Due time', assignTo: 'Assign to', resident: 'Resident', status: 'Status',
+  pending: 'Pending', inProgress: 'In progress', completed: 'Completed', markDone: 'Mark done', start: 'Start',
+  reassign: 'Reassign', newWorker: 'New staff member', reason: 'Reason', showTasksFor: 'Show tasks for',
+  taskAdded: 'Task created.', taskUpdated: 'Task updated.', reassigned: 'Task reassigned.', overdue: 'Overdue', due: 'Due',
+
+  reportIncident: 'Report an incident', incidentSub: 'Fill in what happened. AI will check the report and suggest follow-ups.',
+  date: 'Date', time: 'Time', category: 'Category', location: 'Location', whatHappened: 'What happened',
+  reportedBy: 'Reported by', witnesses: 'Witnesses', immediateActions: 'Immediate actions taken', impact: 'Observed impact',
+  fall: 'Fall', medicationErr: 'Medication', behaviour: 'Behaviour', injury: 'Injury', illness: 'Illness', otherCat: 'Other',
+  aiReview: 'AI review', aiMissing: 'Missing information', aiIssues: 'Possible risks', aiTasks: 'Suggested follow-ups', aiRecommendation: 'Recommendation', submitting: 'Submitting and reviewing…', aiNote: 'AI suggestions are a help, not a medical decision.',
+
+  fileClaim: 'File a claim', claimSub: 'Enter the expense. AI will check whether anything is missing.',
+  claimDate: 'Claim date', claimCategory: 'Category', amount: 'Amount (₹)',
+  medicine: 'Medicine', doctor: 'Doctor visit', hospital: 'Hospital', equipment: 'Equipment', transport: 'Transport',
+
+  complianceTitle: 'Overdue compliance items', complianceSub: 'Checks and reviews that are past their due date.', noCompliance: 'Nothing is overdue. Great work!',
+  reportsTitle: 'Care home report', reportsSub: 'A live summary of your care home, written by AI.', generate: 'Generate report', generating: 'Writing report…',
+  adminOnly: 'Only admins can see this page.',
+}
+
+const ta = {
+  tagline: 'உங்கள் பராமரிப்பு இல்லத்தின் அன்பான இதயம், இணைக்கப்பட்டது.',
+  staffLogin: 'பணியாளர் உள்நுழைவு', seeFeatures: 'அம்சங்களைப் பார்க்க', features: 'அம்சங்கள்', howItWorks: 'எப்படி வேலை செய்கிறது',
+  kicker: 'பராமரிப்பு இல்ல நிர்வாகம், எளிதாக',
+  heroTitleA: 'உங்கள் பராமரிப்பு இல்லத்தின் அன்பான இதயம்,', heroTitleB: 'இணைக்கப்பட்டது.',
+  heroSub: 'ஒவ்வொரு பராமரிப்பாளர், பணி மற்றும் எச்சரிக்கையையும் Hearthline ஒரே இடத்தில் இணைக்கிறது. யாருக்கு என்ன தேவை, யார் செய்கிறார்கள், இன்று எதைக் கவனிக்க வேண்டும் என்பதை அறியுங்கள்.',
+  trust1: 'English மற்றும் தமிழ்', trust2: 'AI உதவியுடன் மதிப்பாய்வு', trust3: 'பாதுகாப்பான கணக்குகள்',
+  featTitle: 'உங்கள் குழுவின் அனைத்து வேலைகளும், ஒரே இடத்தில்',
+  featLead: 'பரபரப்பான பராமரிப்புப் பணியாளர்களுக்காக: பெரிய தெளிவான எழுத்து, எளிய படிகள், எது சரி எது அவசரம் என்று காட்டும் வண்ணங்கள்.',
+  f1t: 'குடியிருப்பாளர் பதிவுகள்', f1d: 'ஒவ்வொருவரின் விவரம், பராமரிப்புத் தேவைகள் மற்றும் வரலாறு.',
+  f2t: 'பணிகள் மற்றும் காலக்கெடு', f2d: 'பணிகளை ஒதுக்கவும், கண்காணிக்கவும், மாற்றி ஒதுக்கவும்.',
+  f3t: 'AI சம்பவ & கோரிக்கை மதிப்பாய்வு', f3d: 'சம்பவம் அல்லது கோரிக்கையைப் பதிவு செய்து AI சுருக்கம் பெறுங்கள்.',
+  f4t: 'இணக்க எச்சரிக்கைகள்', f4d: 'காலம் கடந்த சோதனைகளை முன்கூட்டியே பாருங்கள்.',
+  f5t: 'ஸ்மார்ட் அறிக்கைகள்', f5d: 'மேலாளர்களுக்கு ஒரே கிளிக்கில் AI சுருக்கம்.',
+  s1t: '1. உள்நுழையுங்கள்', s1d: 'ஒவ்வொருவரும் தங்கள் சொந்தக் கணக்கில் உள்நுழைவர்.',
+  s2t: '2. உங்கள் நாளைப் பாருங்கள்', s2d: 'பணிகள், குடியிருப்பாளர்கள், எச்சரிக்கைகள் ஒரே திரையில்.',
+  s3t: '3. செயல்பட்டு பதிவு செய்யுங்கள்', s3d: 'சில தட்டல்களில் பணிகளை முடித்து, சம்பவங்களைப் பதிவு செய்யுங்கள்.',
+  ready: 'உங்கள் பணியைத் தொடங்கத் தயாரா?', readySub: 'உங்கள் இல்லம் வழங்கிய கணக்கில் உள்நுழையுங்கள்.',
+  footer: 'பராமரிப்பு இல்ல நிர்வாகம்',
+
+  welcomeBack: 'மீண்டும் வருக', loginSub: 'உங்கள் Hearthline கணக்கில் உள்நுழையுங்கள்.',
+  email: 'மின்னஞ்சல்', password: 'கடவுச்சொல்', signIn: 'உள்நுழை', signingIn: 'உள்நுழைகிறது…',
+  badLogin: 'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு.', demoAccounts: 'டெமோ கணக்குகள்', backHome: '← முகப்புக்குத் திரும்பு',
+
+  dashboard: 'முகப்புப் பலகை', residents: 'குடியிருப்பாளர்கள்', tasks: 'பணிகள்', incidents: 'சம்பவங்கள்', claims: 'கோரிக்கைகள்',
+  compliance: 'இணக்கம்', reports: 'அறிக்கைகள்', logout: 'வெளியேறு',
+  goodMorning: 'காலை வணக்கம்', goodAfternoon: 'மதிய வணக்கம்', goodEvening: 'மாலை வணக்கம்',
+  totalResidents: 'குடியிருப்பாளர்கள்', totalIncidents: 'சம்பவங்கள்', totalClaims: 'கோரிக்கைகள்',
+  pendingTasks: 'நிலுவைப் பணிகள்', overdueTasks: 'தாமதமான பணிகள்', complianceIssues: 'இணக்கச் சிக்கல்கள்',
+  aiSummary: 'AI சுருக்கம்', myTasks: 'என் பணிகள்', openTasks: 'திறந்த பணிகள்', quickActions: 'விரைவுச் செயல்கள்',
+  noTasks: 'இப்போது பணிகள் இல்லை.', viewAll: 'அனைத்தும்', overdueAlert: 'இணக்க உருப்படிகள் தாமதம்', allClear: 'அனைத்து இணக்கச் சோதனைகளும் சரியாக உள்ளன.',
+
+  loading: 'ஏற்றுகிறது…', retry: 'மீண்டும் முயல்க', error: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.',
+  networkError: 'சர்வரை அடைய முடியவில்லை. இணையத்தைச் சரிபார்க்கவும்.',
+  save: 'சேமி', saving: 'சேமிக்கிறது…', cancel: 'ரத்து', submit: 'சமர்ப்பி', close: 'மூடு', refresh: 'புதுப்பி', saved: 'சேமிக்கப்பட்டது',
+  search: 'தேடு…', optional: 'விருப்பம்', required: 'தேவை',
+
+  addResident: 'குடியிருப்பாளரைச் சேர்', fullName: 'முழுப் பெயர்', age: 'வயது', gender: 'பாலினம்', male: 'ஆண்', female: 'பெண்', other: 'மற்றவை',
+  emergencyContact: 'அவசரத் தொடர்பு', admissionDate: 'சேர்க்கை தேதி', medicalConditions: 'மருத்துவ நிலைகள்',
+  allergies: 'ஒவ்வாமைகள்', medication: 'மருந்து விவரங்கள்', careNeeds: 'பராமரிப்புத் தேவைகள்', notes: 'கூடுதல் குறிப்புகள்',
+  noResidents: 'இன்னும் குடியிருப்பாளர்கள் இல்லை.', residentId: 'குடியிருப்பாளர் எண்', years: 'வயது', details: 'விவரங்கள்', residentAdded: 'குடியிருப்பாளர் சேர்க்கப்பட்டார்.',
+
+  addTask: 'புதிய பணி', taskTitle: 'பணி', description: 'விவரம்', priority: 'முன்னுரிமை', high: 'அதிகம்', medium: 'நடுத்தரம்', low: 'குறைவு',
+  dueDate: 'கடைசி தேதி', dueTime: 'நேரம்', assignTo: 'ஒதுக்கு', resident: 'குடியிருப்பாளர்', status: 'நிலை',
+  pending: 'நிலுவையில்', inProgress: 'நடைபெறுகிறது', completed: 'முடிந்தது', markDone: 'முடிந்ததாகக் குறி', start: 'தொடங்கு',
+  reassign: 'மாற்றி ஒதுக்கு', newWorker: 'புதிய பணியாளர்', reason: 'காரணம்', showTasksFor: 'யாருடைய பணிகள்',
+  taskAdded: 'பணி உருவாக்கப்பட்டது.', taskUpdated: 'பணி புதுப்பிக்கப்பட்டது.', reassigned: 'பணி மாற்றி ஒதுக்கப்பட்டது.', overdue: 'தாமதம்', due: 'கெடு',
+
+  reportIncident: 'சம்பவத்தைப் பதிவு செய்', incidentSub: 'என்ன நடந்தது என்று நிரப்புங்கள். AI சரிபார்த்து அடுத்த படிகளைப் பரிந்துரைக்கும்.',
+  date: 'தேதி', time: 'நேரம்', category: 'வகை', location: 'இடம்', whatHappened: 'என்ன நடந்தது',
+  reportedBy: 'பதிவு செய்தவர்', witnesses: 'சாட்சிகள்', immediateActions: 'உடனடி நடவடிக்கைகள்', impact: 'கண்ட பாதிப்பு',
+  fall: 'விழுதல்', medicationErr: 'மருந்து', behaviour: 'நடத்தை', injury: 'காயம்', illness: 'நோய்', otherCat: 'மற்றவை',
+  aiReview: 'AI மதிப்பாய்வு', aiMissing: 'விடுபட்ட தகவல்', aiIssues: 'சாத்தியமான அபாயங்கள்', aiTasks: 'பரிந்துரைக்கப்பட்ட அடுத்த படிகள்', aiRecommendation: 'பரிந்துரை', submitting: 'சமர்ப்பித்து மதிப்பாய்வு செய்கிறது…', aiNote: 'AI பரிந்துரைகள் உதவிக்கு மட்டுமே; மருத்துவ முடிவு அல்ல.',
+
+  fileClaim: 'கோரிக்கை பதிவு', claimSub: 'செலவை உள்ளிடுங்கள். ஏதாவது விடுபட்டுள்ளதா என AI சரிபார்க்கும்.',
+  claimDate: 'கோரிக்கை தேதி', claimCategory: 'வகை', amount: 'தொகை (₹)',
+  medicine: 'மருந்து', doctor: 'மருத்துவர் வருகை', hospital: 'மருத்துவமனை', equipment: 'உபகரணம்', transport: 'போக்குவரத்து',
+
+  complianceTitle: 'தாமதமான இணக்க உருப்படிகள்', complianceSub: 'கெடு கடந்த சோதனைகள் மற்றும் மதிப்பாய்வுகள்.', noCompliance: 'எதுவும் தாமதமில்லை. அருமை!',
+  reportsTitle: 'இல்ல அறிக்கை', reportsSub: 'AI எழுதிய உங்கள் இல்லத்தின் நேரடிச் சுருக்கம்.', generate: 'அறிக்கை உருவாக்கு', generating: 'அறிக்கை எழுதுகிறது…',
+  adminOnly: 'இந்தப் பக்கம் நிர்வாகிகளுக்கு மட்டும்.',
+}
+
+const dict = { en, ta }
+const LangCtx = createContext(null)
+
+export function LangProvider({ children }) {
+  const [lang, setLang] = useState(() => localStorage.getItem('hearthline.lang') || 'en')
+  useEffect(() => {
+    localStorage.setItem('hearthline.lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+  const t = key => dict[lang][key] ?? en[key] ?? key
+  return <LangCtx.Provider value={{ lang, setLang, t }}>{children}</LangCtx.Provider>
+}
+export const useLang = () => useContext(LangCtx)
