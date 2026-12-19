@@ -248,3 +248,11 @@ export function LangProvider({ children }) {
   return <LangCtx.Provider value={{ lang, setLang, t }}>{children}</LangCtx.Provider>
 }
 export const useLang = () => useContext(LangCtx)
+Object.assign(en, { shiftMorning: 'Morning shift', shiftEvening: 'Evening shift', shiftNight: 'Night shift', printToday: "Print today's summary",
+  spotlight: 'Resident spotlight', handover: 'Shift handover', handoverFor: 'For the next caregiver', hoCarry: 'tasks carry over to the next shift', hoNoCarry: 'No tasks carry over. Everything due today is done.',
+  hoInc: 'incidents today', hoNoInc: 'No incidents reported today.', hoWatch: 'Keep a close eye on', copyNote: 'Copy note', copied: 'Copied',
+  f_all: 'All', f_task: 'Tasks', f_incident: 'Incidents', f_claim: 'Claims', latestIncClm: 'Latest incidents & claims' })
+Object.assign(ta, { shiftMorning: 'காலை ஷிப்ட்', shiftEvening: 'மாலை ஷிப்ட்', shiftNight: 'இரவு ஷிப்ட்', printToday: 'இன்றைய சுருக்கத்தை அச்சிடு',
+  spotlight: 'குடியிருப்பாளர் கவனம்', handover: 'ஷிப்ட் ஒப்படைப்பு', handoverFor: 'அடுத்த பராமரிப்பாளருக்கு', hoCarry: 'பணிகள் அடுத்த ஷிப்ட்டுக்கு செல்கின்றன', hoNoCarry: 'மீதமுள்ள பணிகள் இல்லை. இன்றைய அனைத்தும் முடிந்தது.',
+  hoInc: 'இன்றைய சம்பவங்கள்', hoNoInc: 'இன்று சம்பவங்கள் இல்லை.', hoWatch: 'கவனமாக பார்க்கவும்', copyNote: 'நகலெடு', copied: 'நகலெடுக்கப்பட்டது',
+  f_all: 'அனைத்தும்', f_task: 'பணிகள்', f_incident: 'சம்பவங்கள்', f_claim: 'கோரிக்கைகள்', latestIncClm: 'சமீபத்திய சம்பவங்கள் & கோரிக்கைகள்' })

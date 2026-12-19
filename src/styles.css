@@ -635,3 +635,27 @@ td { padding: 11px 14px; border-bottom: 1px solid var(--line) }
 .tone-ok .feed-ic { border-color: var(--c-ok); color: var(--ok) } .tone-warn .feed-ic { border-color: var(--c-warn); color: var(--warn) }
 .feed-item p { margin: 0; font-size: 14px } .feed-item small { color: var(--muted); font-size: 12px }
 @media (max-width: 1100px) { .grid-2.even { grid-template-columns: 1fr } }
+
+/* ===== Dashboard v3 ===== */
+button.tile { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.day-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 16px; border-radius: 14px; background: var(--card, rgba(255,255,255,.7)); border: 1px solid var(--line); font-size: 14px }
+.day-bar .btn { margin-left: auto }
+.shift-chip { padding: 3px 10px; border-radius: 99px; background: rgba(59,140,159,.15); color: var(--teal-dd, #1C3A41); font-weight: 700 }
+.dash-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start }
+.dash-col { display: flex; flex-direction: column; gap: 18px; min-width: 0 }
+.dash-col .grid-2.even { gap: 18px }
+@media (max-width: 1100px) { .dash-cols { grid-template-columns: 1fr } }
+.spot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px }
+.spot { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); border-top: 4px solid #6FD08C; color: inherit; transition: transform .2s }
+.spot:hover { transform: translateY(-2px) }
+.spot.risk-high { border-top-color: #D9534F } .spot.risk-medium { border-top-color: #E0A030 }
+.spot small { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .spot em { font-style: normal; font-size: 12.5px; font-weight: 700; opacity: .8 }
+.ho-list { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5 }
+.handover { border-left: 4px solid var(--teal, #3B8C9F) }
+.seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(59,140,159,.1); margin-bottom: 10px; flex-wrap: wrap }
+.seg button { border: 0; background: none; padding: 5px 11px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: inherit }
+.seg button.on { background: var(--teal, #3B8C9F); color: #fff }
+.mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.mini-list li { display: flex; gap: 10px; align-items: center } .mini-list li div { display: flex; flex-direction: column; min-width: 0 }
+.mini-list small { opacity: .7 }
+@media print { .day-bar .btn, .seg, .quick-bar { display: none !important } .dash-cols { grid-template-columns: 1fr } .panel, .note-card, .hero-card { break-inside: avoid } }

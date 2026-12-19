@@ -245,7 +245,6 @@ export default function Landing() {
               <Link className="btn btn-primary btn-lg glow" to={loginTo}>{t('getStarted')} →</Link>
               <a className="btn btn-outline-light btn-lg" href="#day">{t('seeDemo')}</a>
             </div>
-            <div className="trust fade" style={{ '--i': words.length + 2 }}><span><i />{t('trust1')}</span><span><i />{t('trust2')}</span><span><i />{t('trust3')}</span></div>
           </div>
           <Devices />
         </div>
