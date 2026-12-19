@@ -37,7 +37,7 @@ function History({ first, review }) {
 }
 
 function Shell({ back, backTo, children }) {
-  return <div className="stack detail"><Link to={backTo} className="back-link">← {back}</Link>{children}</div>
+  return <div className="stack dt-page"><Link to={backTo} className="back-link">← {back}</Link>{children}</div>
 }
 
 export function IncidentDetail() {
@@ -67,7 +67,7 @@ export function IncidentDetail() {
         </div>}
       </section>
       <ErrorBox error={err} />
-      <div className="split">
+      <div className="dt-grid">
         <div className="stack">
           <section className="panel">
             <Row k={t('resident')} v={<Link to={`/app/residents/${x.resident_id}`}>{res?.full_name || x.resident_id}</Link>} />
@@ -79,9 +79,11 @@ export function IncidentDetail() {
             {x.immediate_actions && <><h2 className="sec-title">{t('immediateActions')}</h2><p>{x.immediate_actions}</p></>}
             {x.observed_impact && <><h2 className="sec-title">{t('impact')}</h2><p>{x.observed_impact}</p></>}
           </section>
+        </div>
+        <div className="stack">
+          {x.ai_summary ? <Triage data={x} severity={x.severity} /> : <div className="ai-card ai-empty"><span className="ai-badge">✦ AI</span><p className="muted">{t('noAiSaved')}</p></div>}
           <History first={{ status: 'Reported', by: x.reported_by, at: x.created_at || `${x.incident_date}T${x.incident_time || '00:00'}` }} review={rv} />
         </div>
-        <div>{x.ai_summary ? <Triage data={x} severity={x.severity} /> : <div className="ai-card ai-empty"><span className="ai-badge">✦ AI</span><p className="muted">{t('noAiSaved')}</p></div>}</div>
       </div>
     </Shell>
   )
@@ -127,7 +129,7 @@ export function ClaimDetail() {
         </section>
       )}
       <ErrorBox error={err} />
-      <div className="split">
+      <div className="dt-grid">
         <div className="stack">
           <section className="panel">
             <Row k={t('amount')} v={rupee(x.claim_amount)} />
@@ -137,10 +139,18 @@ export function ClaimDetail() {
             <Row k={t('claimDate')} v={x.claim_date} />
             <h2 className="sec-title">{t('description')}</h2><p>{x.description}</p>
           </section>
-          <History first={{ status: 'Filed', by: x.submitted_by, at: x.created_at || x.claim_date }} review={rv} />
         </div>
-        <div className="ai-card"><span className="ai-badge">✦ AI {t('aiCheck')}</span>
-          {x.ai_summary ? <><p>{x.ai_summary}</p>{x.potential_issues && <p><b>{t('flagged')}:</b> {x.potential_issues}</p>}{x.missing_information && <p><b>{t('missingInfo')}:</b> {x.missing_information}</p>}</> : <p className="muted">{t('noAiSaved')}</p>}
+        <div className="stack">
+          <section className={`ai-card${x.ai_summary ? '' : ' ai-empty'}`}>
+            <div className="ai-head"><span className="ai-badge">✦ AI</span><h3>{t('aiSummary')}</h3></div>
+            {x.ai_summary ? <dl className="ai-list">
+              <dd className="ai-text">{x.ai_summary}</dd>
+              {x.review_recommendation && <><dt>{t('aiRecommendation')}</dt><dd>{x.review_recommendation}</dd></>}
+              {x.potential_issues && !/^none/i.test(x.potential_issues) && <><dt>{t('flagged')}</dt><dd>{x.potential_issues}</dd></>}
+              {x.missing_information && !/^none/i.test(x.missing_information) && <><dt>{t('missingInfo')}</dt><dd>{x.missing_information}</dd></>}
+            </dl> : <p className="muted">{t('noAiSaved')}</p>}
+          </section>
+          <History first={{ status: 'Filed', by: x.submitted_by, at: x.created_at || x.claim_date }} review={rv} />
         </div>
       </div>
     </Shell>
@@ -179,14 +189,18 @@ export function ComplianceDetail() {
           <button className="btn btn-primary" onClick={done}>✓ {t('markDone')}</button>
         </div>
       </section>
-      <section className="panel">
-        <Row k={t('resident')} v={<Link to={`/app/residents/${x.resident_id}`}>{res?.full_name || x.resident_id}</Link>} />
-        <Row k={t('assignedCaregiver')} v={staffName(x.assigned_worker_id)} />
-        <Row k={t('due')} v={`${x.due_date} ${String(x.due_time || '').slice(0, 5)}`} />
-        {res?.known_allergies && !/none/i.test(res.known_allergies) && <Row k="⚠" v={res.known_allergies} />}
-        <div className="alert alert-warn">{t('whyMatters')}: {t(ik + '_why')}</div>
-      </section>
-      {isAdmin && fixing && <Reassign task={x} onClose={() => setFixing(false)} onDone={() => { setFixing(false); nav('/app/compliance') }} />}
+      <div className="dt-grid">
+        <section className="panel">
+          <Row k={t('resident')} v={<Link to={`/app/residents/${x.resident_id}`}>{res?.full_name || x.resident_id}</Link>} />
+          <Row k={t('assignedCaregiver')} v={staffName(x.assigned_worker_id)} />
+          <Row k={t('due')} v={`${x.due_date} ${String(x.due_time || '').slice(0, 5)}`} />
+          {res?.known_allergies && !/none/i.test(res.known_allergies) && <Row k="⚠" v={res.known_allergies} />}
+        </section>
+        <div className="stack">
+          <div className="alert alert-warn">{t('whyMatters')}: {t(ik + '_why')}</div>
+          {isAdmin && fixing && <Reassign task={x} onClose={() => setFixing(false)} onDone={() => { setFixing(false); nav('/app/compliance') }} />}
+        </div>
+      </div>
     </Shell>
   )
 }

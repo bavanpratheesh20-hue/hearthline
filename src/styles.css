@@ -929,8 +929,18 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 @media (prefers-reduced-motion: reduce) { .la-house { stroke-dashoffset: 0 } .la-heart { opacity: 1 } }
 
 /* Detail pages (19 Dec) */
-.detail .dt-head { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-left: 5px solid var(--accent) }
-.detail .dt-head h1 { margin: 4px 0 8px; font-size: 22px }
+.dt-page { width: 100% }
+.dt-page > .back-link { align-self: flex-start }
+.dt-page .dt-head { width: 100%; box-sizing: border-box; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-left: 5px solid var(--accent) }
+.dt-page .dt-head h1 { margin: 4px 0 8px; font-size: 22px }
+.dt-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 18px; align-items: start; width: 100% }
+.dt-grid > * { min-width: 0 }
+.dt-grid .ai-card { position: static }
+.dt-grid .ai-list dd.ai-text { margin: 0 0 4px }
+.dt-page .panel .sec-title { margin: 18px 0 6px }
+.dt-page .panel > .sec-title:first-child { margin-top: 0 }
+.dt-hist { margin: 12px 0 0 }
+@media (max-width: 900px) { .dt-grid { grid-template-columns: 1fr } }
 .dt-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127,127,127,.15)) }
 .dt-row span { color: var(--muted, #888) }
 .dt-hist { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px }
@@ -976,3 +986,6 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 /* Admin delete buttons (19 Dec) */
 .prof-actions .qb.qb-del { color: #C0392B; border-color: rgba(192,57,43,.35) }
 .tc-acts .tc-del { color: #C0392B; border-color: rgba(192,57,43,.3) }
+/* the landing page's .steps grid also matched the AI "Next steps" box */
+.tri-block.steps { display: block; margin-top: 12px }
+.dt-page .alert-warn { display: block; border-color: var(--c-warn); background: var(--warn-bg); color: var(--text); font-weight: 600 }

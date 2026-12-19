@@ -99,6 +99,17 @@ function realId(r, re, prefix) {
   if (v && typeof v === 'object') { const k = Object.keys(v).find(x => re.test(x.trim())); if (k && v[k]) return String(v[k]).trim() }
   return `${prefix}-${Date.now()}`
 }
+// Keep the AI review that came back with a new incident/claim, so its detail page can show it.
+const AI_KEYS = ['ai_summary', 'review_summary', 'missing_information', 'potential_issues', 'suggested_tasks', 'review_recommendation']
+function aiOf(r) {
+  let v = Array.isArray(r) ? r[0] : r
+  if (typeof v === 'string') { try { v = JSON.parse(v.replace(/^```(json)?|```$/g, '').trim()) } catch { return v.trim() ? { ai_summary: v.trim() } : {} } }
+  if (!v || typeof v !== 'object') return {}
+  const out = {}
+  for (const k of Object.keys(v)) { const kk = k.trim(); if (AI_KEYS.includes(kk) && v[k]) out[kk] = Array.isArray(v[k]) ? v[k].join(', ') : String(v[k]) }
+  if (!out.ai_summary && out.review_summary) out.ai_summary = out.review_summary
+  return out
+}
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
@@ -149,12 +160,12 @@ export const api = {
   // These two run Gemini (AI review) inside SNS.
   async incident(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: x }))
-    add('incidents', { incident_id: realId(r, /^incident_?id$/i, 'INC'), created_at: new Date().toISOString(), review_status: 'Open', ...x })
+    add('incidents', { incident_id: realId(r, /^incident_?id$/i, 'INC'), created_at: new Date().toISOString(), review_status: 'Open', ...x, ...aiOf(r) })
     return r
   },
   async claim(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: x }))
-    add('claims', { claim_id: realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), created_at: new Date().toISOString(), review_status: 'Pending', ...x })
+    add('claims', { claim_id: realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), created_at: new Date().toISOString(), review_status: 'Pending', ...x, ...aiOf(r) })
     return r
   },
   async compliance() { return (await appData()).overdue || [] },
