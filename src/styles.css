@@ -736,3 +736,8 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .family h2 { margin-top: 0 } .fam-btns { display: flex; gap: 8px } .fam-btns .btn { flex: 1 } .btn.wa { background: #25D366; color: #06371A; font-weight: 800 } .btn.disabled { opacity: .45; pointer-events: none }
 @media (max-width: 900px) { .prof-hero { grid-template-columns: auto 1fr } .prof-stats { grid-column: 1 / -1 } .prof-grid { grid-template-columns: 1fr } }
 @media print { .profile .prof-actions, .profile .tabs, .back-link { display: none !important } }
+.res-body { min-width: 0 }
+.res-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px }
+.res-top b { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere }
+.res-top .pill { flex: 0 0 auto; white-space: nowrap }
+.res-body small { overflow-wrap: anywhere }
