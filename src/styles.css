@@ -744,10 +744,6 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .res-top b { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere }
 .res-top .pill { flex: 0 0 auto; white-space: nowrap }
 .res-body small { overflow-wrap: anywhere }
-/* DEMO */
-.demo-entry { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); text-align: center } .demo-entry p { margin: 0 0 8px; font-size: 13.5px; opacity: .8 }
-.demo-entry div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap }
-.demo-banner { margin: 0 0 12px; padding: 8px 14px; border-radius: 10px; background: rgba(240,180,60,.18); border: 1px solid rgba(240,180,60,.5); font-size: 13.5px; font-weight: 600 }
 .shell[data-theme="dark"] .shift-chip { color: #8FD3E2; background: rgba(127,208,224,.15) }
 /* ===== Tasks page v2: pulse strip, quick add, time-grouped smart cards, undo ===== */
 .tpulse { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 18px 22px; border-radius: 20px; background: var(--deep); color: #fff; box-shadow: var(--shadow) }
@@ -887,7 +883,7 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 .stat-bad { border-top-color: var(--c-bad) } .stat-bad b { color: var(--bad) }
 @media (max-width: 900px) { .rp-grid { grid-template-columns: 1fr } }
 @media print {
-  .tabs, .tabbar, .demo-banner { display: none !important }
+  .tabs, .tabbar { display: none !important }
   .report-page { box-shadow: none; border: 0; padding: 0 } .rp-grid section, .stat, .ai-card { break-inside: avoid; box-shadow: none }
   .report-page * { color: #1A2A2E !important } .shell[data-theme="dark"] .report-page { --card: #fff; --info-bg: #DCEBEF }
   @page { margin: 12mm }

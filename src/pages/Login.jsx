@@ -7,7 +7,6 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { errText } from '../components/ui'
 import { signUpEmail } from '../lib/supa'
-import { setDemo, DEMO_USERS } from '../lib/demo' // DEMO
 
 export default function Login() {
   const { t } = useLang()
@@ -69,14 +68,6 @@ export default function Login() {
         {err && <div className="alert alert-bad" role="alert">{err}</div>}
         <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? t('signingIn') : mode === 'up' ? t('createAccount') : t('signIn')}</button>
         <button type="button" className="btn btn-ghost btn-block" onClick={() => { setMode(mode === 'up' ? 'in' : 'up'); setErr(''); setInfo('') }}>{mode === 'up' ? t('haveAccount') : t('firstTime')}</button>
-        {/* DEMO: sample data mode, remove before the presentation */}
-        <div className="demo-entry">
-          <p>{t('sampleTitle')}</p>
-          <div>
-            <button type="button" className="btn btn-soft" onClick={() => { setDemo(true); signIn(DEMO_USERS.admin); nav('/app/dashboard') }}>{t('sampleAdmin')}</button>
-            <button type="button" className="btn btn-soft" onClick={() => { setDemo(true); signIn(DEMO_USERS.caregiver); nav('/app/dashboard') }}>{t('sampleCare')}</button>
-          </div>
-        </div>
         <Link className="back" to="/">{t('backHome')}</Link>
       </form>
       </div>

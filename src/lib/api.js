@@ -1,11 +1,9 @@
-import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS, SUPABASE_ANON_KEY } from './config'
+import { MAIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
 
-import { isDemo, demoPost } from './demo' // DEMO
 import { signInEmail } from './supa'
 
 async function post(url, body) {
   if (!/list|report|compliance/.test(String(body?.action)) && body?.operation !== 'list') cache.clear()
-  if (isDemo()) return demoPost(body) // DEMO
   let res
   try {
     res = await fetch(url, {
@@ -77,9 +75,7 @@ export const api = {
   async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },
   async alertStatus(alert_id, status, by) { return unwrap(await post(SOS_URL, { action: 'status', data: { alert_id, status, by } })) },
   async login(email, password) {
-    if (SUPABASE_ANON_KEY && !isDemo()) return signInEmail(email, password)
-    const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
-    return rows[0] || null
+    return signInEmail(email, password)
   },
   // Caregivers only see the residents assigned to them (admins see everyone).
   async residents() {
