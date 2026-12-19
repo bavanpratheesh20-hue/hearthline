@@ -685,3 +685,28 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .reply-row { display: flex; gap: 8px } .reply-row input { flex: 1 }
 .thread-msg { padding: 10px 12px; border-left: 4px solid #C62A1C; background: rgba(198,42,28,.07); border-radius: 8px }
 .to-chip { white-space: nowrap } .to-chip input { width: auto !important; margin: 0; padding: 0 }
+
+/* ===== Shifts ===== */
+.week-nav { display: flex; gap: 6px }
+.shift-legend { display: flex; gap: 8px; flex-wrap: wrap }
+.sh-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap }
+.sh-Morning { background: rgba(240,180,60,.2); color: #9A6A00 } .sh-Evening { background: rgba(59,140,159,.2); color: #22697A } .sh-Night { background: rgba(90,80,170,.2); color: #4B44A0 }
+.shell[data-theme="dark"] .sh-Morning { color: #F4C766 } .shell[data-theme="dark"] .sh-Evening { color: #8FD3E2 } .shell[data-theme="dark"] .sh-Night { color: #B9B2FF }
+.sh-chip.sh-live { outline: 2px solid #3FBF6F; outline-offset: 1px }
+.planner-wrap { overflow-x: auto; padding: 0 }
+.planner { width: 100%; border-collapse: collapse; min-width: 820px }
+.planner th, .planner td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle }
+.planner thead th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .8 } .planner thead th.today { color: var(--teal, #3B8C9F); opacity: 1 }
+.planner tbody th b { display: block } .planner tbody th small { opacity: .65 }
+.planner td.double { background: rgba(224,160,48,.12) }
+.cell { width: 100%; min-height: 40px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; border: 1px dashed transparent; border-radius: 10px; background: none; cursor: pointer; padding: 4px; font: inherit; color: inherit }
+.cell:hover { border-color: var(--teal, #3B8C9F) } .cell-off { opacity: .3; font-size: 18px; padding-left: 6px }
+.cover td span { margin-right: 8px; font-weight: 700; font-size: 13px } .cover td span.low { color: #D9534F }
+.sh-pick { display: grid; gap: 10px }
+.sh-opt { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; font: inherit }
+.sh-opt small { opacity: .8 } .sh-opt em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-size: 13px }
+.sh-opt.on { border-color: currentColor }
+.my-shifts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.my-shift { display: flex; align-items: center; gap: 14px } .my-shift div { flex: 1; display: flex; flex-direction: column }
+.my-shift.sh-live { outline: 2px solid #3FBF6F }
+.ms-ic { font-size: 26px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.4) }

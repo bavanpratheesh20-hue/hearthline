@@ -1,4 +1,4 @@
-import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL } from './config'
+import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL } from './config'
 
 async function post(url, body) {
   let res
@@ -49,6 +49,9 @@ async function read(url, body) {
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
+  async shifts(from, to, worker_id) { return asList(unwrap(await read(SHIFTS_URL, { action: 'list', data: { from, to, ...(worker_id ? { worker_id } : {}) } }))) },
+  async shiftAssign(data) { return unwrap(await post(SHIFTS_URL, { action: 'assign', data })) },
+  async shiftRemove(shift_id) { return unwrap(await post(SHIFTS_URL, { action: 'remove', data: { shift_id } })) },
   async alerts() { return asList(unwrap(await post(SOS_URL, { action: 'list' }))) },
   async alertCreate(data) { return unwrap(await post(SOS_URL, { action: 'create', data })) },
   async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },

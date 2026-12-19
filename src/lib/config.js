@@ -14,3 +14,4 @@ export const STAFF = [
 ]
 
 export const SOS_URL = import.meta.env.VITE_SOS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-sos'
+export const SHIFTS_URL = import.meta.env.VITE_SHIFTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-shifts'

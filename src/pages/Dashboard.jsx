@@ -14,6 +14,7 @@ import { riskOf, initials } from '../lib/risk'
 import { readLog } from '../lib/localLog'
 import MyShift from './MyShift'
 import Greeting from '../components/Greeting'
+import { currentShift } from './Shifts'
 
 function useClock() {
   const [d, setD] = useState(() => new Date())
@@ -62,6 +63,8 @@ function AdminHome() {
   const res = useLoad(() => api.residents(), [])
   const incs = useLoad(() => api.incidents().catch(() => null), [])
   const clms = useLoad(() => api.claims().catch(() => null), [])
+  const cur = currentShift()
+  const onNow = useLoad(() => api.shifts(cur.date, cur.date).catch(() => []), [cur.date])
   const [last, setLast] = useState({})
   const [moving, setMoving] = useState(null)
   const [toast, setToast] = useState('')
@@ -103,8 +106,9 @@ function AdminHome() {
   const staff = STAFF.map(p => {
     const mine = all.filter(x => x.assigned_worker_id === p.id && (x.due_date === today || isOverdue(x)))
     const left = mine.filter(x => !isDone(x)).length
-    return { ...p, total: mine.length, left, done: mine.length - left, late: mine.filter(isOverdue).length }
-  })
+    const sh = (onNow.data || []).find(r => r.worker_id === p.id && r.shift === cur.k)
+    return { ...p, total: mine.length, left, done: mine.length - left, late: mine.filter(isOverdue).length, sh }
+  }).sort((a, b) => (b.sh ? 1 : 0) - (a.sh ? 1 : 0) || b.total - a.total)
 
   // Activity feed from today's tasks plus reports filed here.
   const feed = [
@@ -207,7 +211,7 @@ function AdminHome() {
                     <li key={p.id} className="staff-row">
                       <span className="avatar">{initials(p.name)}</span>
                       <div className="staff-body">
-                        <div className="staff-top"><b>{p.name}</b>{tag && <Pill kind={tag[0]}>{tag[1]}</Pill>}</div>
+                        <div className="staff-top"><b>{p.name}</b>{p.sh && <span className={`sh-chip sh-${p.sh.shift} sh-live`}>{t('onShift')} · {p.sh.ward}</span>}{tag && <Pill kind={tag[0]}>{tag[1]}</Pill>}</div>
                         <div className="staff-bar"><span style={{ width: `${pct}%` }} /></div>
                         <small>{p.left} {t('tasksLeft')} · {p.done}/{p.total}{p.late ? ` · ${p.late} ${t('overdueBy')}` : ''}</small>
                       </div>

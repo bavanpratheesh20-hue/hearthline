@@ -266,3 +266,11 @@ Object.assign(ta, { sosBreathing: 'மூச்சுத் திணறல்',
   aPickOne: 'குறைந்தது ஒருவரைத் தேர்ந்தெடுக்கவும்.', aFailed: 'அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.', aFrom: 'அனுப்பியவர்', aHandleIt: 'நான் கவனிக்கிறேன்', aOnMyWay: 'வருகிறேன்', aAck: 'சரி', aSeen: 'பார்த்தேன் 👍',
   aReply: 'திறந்து பதில்', aWaiting: 'பதிலுக்காக காத்திருக்கிறது', aHandling: 'கவனிக்கப்படுகிறது', aResolved: 'தீர்க்கப்பட்டது', aRespondedIn: 'பதில் நேரம்', aNoReplies: 'இன்னும் பதில் இல்லை.', aTypeReply: 'பதில் எழுதவும்…', aSend: 'அனுப்பு',
   aMarkResolved: 'தீர்க்கப்பட்டது', aSentTo: 'பெறுநர்கள்' })
+Object.assign(en, { shifts: 'Shifts', shiftPlanner: 'Shift planner', shiftPlannerSub: 'Tap a box to assign Morning, Evening or Night.', thisWeek: 'This week', shMorning: 'Morning', shEvening: 'Evening', shNight: 'Night',
+  understaffed: 'Understaffed shifts', minPer: 'need at least', staff: 'Staff', coverage: 'Staff per shift', ward: 'Ward', assigned: 'Assigned', tapRemove: 'tap to remove', tapAssign: 'Tap to assign',
+  doubleWarn: 'This person already has a shift this day. Two shifts in a row means a long day.', shiftSaved: 'Shift assigned', shiftRemoved: 'Shift removed',
+  myShifts: 'My shifts', myShiftsSub: 'Your shifts for the next two weeks.', noShifts: 'No shifts assigned yet.', onShiftNow: 'On shift now', onShift: 'On shift' })
+Object.assign(ta, { shifts: 'ஷிப்ட்கள்', shiftPlanner: 'ஷிப்ட் திட்டம்', shiftPlannerSub: 'காலை, மாலை அல்லது இரவு ஒதுக்க பெட்டியைத் தட்டவும்.', thisWeek: 'இந்த வாரம்', shMorning: 'காலை', shEvening: 'மாலை', shNight: 'இரவு',
+  understaffed: 'ஆட்கள் குறைவான ஷிப்ட்கள்', minPer: 'குறைந்தது', staff: 'ஊழியர்', coverage: 'ஷிப்ட் ஒன்றுக்கு ஊழியர்', ward: 'வார்டு', assigned: 'ஒதுக்கப்பட்டது', tapRemove: 'நீக்க தட்டவும்', tapAssign: 'ஒதுக்க தட்டவும்',
+  doubleWarn: 'இவருக்கு இன்று ஏற்கனவே ஷிப்ட் உள்ளது.', shiftSaved: 'ஷிப்ட் ஒதுக்கப்பட்டது', shiftRemoved: 'ஷிப்ட் நீக்கப்பட்டது',
+  myShifts: 'என் ஷிப்ட்கள்', myShiftsSub: 'அடுத்த இரண்டு வாரங்களுக்கான உங்கள் ஷிப்ட்கள்.', noShifts: 'இன்னும் ஷிப்ட் இல்லை.', onShiftNow: 'இப்போது பணியில்', onShift: 'பணியில்' })

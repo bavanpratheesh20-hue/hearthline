@@ -17,6 +17,7 @@ const I = {
   incidents: 'M12 3 2 20h20zM12 10v4M12 17v.5',
   claims: 'M4 6h16v12H4zM4 10h16M8 15h3',
   compliance: 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4',
+  shifts: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 18h3',
   reports: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
 }
 const Icon = ({ d }) => (
@@ -32,7 +33,7 @@ export default function Layout() {
   const [theme, setTheme] = useTheme()
   const [, setStaffReady] = useState(0)
   useEffect(() => { loadStaff().then(() => setStaffReady(n => n + 1)).catch(() => {}) }, [])
-  const items = ['dashboard', 'residents', 'tasks', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : [])]
+  const items = ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : [])]
   const initials = toInitials(user?.full_name)
   const page = loc.pathname.split('/')[2] || 'dashboard'
   const idx = Math.max(0, items.indexOf(page))
