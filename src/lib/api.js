@@ -56,11 +56,13 @@ async function read(url, body) {
   return val
 }
 
-function onlyMine(rows) {
+function onlyMine(rows, tasks = []) {
   let u = null
   try { u = JSON.parse(localStorage.getItem('hearthline.user')) } catch { /* signed out */ }
   if (!u || (u.role || '').toLowerCase() === 'admin') return rows
-  return rows.filter(r => r.assigned_caregiver === u.worker_id)
+  // Also show residents this caregiver has tasks for, in case the resident has no caregiver set.
+  const mine = new Set(tasks.filter(x => x.assigned_worker_id === u.worker_id).map(x => x.resident_id))
+  return rows.filter(r => r.assigned_caregiver === u.worker_id || mine.has(r.resident_id))
 }
 
 // ===== All reads come from ONE SNS call, kept in this browser until Refresh or sign-in. =====
@@ -118,8 +120,8 @@ export const api = {
     return signInEmail(email, password)
   },
   // Caregivers only see the residents assigned to them (admins see everyone).
-  async residents() { return onlyMine((await appData()).residents || []) },
-  async resident(resident_id) { return onlyMine((await appData()).residents || []).find(r => r.resident_id === resident_id) || null },
+  async residents() { const d = await appData(); return onlyMine(d.residents || [], d.tasks || []) },
+  async resident(resident_id) { const d = await appData(); return onlyMine(d.residents || [], d.tasks || []).find(r => r.resident_id === resident_id) || null },
   async addResident(x) {
     const r = unwrap(await post(MAIN_URL, { action: 'resident', data: x }))
     add('residents', row(r, { resident_id: `RES-${Date.now()}`, ...x }))
