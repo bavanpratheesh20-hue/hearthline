@@ -17,6 +17,10 @@ const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 const ST = { Open: ['stOpen', 'warn'], Reviewed: ['stReviewed', 'info'], Closed: ['stClosed', 'ok'], Pending: ['stPending', 'warn'], Approved: ['stApproved', 'ok'], Rejected: ['stRejected', 'bad'] }
 export const REJECT_REASONS = ['rj_receipt', 'rj_amount', 'rj_cover', 'rj_dup', 'rj_details', 'rj_other']
 
+// Stops a second click while a review is saving (saves credits).
+let saving = false
+const once = fn => async (...a) => { if (saving) return; saving = true; try { await fn(...a) } finally { saving = false } }
+
 function Row({ k, v }) { return v ? <div className="dt-row"><span>{k}</span><b>{v}</b></div> : null }
 
 function History({ first, review }) {
@@ -51,7 +55,7 @@ export function IncidentDetail() {
   if (!x || (!isAdmin && !isMine(x, user))) return <Shell back={back} backTo="/app/incidents"><p className="panel empty">{t('notFoundOrNotYours')}</p></Shell>
   const rv = getReview(x.incident_id, x), st = rv?.status || 'Open', sev = sevOf(x.severity)
   const res = residents.find(r => r.resident_id === x.resident_id)
-  const mark = async s => { setErr(null); try { await saveReview('incident', x.incident_id, s, user?.full_name, '', x); bump(n => n + 1) } catch (e) { setErr(e) } }
+  const mark = once(async s => { setErr(null); try { await saveReview('incident', x.incident_id, s, user?.full_name, '', x); bump(n => n + 1) } catch (e) { setErr(e) } })
   return (
     <Shell back={back} backTo="/app/incidents">
       <section className={`panel dt-head sev-edge-${sev?.kind || 'none'}`}>
@@ -100,7 +104,7 @@ export function ClaimDetail() {
   if (!x || (!isAdmin && !isMine(x, user))) return <Shell back={back} backTo="/app/claims"><p className="panel empty">{t('notFoundOrNotYours')}</p></Shell>
   const rv = getReview(x.claim_id, x), st = rv?.status || 'Pending'
   const res = residents.find(r => r.resident_id === x.resident_id)
-  const mark = async (s, reason) => { setErr(null); try { await saveReview('claim', x.claim_id, s, user?.full_name, reason, x); setRej(''); bump(n => n + 1) } catch (e) { setErr(e) } }
+  const mark = once(async (s, reason) => { setErr(null); try { await saveReview('claim', x.claim_id, s, user?.full_name, reason, x); setRej(''); bump(n => n + 1) } catch (e) { setErr(e) } })
   const reason = rej === 'rj_other' ? note.trim() || t('rj_other') : t(rej)
   return (
     <Shell back={back} backTo="/app/claims">

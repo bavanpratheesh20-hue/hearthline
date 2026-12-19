@@ -6,7 +6,7 @@ import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
-import { ErrorBox, Field, Loading, Modal, Pill, errText } from '../components/ui'
+import { ErrorBox, Field, Loading, Modal, Pill, errText, fmtDate } from '../components/ui'
 import { STAFF } from '../lib/config'
 import { Timeline } from './Residents'
 
@@ -59,7 +59,7 @@ export default function ResidentProfile() {
   const phone = phoneDigits(r.emergency_contact)
   const waText = encodeURIComponent(`${t('waHello')} ${r.full_name}. `)
   const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
-  const go = (path) => nav(path, { state: { resident_id: id } })
+  const go = (path) => nav(path, { state: { resident_id: id, open: true } })
 
   return (
     <div className="stack profile">
@@ -70,7 +70,7 @@ export default function ResidentProfile() {
         <div className="prof-id">
           <h1>{r.full_name}</h1>
           <p>{r.age} {t('years')} · {r.gender} · {r.resident_id}</p>
-          {r.assigned_caregiver && <p>👤 {t('assignedCaregiver')}: <b>{staffName(r.assigned_caregiver)}</b>{!isAdmin && <span className="pill pill-info" style={{ marginLeft: 8 }}>🔒 {t('viewOnly')}</span>}</p>}
+          {r.assigned_caregiver && <p>{t('assignedCaregiver')}: <b>{staffName(r.assigned_caregiver)}</b>{!isAdmin && <span className="pill pill-info" style={{ marginLeft: 8 }}>🔒 {t('viewOnly')}</span>}</p>}
           <div className="prof-tags"><Pill kind={kind}>{t(label)}</Pill>{!none(r.known_allergies) && <span className="pill pill-bad">⚠ {r.known_allergies}</span>}</div>
         </div>
         <div className="prof-stats">
@@ -96,7 +96,7 @@ export default function ResidentProfile() {
             {tab === 'overview' && (
               <dl className="detail">
                 {[['medicalConditions', r.medical_conditions], ['medication', r.medication_details], ['careNeeds', r.care_requirements], ['admissionDate', r.admission_date], ['notes', r.additional_notes]]
-                  .map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{v || '—'}</dd></div>)}
+                  .map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{k === 'admissionDate' ? fmtDate(v) || '—' : v || '—'}</dd></div>)}
               </dl>
             )}
             {tab === 'timeline' && <Timeline r={r} tasks={all} incs={incs.data} clms={clms.data} />}
@@ -108,24 +108,24 @@ export default function ResidentProfile() {
 
         <aside className="stack">
           <section className="note-card">
-            <div className="note-head"><span className="ai-badge">✦</span><div><b>{t('weeklySummary')}</b><small>{t('last7days')}</small></div></div>
+            <div className="note-head"><div><b>{t('weeklySummary')}</b><small>{t('last7days')}</small></div></div>
             {showSum ? <ul className={`ho-list ${lang === 'ta' ? 'ta' : ''}`}>{summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
-              : <button className="btn btn-soft btn-sm" onClick={() => setShowSum(true)}>✦ {t('makeSummary')}</button>}
+              : <button className="btn btn-soft btn-sm" onClick={() => setShowSum(true)}>{t('makeSummary')}</button>}
           </section>
 
           <section className="panel emer-card">
-            <h2>🚑 {t('emergencyInfo')}</h2>
+            <h2>{t('emergencyInfo')}</h2>
             <dl>
               <dt>{t('allergies')}</dt><dd className={none(r.known_allergies) ? '' : 'hot'}>{r.known_allergies || '—'}</dd>
               <dt>{t('medicalConditions')}</dt><dd>{r.medical_conditions || '—'}</dd>
               <dt>{t('medication')}</dt><dd>{r.medication_details || '—'}</dd>
               <dt>{t('emergencyContact')}</dt><dd>{r.emergency_contact || '—'}</dd>
             </dl>
-            <button className="btn btn-ghost btn-sm no-print" onClick={() => window.print()}>🖨 {t('printCard')}</button>
+            <button className="btn btn-ghost btn-sm no-print" onClick={() => window.print()}>{t('printCard')}</button>
           </section>
 
           <section className="panel family">
-            <h2>👪 {t('family')}</h2>
+            <h2>{t('family')}</h2>
             <p className="muted small">{r.emergency_contact || '—'}</p>
             <div className="fam-btns">
               <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>📞 {t('call')}</a>

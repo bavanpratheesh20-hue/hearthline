@@ -4,23 +4,24 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { initials } from '../lib/risk'
 import { PageHead } from '../components/ui'
+import StaffAccess from '../components/StaffAccess'
 import { getSound, setSound, testSound } from '../lib/siren'
-import { isDemo, setDemo, DEMO_USERS } from '../lib/demo' // DEMO
 
 export default function Settings() {
   const { t, lang, setLang } = useLang()
-  const { user, signIn, signOut, accounts, forget } = useAuth()
+  const { user, signOut, accounts, forget, isAdmin } = useAuth()
   const { theme, setTheme } = useOutletContext()
   const nav = useNavigate()
   const [snd, setSnd] = useState(getSound)
   const upd = s => { setSnd(s); setSound(s) }
 
   // Accounts used on this device. In sample mode both sample accounts are always offered.
-  const others = [...(isDemo() ? Object.values(DEMO_USERS) : []), ...accounts] // DEMO
+  const others = [...accounts]
     .filter((a, i, l) => a.worker_id !== user?.worker_id && l.findIndex(b => b.worker_id === a.worker_id) === i)
-  const switchTo = a => { signIn(a); nav('/app/dashboard') }
-  const addAccount = () => { setDemo(false); signOut(); nav('/login') } // DEMO: setDemo
-  const logout = () => { setDemo(false); signOut(); nav('/') } // DEMO: setDemo
+  // Switching always asks for that account's password.
+  const switchTo = a => { signOut(); nav('/login', { state: { email: a.email || '' } }) }
+  const addAccount = () => { signOut(); nav('/login') }
+  const logout = () => { signOut(); nav('/') }
 
   const Seg = ({ value, options, onPick }) => (
     <div className="seg">{options.map(([k, l]) => <button key={k} className={value === k ? 'on' : ''} onClick={() => onPick(k)}>{l}</button>)}</div>
@@ -51,7 +52,7 @@ export default function Settings() {
               <span className="avatar">{initials(a.full_name)}</span>
               <div><b>{a.full_name}</b><small>{a.role} · {a.worker_id}</small></div>
               <button className="btn btn-primary btn-sm" onClick={() => switchTo(a)}>{t('setSwitchBtn')}</button>
-              {!isDemo() && <button className="btn btn-ghost btn-sm" onClick={() => forget(a.worker_id)} aria-label={t('setForget')}>✕</button>}
+              {<button className="btn btn-ghost btn-sm" onClick={() => forget(a.worker_id)} aria-label={t('setForget')}>✕</button>}
             </li>
           ))}
           {!others.length && <li className="muted">{t('setNoOthers')}</li>}
@@ -61,6 +62,8 @@ export default function Settings() {
           <button className="btn btn-danger" onClick={logout}>⎋ {t('logout')}</button>
         </div>
       </section>
+
+      {isAdmin && <StaffAccess />}
 
       <section className="panel set-card">
         <h2>{t('setLook')}</h2>

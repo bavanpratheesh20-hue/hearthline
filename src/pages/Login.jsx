@@ -1,27 +1,35 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import LangToggle from '../components/LangToggle'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { errText } from '../components/ui'
-import { setDemo, DEMO_USERS } from '../lib/demo' // DEMO
+import { signUpEmail } from '../lib/supa'
 
 export default function Login() {
   const { t } = useLang()
   const { user, signIn } = useAuth()
   const nav = useNavigate()
-  const [email, setEmail] = useState('')
+  const loc = useLocation()
+  const [email, setEmail] = useState(loc.state?.email || '')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [mode, setMode] = useState('in') // 'in' = sign in, 'up' = create account
+  const [info, setInfo] = useState('')
   if (user) return <Navigate to="/app/dashboard" replace />
 
   async function submit(e) {
     e.preventDefault()
-    setBusy(true); setErr('')
+    setBusy(true); setErr(''); setInfo('')
     try {
+      if (mode === 'up') {
+        const r = await signUpEmail(email.trim(), password)
+        if (r.user) { signIn(r.user); nav('/app/dashboard') } else { setInfo(t('checkEmail')); setMode('in') }
+        return
+      }
       const u = await api.login(email.trim(), password)
       if (u?.worker_id) { signIn(u); nav('/app/dashboard') }
       else setErr(t('badLogin'))
@@ -48,28 +56,19 @@ export default function Login() {
       <div className="login-side">
       <div className="login-top"><Link to="/" className="lt-logo"><Logo light /></Link><LangToggle dark /></div>
       <form className="login-card" onSubmit={submit}>
-        <h1>{t('welcomeBack')}</h1>
-        <p className="muted">{t('loginSub')}</p>
+        <h1>{mode === 'up' ? t('createAccount') : t('welcomeBack')}</h1>
+        <p className="muted">{mode === 'up' ? t('createSub') : t('loginSub')}</p>
         <label className="field"><span>{t('email')}</span>
           <input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
         </label>
         <label className="field"><span>{t('password')}</span>
-          <input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
+          <input type="password" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} minLength={mode === 'up' ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} />
         </label>
+        {mode === 'up' && <p className="muted small">{t('pwHint')}</p>}
+        {info && <div className="alert alert-ok" role="status">{info}</div>}
         {err && <div className="alert alert-bad" role="alert">{err}</div>}
-        <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? t('signingIn') : t('signIn')}</button>
-        <details className="demo">
-          <summary>{t('demoAccounts')}</summary>
-          <p>Admin: admin@carehub.com / admin123<br />Caregiver: anita@carehub.com / anita123</p>
-        </details>
-        {/* DEMO: sample data mode, remove before the presentation */}
-        <div className="demo-entry">
-          <p>{t('sampleTitle')}</p>
-          <div>
-            <button type="button" className="btn btn-soft" onClick={() => { setDemo(true); signIn(DEMO_USERS.admin); nav('/app/dashboard') }}>{t('sampleAdmin')}</button>
-            <button type="button" className="btn btn-soft" onClick={() => { setDemo(true); signIn(DEMO_USERS.caregiver); nav('/app/dashboard') }}>{t('sampleCare')}</button>
-          </div>
-        </div>
+        <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? t('signingIn') : mode === 'up' ? t('createAccount') : t('signIn')}</button>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => { setMode(mode === 'up' ? 'in' : 'up'); setErr(''); setInfo('') }}>{mode === 'up' ? t('haveAccount') : t('firstTime')}</button>
         <Link className="back" to="/">{t('backHome')}</Link>
       </form>
       </div>

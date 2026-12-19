@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
-import { ErrorBox, Field, Loading, PageHead, Pill, Required, errText, nowTime, today } from '../components/ui'
+import { ErrorBox, Field, Loading, PageHead, Pill, Required, errText, nowTime, today, fmtDate } from '../components/ui'
 import Triage from '../components/Triage'
 import { addLog } from '../lib/localLog'
 import { SEVERITY, getReview, saveReview, sevOf, isMine } from '../lib/reviews'
@@ -17,7 +17,7 @@ const STATUS = [['Open', 'stOpen', 'warn'], ['Reviewed', 'stReviewed', 'info'], 
 export default function Incidents() {
   const { t } = useLang()
   const { isAdmin } = useAuth()
-  const [tab, setTab] = useState(isAdmin ? 'list' : 'report')
+  const [tab, setTab] = useState(isAdmin && !window.history.state?.usr?.open && !window.history.state?.usr?.resident_id ? 'list' : 'report')
   const listName = isAdmin ? t('allIncidents') : t('myReports')
   return (
     <div className="stack">
@@ -81,7 +81,7 @@ function ReportForm() {
         <Field label={t('date')} req><input type="date" required max={today()} value={f.incident_date} onChange={set('incident_date')} /></Field>
         <Field label={t('time')} req><input type="time" required value={f.incident_time} onChange={set('incident_time')} /></Field>
         <Field label={t('category')} req><select required value={f.category} onChange={set('category')}>{CATS.map(([v, k]) => <option key={v} value={v}>{t(k)}</option>)}</select></Field>
-        <Field label={t('location')} req><input required placeholder="Room 12, dining hall…" value={f.location} onChange={set('location')} /></Field>
+        <Field label={t('location')} req><input required placeholder={t('locPlaceholder')} value={f.location} onChange={set('location')} /></Field>
         <Field label={t('whatHappened')} wide req><textarea rows="4" required minLength="15" value={f.description} onChange={set('description')} /></Field>
         <Field label={t('reportedBy')} req><input required value={f.reported_by} onChange={set('reported_by')} /></Field>
         <Field label={t('witnesses')} hint={t('optional')}><input value={f.witnesses} onChange={set('witnesses')} /></Field>
@@ -109,7 +109,8 @@ function AllIncidents() {
   const shown = sorted.filter(x => (!fc || x.category === fc) && (!fs || x.severity === fs) && (!fr || x.resident_id === fr) && (!fst || status(x) === fst))
   const count = s => rows.filter(x => status(x) === s).length
   const [err, setErr] = useState(null)
-  const mark = async (x, s) => { setErr(null); try { await saveReview('incident', x.incident_id, s, user?.full_name); bump(n => n + 1) } catch (e) { setErr(e) } }
+  const [saving, setSaving] = useState('')
+  const mark = async (x, s) => { if (saving) return; setErr(null); setSaving(x.incident_id); try { await saveReview('incident', x.incident_id, s, user?.full_name); bump(n => n + 1) } catch (e) { setErr(e) } finally { setSaving('') } }
 
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
@@ -124,7 +125,6 @@ function AllIncidents() {
         <select value={fs} onChange={e => setFs(e.target.value)} aria-label={t('severity')}><option value="">{t('severity')}: {t('tf_all')}</option>{SEVERITY.map(s => <option key={s.v} value={s.v}>{t(s.k)}</option>)}</select>
         <select value={fr} onChange={e => setFr(e.target.value)} aria-label={t('resident')}><option value="">{t('resident')}: {t('tf_all')}</option>{residents.filter(r => rows.some(x => x.resident_id === r.resident_id)).map(r => <option key={r.resident_id} value={r.resident_id}>{r.full_name}</option>)}</select>
         <select value={fst} onChange={e => setFst(e.target.value)} aria-label={t('status')}><option value="">{t('status')}: {t('tf_all')}</option>{STATUS.map(([s, k]) => <option key={s} value={s}>{t(k)}</option>)}</select>
-        <button className="btn btn-ghost btn-sm" onClick={list.reload}>{t('refresh')}</button>
       </div>
       {shown.length === 0 ? <p className="panel empty">{t('noMatchList')}</p> : (
         <ul className="rec-list">
@@ -140,13 +140,13 @@ function AllIncidents() {
                     <Pill kind={S[2]}>{t(S[1])}</Pill>
                   </div>
                   <p>{x.description}</p>
-                  <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {x.location || '—'} · {x.incident_date} {String(x.incident_time || '').slice(0, 5)}{x.reported_by ? ` · ${t('reportedBy')}: ${x.reported_by}` : ''}</small>
+                  <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {x.location || '—'} · {fmtDate(x.incident_date)} {String(x.incident_time || '').slice(0, 5)}{x.reported_by ? ` · ${t('reportedBy')}: ${x.reported_by}` : ''}</small>
                 </div>
                 <div className="rec-acts">
                   <Link className="btn btn-ghost btn-sm" to={`/app/incidents/${x.incident_id}`}>{t('viewDetails')} →</Link>
-                  {isAdmin && <>{st !== 'Reviewed' && st !== 'Closed' && <button className="btn btn-soft btn-sm" onClick={() => mark(x, 'Reviewed')}>✓ {t('markReviewed')}</button>}
-                  {st !== 'Closed' ? <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Closed')}>{t('closeIt')}</button>
-                    : <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Open')}>{t('reopen')}</button>}</>}
+                  {isAdmin && <>{st !== 'Reviewed' && st !== 'Closed' && <button className="btn btn-soft btn-sm" disabled={!!saving} onClick={() => mark(x, 'Reviewed')}>✓ {t('markReviewed')}</button>}
+                  {st !== 'Closed' ? <button className="btn btn-ghost btn-sm" disabled={!!saving} onClick={() => mark(x, 'Closed')}>{t('closeIt')}</button>
+                    : <button className="btn btn-ghost btn-sm" disabled={!!saving} onClick={() => mark(x, 'Open')}>{t('reopen')}</button>}</>}
                 </div>
               </li>
             )
