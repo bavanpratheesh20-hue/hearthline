@@ -7,7 +7,7 @@ import { useLoad } from '../lib/useLoad'
 import { ErrorBox, Field, Loading, PageHead, Pill, Required, errText, nowTime, today } from '../components/ui'
 import Triage from '../components/Triage'
 import { addLog } from '../lib/localLog'
-import { SEVERITY, getReview, setReview, sevOf } from '../lib/reviews'
+import { SEVERITY, getReview, saveReview, sevOf } from '../lib/reviews'
 
 const CATS = [['Fall', 'fall'], ['Medication', 'medicationErr'], ['Behaviour', 'behaviour'], ['Injury', 'injury'], ['Illness', 'illness'], ['Other', 'otherCat']]
 const catKey = v => CATS.find(c => c[0] === v)?.[1] || 'otherCat'
@@ -104,16 +104,18 @@ function AllIncidents() {
   const [, bump] = useState(0)
   const [rows, residents] = list.data || [[], []]
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
-  const status = x => getReview(x.incident_id)?.status || 'Open'
+  const status = x => getReview(x.incident_id, x)?.status || 'Open'
   const sorted = useMemo(() => [...rows].sort((a, b) => String(b.created_at || b.incident_date).localeCompare(String(a.created_at || a.incident_date))), [rows])
   const shown = sorted.filter(x => (!fc || x.category === fc) && (!fs || x.severity === fs) && (!fr || x.resident_id === fr) && (!fst || status(x) === fst))
   const count = s => rows.filter(x => status(x) === s).length
-  const mark = (x, s) => { setReview(x.incident_id, s, user?.full_name); bump(n => n + 1) }
+  const [err, setErr] = useState(null)
+  const mark = async (x, s) => { setErr(null); try { await saveReview('incident', x.incident_id, s, user?.full_name); bump(n => n + 1) } catch (e) { setErr(e) } }
 
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
   return (
     <>
+      <ErrorBox error={err} />
       <div className="mini-stats">
         {STATUS.map(([s, k, kind]) => <button key={s} className={`mini-stat ${kind} ${fst === s ? 'on' : ''}`} onClick={() => setFst(fst === s ? '' : s)}><b>{count(s)}</b><small>{t(k)}</small></button>)}
       </div>
@@ -150,7 +152,6 @@ function AllIncidents() {
           })}
         </ul>
       )}
-      <p className="muted small">{t('localStatusNote')}</p>
     </>
   )
 }

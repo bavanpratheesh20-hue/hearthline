@@ -6,7 +6,7 @@ import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { AiResult, ErrorBox, Field, Loading, PageHead, Pill, Required, errText, today } from '../components/ui'
 import { addLog } from '../lib/localLog'
-import { getReview, setReview } from '../lib/reviews'
+import { getReview, saveReview } from '../lib/reviews'
 
 const CATS = [['Medicine', 'medicine'], ['Doctor visit', 'doctor'], ['Hospital', 'hospital'], ['Equipment', 'equipment'], ['Transport', 'transport'], ['Other', 'otherCat']]
 
@@ -90,16 +90,18 @@ function AllClaims() {
   const [, bump] = useState(0)
   const [rows, residents] = list.data || [[], []]
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
-  const status = x => getReview(x.claim_id)?.status || 'Pending'
+  const status = x => getReview(x.claim_id, x)?.status || 'Pending'
   const sorted = useMemo(() => [...rows].sort((a, b) => String(b.created_at || b.claim_date).localeCompare(String(a.created_at || a.claim_date))), [rows])
   const shown = sorted.filter(x => !fst || status(x) === fst)
   const sum = s => rows.filter(x => status(x) === s).reduce((a, x) => a + Number(x.claim_amount || 0), 0)
-  const mark = (x, s) => { setReview(x.claim_id, s, user?.full_name); bump(n => n + 1) }
+  const [err, setErr] = useState(null)
+  const mark = async (x, s) => { setErr(null); try { await saveReview('claim', x.claim_id, s, user?.full_name); bump(n => n + 1) } catch (e) { setErr(e) } }
 
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
   return (
     <>
+      <ErrorBox error={err} />
       <div className="mini-stats">
         {STATUS.map(([s, k, kind]) => (
           <button key={s} className={`mini-stat ${kind} ${fst === s ? 'on' : ''}`} onClick={() => setFst(fst === s ? '' : s)}>
@@ -111,7 +113,7 @@ function AllClaims() {
       {shown.length === 0 ? <p className="panel empty">{t('noMatchList')}</p> : (
         <ul className="rec-list">
           {shown.map((x, i) => {
-            const st = status(x), S = STATUS.find(s => s[0] === st), rv = getReview(x.claim_id)
+            const st = status(x), S = STATUS.find(s => s[0] === st), rv = getReview(x.claim_id, x)
             return (
               <li key={x.claim_id || i} className="rec panel rise" style={{ '--i': Math.min(i, 10) }}>
                 <div className="rec-amt">{rupee(x.claim_amount)}</div>
@@ -131,7 +133,6 @@ function AllClaims() {
           })}
         </ul>
       )}
-      <p className="muted small">{t('localStatusNote')}</p>
     </>
   )
 }

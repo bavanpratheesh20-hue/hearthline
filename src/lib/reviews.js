@@ -1,10 +1,15 @@
 // Admin review status for incidents (Open / Reviewed / Closed) and claims
-// (Pending / Approved / Rejected). The backend has no route for this yet, so it
-// is kept in this browser. Move it to Supabase when a route is added.
+// (Pending / Approved / Rejected). Saved to Supabase (review_status column) through
+// the Hearthline Lists workflow; a copy in this browser shows the change at once.
+import { api } from './api'
 const KEY = 'hearthline.reviews'
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }
-export const getReview = id => read()[id] || null
-export function setReview(id, status, by) {
+export const getReview = (id, row) => read()[id] || (row?.review_status ? { status: row.review_status, by: row.reviewed_by, at: row.reviewed_at } : null)
+export async function saveReview(kind, id, status, by) {
+  await api.review(kind, id, status, by)
+  return setReview(id, status, by)
+}
+function setReview(id, status, by) {
   const all = read(); all[id] = { status, by, at: new Date().toISOString() }
   localStorage.setItem(KEY, JSON.stringify(all)); return all[id]
 }

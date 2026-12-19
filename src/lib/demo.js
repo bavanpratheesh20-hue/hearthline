@@ -90,6 +90,7 @@ export async function demoPost(body) {
   else if (a === 'task_list') out = d.tasks
   else if (a === 'incident_list') out = d.incidents
   else if (a === 'claim_list') out = d.claims
+  else if (a === 'incident_review' || a === 'claim_review') { const [k, col] = a === 'incident_review' ? ['incidents', 'incident_id'] : ['claims', 'claim_id']; d[k] = d[k].map(r => r[col] === x.id ? { ...r, review_status: x.status, reviewed_by: x.by, reviewed_at: x.at } : r); out = d[k].find(r => r[col] === x.id) }
   else if (a === 'resident_update') { d.residents = d.residents.map(r => r.resident_id === x.resident_id ? { ...r, ...x } : r); out = d.residents.find(r => r.resident_id === x.resident_id) }
   else if (a === 'list' && 'from' in x) out = d.shifts.filter(s => s.work_date >= x.from && s.work_date <= x.to && (!x.worker_id || s.worker_id === x.worker_id))
   else if (a === 'assign') { d.shifts = d.shifts.filter(s => !(s.work_date === x.work_date && s.shift === x.shift && s.worker_id === x.worker_id)); out = { ...x, shift_id: nid('SH') }; d.shifts.push(out) }

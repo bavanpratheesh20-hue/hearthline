@@ -41,8 +41,8 @@ export default function Reports() {
   const o = r?.obj || {}
   const spend = r ? Object.entries(r.claims.reduce((m, x) => { const k = x.claim_category || '—'; m[k] = (m[k] || 0) + Number(x.claim_amount || 0); return m }, {})).sort((a, b) => b[1] - a[1]) : []
   const late = r ? r.tasks.filter(isOverdue) : []
-  const openInc = r ? r.incidents.filter(x => (getReview(x.incident_id)?.status || 'Open') === 'Open').length : 0
-  const pendClaims = r ? r.claims.filter(x => (getReview(x.claim_id)?.status || 'Pending') === 'Pending').length : 0
+  const openInc = r ? r.incidents.filter(x => (getReview(x.incident_id, x)?.status || 'Open') === 'Open').length : 0
+  const pendClaims = r ? r.claims.filter(x => (getReview(x.claim_id, x)?.status || 'Pending') === 'Pending').length : 0
   return (
     <div className="stack">
       <PageHead title={t('reportsTitle')} sub={t('reportsSub')}>
