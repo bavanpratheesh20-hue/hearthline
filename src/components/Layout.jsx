@@ -5,6 +5,7 @@ import Logo from './Logo'
 import LangToggle from './LangToggle'
 import HearthLine from './HearthLine'
 import Sos from './Sos'
+import { isDemo, setDemo } from '../lib/demo' // DEMO
 import { useTheme } from '../lib/theme'
 import { initials as toInitials } from '../lib/risk'
 import { useAuth } from '../lib/auth'
@@ -56,7 +57,7 @@ export default function Layout() {
           <span className="avatar">{initials}</span>
           <div><b>{user?.full_name}</b><small>{user?.role} · {user?.worker_id}</small></div>
         </div>
-        <button className="side-logout" onClick={() => { signOut(); nav('/') }}>{t('logout')}</button>
+        <button className="side-logout" onClick={() => { setDemo(false); signOut(); nav('/') }}>{t('logout')}</button>
       </aside>
       <div className="main">
         <header className="topbar">
@@ -69,6 +70,7 @@ export default function Layout() {
             <LangToggle />
           </div>
         </header>
+        {isDemo() && <div className="demo-banner">🧪 {t('sampleBanner')}</div>}{/* DEMO */}
         <main className="content" key={page}><Outlet /></main>
         <Sos />
       </div>

@@ -1,7 +1,10 @@
 import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
 
+import { isDemo, demoPost } from './demo' // DEMO
+
 async function post(url, body) {
   if (!/list|report|compliance/.test(String(body?.action)) && body?.operation !== 'list') cache.clear()
+  if (isDemo()) return demoPost(body) // DEMO
   let res
   try {
     res = await fetch(url, {

@@ -741,3 +741,8 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .res-top b { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere }
 .res-top .pill { flex: 0 0 auto; white-space: nowrap }
 .res-body small { overflow-wrap: anywhere }
+/* DEMO */
+.demo-entry { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); text-align: center } .demo-entry p { margin: 0 0 8px; font-size: 13.5px; opacity: .8 }
+.demo-entry div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap }
+.demo-banner { margin: 0 0 12px; padding: 8px 14px; border-radius: 10px; background: rgba(240,180,60,.18); border: 1px solid rgba(240,180,60,.5); font-size: 13.5px; font-weight: 600 }
+.shell[data-theme="dark"] .shift-chip { color: #8FD3E2; background: rgba(127,208,224,.15) }

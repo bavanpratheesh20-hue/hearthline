@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { errText } from '../components/ui'
+import { setDemo, DEMO_USERS } from '../lib/demo' // DEMO
 
 export default function Login() {
   const { t } = useLang()
@@ -47,6 +48,14 @@ export default function Login() {
           <summary>{t('demoAccounts')}</summary>
           <p>Admin: admin@carehub.com / admin123<br />Caregiver: anita@carehub.com / anita123</p>
         </details>
+        {/* DEMO: sample data mode, remove before the presentation */}
+        <div className="demo-entry">
+          <p>{t('sampleTitle')}</p>
+          <div>
+            <button type="button" className="btn btn-soft" onClick={() => { setDemo(true); signIn(DEMO_USERS.admin); nav('/app/dashboard') }}>{t('sampleAdmin')}</button>
+            <button type="button" className="btn btn-soft" onClick={() => { setDemo(true); signIn(DEMO_USERS.caregiver); nav('/app/dashboard') }}>{t('sampleCare')}</button>
+          </div>
+        </div>
         <Link className="back" to="/">{t('backHome')}</Link>
       </form>
     </div>

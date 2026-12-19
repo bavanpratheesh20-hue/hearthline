@@ -286,3 +286,5 @@ Object.assign(ta, { rf_all: 'அனைத்தும்', rf_high: 'அதி�
   wsTasks: 'இந்த வாரம் முடிந்த பணிகள்:', wsInc: 'இந்த வார சம்பவங்கள்', wsNoInc: 'இந்த வாரம் சம்பவம் இல்லை.', wsLate: 'பணிகள் தாமதமாகியுள்ளன', wsNoLate: 'தாமதமான பணிகள் இல்லை.',
   wsClm: 'செலவு கோரிக்கைகள்', wsHigh: 'அதிக கவனம் தேவை.', wsMed: 'நிலையாக உள்ளார்.', wsLow: 'நன்றாக உள்ளார்.',
   emergencyInfo: 'அவசர தகவல்', printCard: 'ஆம்புலன்ஸுக்கு அச்சிடு', family: 'குடும்பம்', call: 'அழை', waHello: 'வணக்கம், Hearthline இல்லத்திலிருந்து' })
+Object.assign(en, { sampleTitle: 'Or look around with sample data (no backend):', sampleAdmin: 'Sample: Admin', sampleCare: 'Sample: Caregiver', sampleBanner: 'Sample data mode: nothing is saved to the real system. Log out to leave.' })
+Object.assign(ta, { sampleTitle: 'அல்லது மாதிரி தரவுடன் பார்க்கவும்:', sampleAdmin: 'மாதிரி: நிர்வாகி', sampleCare: 'மாதிரி: பராமரிப்பாளர்', sampleBanner: 'மாதிரி தரவு: உண்மை அமைப்பில் எதுவும் சேமிக்கப்படாது.' })
