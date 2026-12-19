@@ -274,5 +274,5 @@ Object.assign(ta, { shifts: 'ஷிப்ட்கள்', shiftPlanner: 'ஷி
   understaffed: 'ஆட்கள் குறைவான ஷிப்ட்கள்', minPer: 'குறைந்தது', staff: 'ஊழியர்', coverage: 'ஷிப்ட் ஒன்றுக்கு ஊழியர்', ward: 'வார்டு', assigned: 'ஒதுக்கப்பட்டது', tapRemove: 'நீக்க தட்டவும்', tapAssign: 'ஒதுக்க தட்டவும்',
   doubleWarn: 'இவருக்கு இன்று ஏற்கனவே ஷிப்ட் உள்ளது.', shiftSaved: 'ஷிப்ட் ஒதுக்கப்பட்டது', shiftRemoved: 'ஷிப்ட் நீக்கப்பட்டது',
   myShifts: 'என் ஷிப்ட்கள்', myShiftsSub: 'அடுத்த இரண்டு வாரங்களுக்கான உங்கள் ஷிப்ட்கள்.', noShifts: 'இன்னும் ஷிப்ட் இல்லை.', onShiftNow: 'இப்போது பணியில்', onShift: 'பணியில்' })
-Object.assign(en, { fastSosOn: 'Fast SOS on', fastSosOff: 'Fast SOS', fastSosHint: 'Check for alerts every 4 seconds (for the demo). Off = every 30 seconds to save credits.' })
+Object.assign(en, { fastSosOn: 'Fast SOS on', fastSosOff: 'Fast SOS', fastSosHint: 'Check for alerts every 4 seconds (for the demo). Off = no automatic checks, to save credits.' })
 Object.assign(ta, { fastSosOn: 'வேக SOS ஆன்', fastSosOff: 'வேக SOS', fastSosHint: 'டெமோவுக்கு 4 வினாடிக்கு ஒருமுறை சரிபார்க்கும்.' })

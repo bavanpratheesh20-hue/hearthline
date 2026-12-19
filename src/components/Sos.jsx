@@ -36,9 +36,11 @@ export default function Sos() {
   const refresh = () => api.alerts().then(setAlerts).catch(() => {})
   // Check for alerts only while this tab is visible (saves backend credits).
   useEffect(() => {
+    const ms = fast ? SOS_FAST_MS : SOS_POLL_MS
+    if (!ms) return // credit saver: no automatic checks
     const tick = () => { if (document.visibilityState === 'visible') refresh() }
     tick()
-    const id = setInterval(tick, fast ? SOS_FAST_MS : SOS_POLL_MS)
+    const id = setInterval(tick, ms)
     document.addEventListener('visibilitychange', tick)
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick) }
   }, [fast])
