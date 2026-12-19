@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, clearCache } from '../lib/api'
+import { api, clearData } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
@@ -57,7 +57,8 @@ function AdminHome() {
   const [aiLang, setAiLang] = useState(lang)
   useEffect(() => { setAiLang(lang) }, [lang])
 
-  const stats = useLoad(() => api.report(aiLang), [aiLang])
+  const [wantAi, setWantAi] = useState(false) // AI summary runs Gemini in SNS, so only on request
+  const stats = useLoad(() => (wantAi ? api.report(aiLang) : Promise.resolve(null)), [aiLang, wantAi])
   const tasks = useLoad(() => loadTasks(user, true), [user?.worker_id])
   const comp = useLoad(() => api.compliance(), [])
   const res = useLoad(() => api.residents(), [])
@@ -70,7 +71,7 @@ function AdminHome() {
   const [toast, setToast] = useState('')
   useEffect(() => { if (stats.data && typeof stats.data === 'object') setLast(stats.data) }, [stats.data])
 
-  const s = last
+  const s = { ...last, total_residents: res.data?.length ?? last.total_residents, total_incidents: incs.data?.length ?? last.total_incidents, total_reimbursements: clms.data?.length ?? last.total_reimbursements }
   const all = tasks.data || []
   const residents = res.data || []
   const openList = all.filter(x => !isDone(x))
@@ -164,7 +165,7 @@ function AdminHome() {
         <span>📅 <b>{now.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</b></span>
         <span className="shift-chip">◐ {shift}</span>
         <span>🕒 <b>{now.toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</b></span>
-        <button className="btn btn-ghost btn-sm no-print" onClick={() => { clearCache(); [stats, tasks, comp, res, incs, clms, onNow].forEach(x => x.reload()) }}>↻ {t('refresh')}</button>
+        <button className="btn btn-ghost btn-sm no-print" onClick={() => { clearData(); [tasks, comp, res, incs, clms, onNow].forEach(x => x.reload()) }}>↻ {t('refresh')}</button>
         <button className="btn btn-soft btn-sm no-print" onClick={() => window.print()}>🖨 {t('printToday')}</button>
       </div>
       <section className="hero-card rise">
@@ -258,11 +259,11 @@ function AdminHome() {
               <span className="ai-badge">✦ AI</span>
               <div><b>{t('aiNoteCard')}</b><small>{t('aiSummary')}</small></div>
             </div>
-            {stats.loading ? <Loading /> : stats.error ? <ErrorBox error={stats.error} onRetry={stats.reload} /> : <p className={`note-text ${aiLang === 'ta' ? 'ta' : ''}`}>{summary || '—'}</p>}
-            <div className="note-foot no-print">
+            {!wantAi ? <button className="btn btn-soft" onClick={() => setWantAi(true)}>✦ {t('getAiSummary')}</button> : stats.loading ? <Loading /> : stats.error ? <ErrorBox error={stats.error} onRetry={stats.reload} /> : <p className={`note-text ${aiLang === 'ta' ? 'ta' : ''}`}>{summary || '—'}</p>}
+            {wantAi && <div className="note-foot no-print">
               <button className="btn btn-soft btn-sm" onClick={() => setAiLang(aiLang === 'ta' ? 'en' : 'ta')} disabled={stats.loading}>{aiLang === 'ta' ? t('readInEnglish') : t('readInTamil')}</button>
               <button className="btn btn-ghost btn-sm" onClick={stats.reload} disabled={stats.loading}>↻ {t('refresh')}</button>
-            </div>
+            </div>}
           </section>
 
           <section className="panel handover rise" style={{ '--i': 4 }}>

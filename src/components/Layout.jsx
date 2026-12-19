@@ -1,3 +1,4 @@
+import { clearData } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { loadStaff } from '../lib/tasks'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -64,6 +65,7 @@ export default function Layout() {
         <header className="topbar">
           <HearthLine index={idx} count={items.length} routeKey={page} />
           <div className="topbar-right">
+            <button className="btn btn-ghost btn-sm" title={t('refreshHint')} onClick={() => { clearData(); window.location.reload() }}>↻ {t('refresh')}</button>
             <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>
               <span className={theme === 'dark' ? 'on' : ''}>☾ {t('themeDark')}</span>
               <span className={theme === 'light' ? 'on' : ''}>☀ {t('themeLight')}</span>

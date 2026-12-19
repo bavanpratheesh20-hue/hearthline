@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react'
-import { clearCache } from './api'
+import { clearData as clearCache } from './api'
 import { clearSession } from './supa'
 
 const AuthCtx = createContext(null)
