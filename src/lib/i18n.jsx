@@ -277,12 +277,12 @@ Object.assign(ta, { shifts: 'ஷிப்ட்கள்', shiftPlanner: 'ஷி
 Object.assign(en, { fastSosOn: 'Fast SOS on', fastSosOff: 'Fast SOS', fastSosHint: 'Check for alerts every 4 seconds (for the demo). Off = no automatic checks, to save credits.' })
 Object.assign(ta, { fastSosOn: 'வேக SOS ஆன்', fastSosOff: 'வேக SOS', fastSosHint: 'டெமோவுக்கு 4 வினாடிக்கு ஒருமுறை சரிபார்க்கும்.' })
 Object.assign(en, { rf_all: 'All', rf_high: 'High risk', rf_allergy: 'Has allergies', rf_open: 'Open tasks', sortBy: 'Sort', sortRisk: 'Risk first', sortName: 'Name A–Z', sortNew: 'Newest admitted',
-  overview: 'Overview', daysWithUs: 'days with us', weeklySummary: 'Weekly summary', last7days: 'Last 7 days', makeSummary: 'Make summary',
+  overview: 'Overview', daysWithUs: 'days with us', weeklySummary: 'Auto summary', last7days: 'Last 7 days', makeSummary: 'Make summary',
   wsTasks: 'had care tasks done this week:', wsInc: 'incident(s) this week', wsNoInc: 'No incidents this week.', wsLate: 'task(s) are overdue and need attention', wsNoLate: 'No overdue tasks.',
   wsClm: 'expense claim(s)', wsHigh: 'Needs close attention: please check in often.', wsMed: 'Stable, keep an eye on open items.', wsLow: 'Doing well overall.',
   emergencyInfo: 'Emergency info', printCard: 'Print for ambulance', family: 'Family', call: 'Call', waHello: 'Hello, this is Hearthline care home about' })
 Object.assign(ta, { rf_all: 'அனைத்தும்', rf_high: 'அதிக ஆபத்து', rf_allergy: 'ஒவ்வாமை உள்ளவர்', rf_open: 'திறந்த பணிகள்', sortBy: 'வரிசை', sortRisk: 'ஆபத்து முதலில்', sortName: 'பெயர்', sortNew: 'புதிதாக சேர்ந்தவர்',
-  overview: 'கண்ணோட்டம்', daysWithUs: 'நாட்கள் எங்களுடன்', weeklySummary: 'வார சுருக்கம்', last7days: 'கடந்த 7 நாட்கள்', makeSummary: 'சுருக்கம் உருவாக்கு',
+  overview: 'கண்ணோட்டம்', daysWithUs: 'நாட்கள் எங்களுடன்', weeklySummary: 'தானியங்கு சுருக்கம்', last7days: 'கடந்த 7 நாட்கள்', makeSummary: 'சுருக்கம் உருவாக்கு',
   wsTasks: 'இந்த வாரம் முடிந்த பணிகள்:', wsInc: 'இந்த வார சம்பவங்கள்', wsNoInc: 'இந்த வாரம் சம்பவம் இல்லை.', wsLate: 'பணிகள் தாமதமாகியுள்ளன', wsNoLate: 'தாமதமான பணிகள் இல்லை.',
   wsClm: 'செலவு கோரிக்கைகள்', wsHigh: 'அதிக கவனம் தேவை.', wsMed: 'நிலையாக உள்ளார்.', wsLow: 'நன்றாக உள்ளார்.',
   emergencyInfo: 'அவசர தகவல்', printCard: 'ஆம்புலன்ஸுக்கு அச்சிடு', family: 'குடும்பம்', call: 'அழை', waHello: 'வணக்கம், Hearthline இல்லத்திலிருந்து' })
@@ -304,7 +304,7 @@ Object.assign(ta, { tk_today: 'இன்று', tk_min: 'நிமி', tk_h: '
   tpl_med_title: 'மருந்து வழங்கல்', tpl_bp_title: 'இரத்த அழுத்த சோதனை', tpl_sugar_title: 'சர்க்கரை சோதனை', tpl_walk_title: 'உதவியுடன் நடை' })
 
 // Settings, roles, reassign reasons (19 Dec)
-Object.assign(en, { settings: 'Settings', setProfile: 'My profile', setRole: 'Role', setSwitch: 'Switch account', setSwitchHint: 'Move between accounts used on this device without signing in again.',
+Object.assign(en, { settings: 'Settings', setProfile: 'My profile', setRole: 'Role', setSwitch: 'Switch account', setSwitchHint: 'Accounts used on this device. Switching asks for that account\'s password.',
   setSwitchBtn: 'Switch', setForget: 'Remove from this device', setNoOthers: 'No other accounts on this device yet.', setAddAccount: 'Sign in to another account',
   setLook: 'Language and look', setLanguage: 'Language', setSounds: 'Alert sounds', setSoundOn: 'Sounds', setOn: 'On', setOff: 'Off', setVolume: 'Volume',
   setTestEmergency: 'Test emergency siren', setTestAnnounce: 'Test announcement chime', setSoundHint: 'Emergencies play a loud siren. Announcements play a soft chime.',
@@ -312,7 +312,7 @@ Object.assign(en, { settings: 'Settings', setProfile: 'My profile', setRole: 'Ro
   rr_leave: 'Caregiver on leave or sick', rr_shift: 'Shift ended', rr_load: 'Workload too high', rr_skill: 'Needs a nurse or a specific skill', rr_request: "Resident's request", rr_emergency: 'Caregiver busy with an emergency', rr_other: 'Other', rr_note: 'Short note',
   assignedCaregiver: 'Assigned caregiver', assignedHint: 'Only this caregiver will see this resident.', myResidentsNote: 'You can see the residents assigned to you. Only the admin can make changes.',
   notYourResident: 'This resident is not assigned to you.', editResident: 'Edit details', viewOnly: 'View only' })
-Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'என் சுயவிவரம்', setRole: 'பங்கு', setSwitch: 'கணக்கை மாற்று', setSwitchHint: 'மீண்டும் உள்நுழையாமல் இந்த சாதனத்தில் பயன்படுத்திய கணக்குகளுக்கு மாறலாம்.',
+Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'என் சுயவிவரம்', setRole: 'பங்கு', setSwitch: 'கணக்கை மாற்று', setSwitchHint: 'இந்தச் சாதனத்தில் பயன்படுத்திய கணக்குகள். மாற கடவுச்சொல் கேட்கப்படும்.',
   setSwitchBtn: 'மாறு', setForget: 'இந்த சாதனத்திலிருந்து நீக்கு', setNoOthers: 'இந்த சாதனத்தில் வேறு கணக்குகள் இல்லை.', setAddAccount: 'வேறு கணக்கில் உள்நுழை',
   setLook: 'மொழி மற்றும் தோற்றம்', setLanguage: 'மொழி', setSounds: 'எச்சரிக்கை ஒலிகள்', setSoundOn: 'ஒலிகள்', setOn: 'ஆன்', setOff: 'ஆஃப்', setVolume: 'ஒலி அளவு',
   setTestEmergency: 'அவசர சைரனைச் சோதி', setTestAnnounce: 'அறிவிப்பு மணியைச் சோதி', setSoundHint: 'அவசரத்திற்கு உரத்த சைரன். அறிவிப்புக்கு மென்மையான மணி ஒலி.',
@@ -320,3 +320,58 @@ Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'எ
   rr_leave: 'பராமரிப்பாளர் விடுப்பில் / உடல்நலமில்லை', rr_shift: 'ஷிஃப்ட் முடிந்தது', rr_load: 'வேலைப்பளு அதிகம்', rr_skill: 'செவிலியர் / சிறப்புத் திறன் தேவை', rr_request: 'குடியிருப்பாளரின் கோரிக்கை', rr_emergency: 'பராமரிப்பாளர் அவசரத்தில் உள்ளார்', rr_other: 'மற்றவை', rr_note: 'சிறு குறிப்பு',
   assignedCaregiver: 'ஒதுக்கப்பட்ட பராமரிப்பாளர்', assignedHint: 'இந்தப் பராமரிப்பாளர் மட்டுமே இவரைப் பார்க்க முடியும்.', myResidentsNote: 'உங்களுக்கு ஒதுக்கப்பட்ட குடியிருப்பாளர்களை மட்டும் பார்க்கலாம். மாற்றங்களை நிர்வாகி மட்டுமே செய்ய முடியும்.',
   notYourResident: 'இந்தக் குடியிருப்பாளர் உங்களுக்கு ஒதுக்கப்படவில்லை.', editResident: 'விவரங்களைத் திருத்து', viewOnly: 'பார்வை மட்டும்' })
+
+// Incidents, claims, compliance, reports, login, caregiver phone (19 Dec)
+Object.assign(en, { allIncidents: 'All incidents', allIncidentsSub: 'Every incident reported in the home. Filter, review and close.',
+  severity: 'Severity', sevLow: 'Low', sevMedium: 'Medium', sevHigh: 'High', sevCritical: 'Critical',
+  sevLowHint: 'No harm, just noting it', sevMediumHint: 'Minor harm, keep watching', sevHighHint: 'Needs a doctor or nurse today', sevCriticalHint: 'Emergency, act now',
+  pickSeverity: 'Please choose how serious it is.', triageEmpty: 'After you submit, the AI triage card shows the priority, what is missing and the next steps.',
+  triageTitle: 'AI triage', nextSteps: 'Next steps', stOpen: 'Open', stReviewed: 'Reviewed', stClosed: 'Closed',
+  noMatchList: 'Nothing matches these filters.', markReviewed: 'Mark reviewed', closeIt: 'Close', reopen: 'Reopen',
+  localStatusNote: 'Review status is saved on this device for now.',
+  allClaims: 'All claims', allClaimsSub: 'Every expense claim filed by staff. Approve or reject.', stPending: 'Pending', stApproved: 'Approved', stRejected: 'Rejected',
+  submittedBy: 'Filed by', byWord: 'by', approve: 'Approve', reject: 'Reject', undoDecision: 'Undo',
+  complianceMine: 'Your overdue tasks. Finish them to keep the home on track.', compScore: 'on time', compGood: 'Great, the home is on track', compOk: 'A few checks need attention', compBad: 'Many checks are overdue',
+  compExplain: '{a} of {b} tasks due so far were done on time.', overdueItems: 'Overdue items', fixIt: 'Fix',
+  downloadPdf: 'Download PDF', regenerate: 'Refresh report', reportEmpty: 'Press Generate report to build a one-page summary with charts and an AI summary.', generatedOn: 'Generated', incidentsByType: 'Incidents by type', spendByCategory: 'Claims by category',
+  loginArtTitle: 'Every resident, every carer, one calm place.', home: 'Home', menu: 'Menu' })
+Object.assign(ta, { allIncidents: 'அனைத்து சம்பவங்கள்', allIncidentsSub: 'இல்லத்தில் பதிவான அனைத்து சம்பவங்களும். வடிகட்டி, மறுஆய்வு செய்து மூடவும்.',
+  severity: 'தீவிரம்', sevLow: 'குறைவு', sevMedium: 'நடுத்தரம்', sevHigh: 'அதிகம்', sevCritical: 'மிக அவசரம்',
+  sevLowHint: 'பாதிப்பு இல்லை, பதிவுக்காக', sevMediumHint: 'சிறு பாதிப்பு, கவனிக்கவும்', sevHighHint: 'இன்று மருத்துவர்/செவிலியர் தேவை', sevCriticalHint: 'அவசரம், உடனே செயல்படவும்',
+  pickSeverity: 'எவ்வளவு தீவிரம் என்பதைத் தேர்ந்தெடுக்கவும்.', triageEmpty: 'சமர்ப்பித்த பின், AI முன்னுரிமை, விடுபட்டவை, அடுத்த படிகளைக் காட்டும்.',
+  triageTitle: 'AI மதிப்பீடு', nextSteps: 'அடுத்த படிகள்', stOpen: 'திறந்தது', stReviewed: 'மறுஆய்வு செய்யப்பட்டது', stClosed: 'மூடப்பட்டது',
+  noMatchList: 'இந்த வடிகட்டிகளுக்கு எதுவும் இல்லை.', markReviewed: 'மறுஆய்வு செய்தேன்', closeIt: 'மூடு', reopen: 'மீண்டும் திற',
+  localStatusNote: 'மறுஆய்வு நிலை தற்போது இந்த சாதனத்தில் சேமிக்கப்படுகிறது.',
+  allClaims: 'அனைத்து கோரிக்கைகள்', allClaimsSub: 'ஊழியர்கள் தாக்கல் செய்த அனைத்து செலவுக் கோரிக்கைகள். ஏற்கவும் அல்லது நிராகரிக்கவும்.', stPending: 'நிலுவையில்', stApproved: 'ஏற்கப்பட்டது', stRejected: 'நிராகரிக்கப்பட்டது',
+  submittedBy: 'தாக்கல் செய்தவர்', byWord: '-', approve: 'ஏற்கவும்', reject: 'நிராகரி', undoDecision: 'திரும்பப் பெறு',
+  complianceMine: 'உங்கள் தாமதமான பணிகள். அவற்றை முடிக்கவும்.', compScore: 'நேரத்தில்', compGood: 'சிறப்பு, இல்லம் சரியான பாதையில்', compOk: 'சில சோதனைகள் கவனம் தேவை', compBad: 'பல சோதனைகள் தாமதம்',
+  compExplain: 'இதுவரை உள்ள {b} பணிகளில் {a} நேரத்தில் முடிந்தன.', overdueItems: 'தாமதமானவை', fixIt: 'சரிசெய்',
+  downloadPdf: 'PDF பதிவிறக்கு', regenerate: 'அறிக்கையைப் புதுப்பி', reportEmpty: 'வரைபடங்கள் மற்றும் AI சுருக்கத்துடன் ஒரு பக்க அறிக்கைக்கு "அறிக்கை உருவாக்கு" அழுத்தவும்.', generatedOn: 'உருவாக்கப்பட்டது', incidentsByType: 'வகைவாரியாகச் சம்பவங்கள்', spendByCategory: 'வகைவாரியாகக் கோரிக்கைகள்',
+  loginArtTitle: 'ஒவ்வொரு குடியிருப்பாளரும், ஒவ்வொரு பராமரிப்பாளரும், ஒரே அமைதியான இடத்தில்.', home: 'முகப்பு', menu: 'மெனு' })
+
+// Detail pages, my reports, reject reasons (19 Dec)
+Object.assign(en, { myReports: 'My reports', myReportsSub: 'Incidents you reported and their status.', myClaims: 'My claims', myClaimsSub: 'Claims you filed and their status.',
+  viewDetails: 'View', historyTitle: 'History', submittedWord: 'Submitted', reasonWord: 'Reason', notFoundOrNotYours: 'This record was not found, or it is not one of yours.',
+  noAiSaved: 'No AI review saved for this record.', aiCheck: 'check', flagged: 'Problems flagged', missingInfo: 'Missing', note: 'Note',
+  rejectWhy: 'Why are you rejecting it?', confirmReject: 'Reject claim', rj_receipt: 'No receipt attached', rj_amount: 'Amount too high', rj_cover: 'Not covered by policy', rj_dup: 'Duplicate claim', rj_details: 'Details missing or wrong', rj_other: 'Other',
+  byCaregiver: 'By caregiver', byResident: 'By resident', whyMatters: 'Why it matters',
+  ik_med: 'Missed medicine', ik_check: 'Missed check', ik_care: 'Missed care task',
+  ik_med_why: 'A late or missed dose can make the resident unwell. Give it now or call the nurse.', ik_check_why: 'Missed checks hide early warning signs like high BP or sugar.', ik_care_why: 'Late care tasks add up and lower the home’s care quality score.' })
+Object.assign(ta, { myReports: 'என் அறிக்கைகள்', myReportsSub: 'நீங்கள் பதிவு செய்த சம்பவங்களும் அவற்றின் நிலையும்.', myClaims: 'என் கோரிக்கைகள்', myClaimsSub: 'நீங்கள் தாக்கல் செய்த கோரிக்கைகளும் நிலையும்.',
+  viewDetails: 'பார்', historyTitle: 'வரலாறு', submittedWord: 'சமர்ப்பிக்கப்பட்டது', reasonWord: 'காரணம்', notFoundOrNotYours: 'இந்தப் பதிவு இல்லை அல்லது உங்களுடையது அல்ல.',
+  noAiSaved: 'இதற்கு AI மதிப்பீடு இல்லை.', aiCheck: 'சோதனை', flagged: 'கண்டறிந்த சிக்கல்கள்', missingInfo: 'விடுபட்டவை', note: 'குறிப்பு',
+  rejectWhy: 'ஏன் நிராகரிக்கிறீர்கள்?', confirmReject: 'கோரிக்கையை நிராகரி', rj_receipt: 'ரசீது இல்லை', rj_amount: 'தொகை அதிகம்', rj_cover: 'கொள்கையில் அடங்காது', rj_dup: 'இரட்டைக் கோரிக்கை', rj_details: 'விவரங்கள் இல்லை / தவறு', rj_other: 'மற்றவை',
+  byCaregiver: 'பராமரிப்பாளர் வாரியாக', byResident: 'குடியிருப்பாளர் வாரியாக', whyMatters: 'ஏன் முக்கியம்',
+  ik_med: 'மருந்து தவறியது', ik_check: 'பரிசோதனை தவறியது', ik_care: 'பராமரிப்புப் பணி தவறியது',
+  ik_med_why: 'தாமதமான மருந்து உடல்நலத்தைப் பாதிக்கும். இப்போதே கொடுக்கவும் அல்லது செவிலியரை அழைக்கவும்.', ik_check_why: 'தவறிய பரிசோதனைகள் BP, சர்க்கரை போன்ற எச்சரிக்கைகளை மறைக்கும்.', ik_care_why: 'தாமதமான பணிகள் இல்லத்தின் பராமரிப்புத் தரத்தைக் குறைக்கும்.' })
+
+Object.assign(en, { showingN: 'Showing {n} of {total} residents · tap a row to open the full profile', room: 'Room', risk: 'Risk' })
+Object.assign(ta, { showingN: '{total} இல் {n} குடியிருப்பாளர்கள் · முழு விவரத்திற்கு வரிசையைத் தொடவும்', room: 'அறை', risk: 'ஆபத்து' })
+Object.assign(en, { createAccount: 'Create your account', createSub: 'Use the email your care home admin invited. Choose your own password.', firstTime: 'First time here? Create your account', haveAccount: 'Already have an account? Sign in', pwHint: 'At least 8 characters.', checkEmail: 'Account created. Open the confirmation email we sent you, then sign in here.', notInvited: 'This email has not been invited yet. Ask your admin to invite you.', alreadyUser: 'This email already has an account. Please sign in.', notConfirmed: 'Please confirm your email first (check your inbox), then sign in.', signInAgain: 'Please sign out and sign in again.',
+  staffAccess: 'Staff accounts', staffAccessHint: 'Invite staff by email. Only invited people can create an account, and they get the role you choose here. Worker IDs are made automatically.', invite: 'Invite', inviteSent: '{email} is invited. Tell them to open Hearthline, tap "First time here?" and create their account.', inviteExists: 'This email is already invited.', joined: 'Joined', invited: 'Invited', cancelInvite: 'Cancel invite', noInvites: 'No invites yet.' })
+Object.assign(ta, { createAccount: 'உங்கள் கணக்கை உருவாக்குங்கள்', createSub: 'நிர்வாகி அழைத்த மின்னஞ்சலைப் பயன்படுத்தவும். உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்.', firstTime: 'முதல் முறையா? கணக்கை உருவாக்குங்கள்', haveAccount: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக', pwHint: 'குறைந்தது 8 எழுத்துகள்.', checkEmail: 'கணக்கு உருவானது. உறுதிப்படுத்தும் மின்னஞ்சலைத் திறந்து, பின் இங்கே உள்நுழைக.', notInvited: 'இந்த மின்னஞ்சல் இன்னும் அழைக்கப்படவில்லை. நிர்வாகியிடம் கேளுங்கள்.', alreadyUser: 'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழைக.', notConfirmed: 'முதலில் மின்னஞ்சலை உறுதிப்படுத்தவும், பின் உள்நுழைக.', signInAgain: 'வெளியேறி மீண்டும் உள்நுழையவும்.',
+  staffAccess: 'பணியாளர் கணக்குகள்', staffAccessHint: 'மின்னஞ்சல் மூலம் பணியாளர்களை அழைக்கவும். அழைக்கப்பட்டவர்கள் மட்டுமே கணக்கை உருவாக்க முடியும்.', invite: 'அழை', inviteSent: '{email} அழைக்கப்பட்டார். Hearthline-ஐத் திறந்து "முதல் முறையா?" என்பதைத் தொடச் சொல்லுங்கள்.', inviteExists: 'இந்த மின்னஞ்சல் ஏற்கனவே அழைக்கப்பட்டது.', joined: 'இணைந்தார்', invited: 'அழைக்கப்பட்டார்', cancelInvite: 'அழைப்பை ரத்து செய்', noInvites: 'இன்னும் அழைப்புகள் இல்லை.' })
+Object.assign(en, { getAiSummary: 'Get AI summary', refreshHint: 'Load the latest data (uses a few credits)' })
+Object.assign(ta, { getAiSummary: 'AI சுருக்கம் பெறு', refreshHint: 'புதிய தரவை ஏற்று' })
+Object.assign(en, { updatedAt: 'Updated', locPlaceholder: 'Room 12, dining hall…', clearFilters: 'Clear filters', myShifts: en.myShifts || 'My shifts' })
+Object.assign(ta, { updatedAt: 'புதுப்பித்தது', locPlaceholder: 'அறை 12, உணவுக் கூடம்…', clearFilters: 'வடிகட்டிகளை நீக்கு' })

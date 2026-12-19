@@ -13,13 +13,8 @@ export async function loadStaff() {
 
 export async function loadTasks(user, isAdmin, workerId) {
   if (!isAdmin) return api.tasks(user.worker_id)
-  try {
-    const list = await api.allTasks()
-    return workerId ? list.filter(x => x.assigned_worker_id === workerId) : list
-  } catch { /* fall back to one call per staff member */ }
-  const ids = workerId ? [workerId] : STAFF.map(s => s.id)
-  const lists = await Promise.all(ids.map(id => api.tasks(id)))
-  return lists.flat()
+  const list = await api.allTasks()
+  return workerId ? list.filter(x => x.assigned_worker_id === workerId) : list
 }
 
 export function isDone(task) {

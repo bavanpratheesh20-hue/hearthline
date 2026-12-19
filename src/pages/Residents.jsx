@@ -23,15 +23,19 @@ export default function Residents() {
   const nav = useNavigate()
   const [chip, setChip] = useState('all')
   const [sort, setSort] = useState('risk')
-  const [adding, setAdding] = useState(false)
+  const [who, setWho] = useState('')
+  const [adding, setAdding] = useState(() => !!(isAdmin && window.history.state?.usr?.open))
   const [toast, setToast] = useState('')
 
   const allTasks = tasks.data || []
   const openOf = r => allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length
   const hasAllergy = r => r.known_allergies && !/^(none|nil|no|-)$/i.test(r.known_allergies.trim())
   const RANK = { high: 0, med: 1, low: 2 }
+  const rooms = (list.data || []).some(r => r.room || r.room_no)
+  const carers = [...new Set((list.data || []).map(r => r.assigned_caregiver).filter(Boolean))]
   const rows = (list.data || [])
-    .filter(r => `${r.full_name} ${r.resident_id}`.toLowerCase().includes(q.toLowerCase()))
+    .filter(r => `${r.full_name} ${r.resident_id} ${r.medical_conditions || ''} ${r.room || ''}`.toLowerCase().includes(q.toLowerCase()))
+    .filter(r => !who || r.assigned_caregiver === who)
     .filter(r => chip === 'all' || (chip === 'high' && riskOf(r, allTasks) === 'high') || (chip === 'allergy' && hasAllergy(r)) || (chip === 'open' && openOf(r) > 0))
     .sort((a, b) => sort === 'name' ? a.full_name.localeCompare(b.full_name) : sort === 'new' ? String(b.admission_date).localeCompare(String(a.admission_date)) : RANK[riskOf(a, allTasks)] - RANK[riskOf(b, allTasks)])
 
@@ -48,30 +52,39 @@ export default function Residents() {
       </div>
       <div className="res-filters">
         <div className="seg">{['all', 'high', 'allergy', 'open'].map(k => <button key={k} className={chip === k ? 'on' : ''} onClick={() => setChip(k)}>{t('rf_' + k)}</button>)}</div>
+        {isAdmin && carers.length > 1 && <label className="sort-by">{t('assignedCaregiver')} <select value={who} onChange={e => setWho(e.target.value)}><option value="">{t('rf_all')}</option>{carers.map(c => <option key={c} value={c}>{staffName(c)}</option>)}</select></label>}
         <label className="sort-by">{t('sortBy')} <select value={sort} onChange={e => setSort(e.target.value)}><option value="risk">{t('sortRisk')}</option><option value="name">{t('sortName')}</option><option value="new">{t('sortNew')}</option></select></label>
       </div>
       <Toast msg={toast} />
-      {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : rows.length === 0 ? <p className="empty panel">{t('noResidents')}</p> : (
-        <div className="res-grid">
-          {rows.map((r, i) => {
-            const risk = riskOf(r, allTasks)
-            const [kind, label] = RISK[risk]
-            const open = allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length
-            return (
-              <button key={r.resident_id} className={`res-card rise risk-${risk}`} style={{ '--i': Math.min(i, 10) }} onClick={() => nav(`/app/residents/${r.resident_id}`)}>
-                <span className="avatar big">{initials(r.full_name)}</span>
-                <div className="res-body">
-                  <div className="res-top"><b>{r.full_name}</b><Pill kind={kind}>{t(label)}</Pill></div>
-                  <small>{r.age} {t('years')} · {r.gender} · {r.resident_id}{isAdmin && r.assigned_caregiver ? ` · 👤 ${staffName(r.assigned_caregiver)}` : ''}</small>
-                  {r.medical_conditions && <p>{r.medical_conditions}</p>}
-                  <div className="res-tags">
-                    {r.known_allergies && !/^(none|nil|no)$/i.test(r.known_allergies.trim()) && <span className="pill pill-bad">⚠ {r.known_allergies}</span>}
-                    {open > 0 && <span className="pill pill-info">{open} {t('openTasksTile').toLowerCase()}</span>}
-                  </div>
-                </div>
-              </button>
-            )
-          })}
+      {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : rows.length === 0 ? ((list.data || []).length && (q || chip !== 'all' || who) ? <p className="empty panel">{t('noMatchList')} <button className="btn btn-ghost btn-sm" onClick={() => { setQ(''); setChip('all'); setWho('') }}>{t('clearFilters')}</button></p> : <p className="empty panel">{t('noResidents')}</p>) : (
+        <div className="panel table-wrap">
+          <p className="res-count muted small">{t('showingN').replace('{n}', rows.length).replace('{total}', (list.data || []).length)}</p>
+          <table className="res-table">
+            <thead><tr>
+              <th>{t('resident')}</th><th className="hide-sm">{t('age')}</th>{rooms && <th className="hide-sm">{t('room')}</th>}<th>{t('risk')}</th>
+              {isAdmin && <th className="hide-sm">{t('assignedCaregiver')}</th>}<th className="hide-sm">{t('allergies')}</th><th className="hide-sm">{t('openTasksTile')}</th><th aria-hidden="true" />
+            </tr></thead>
+            <tbody>
+              {rows.map(r => {
+                const risk = riskOf(r, allTasks)
+                const [kind, label] = RISK[risk]
+                const open = openOf(r)
+                const go = () => nav(`/app/residents/${r.resident_id}`)
+                return (
+                  <tr key={r.resident_id} className={`res-row risk-${risk}`} tabIndex="0" onClick={go} onKeyDown={e => { if (e.key === 'Enter') go() }}>
+                    <td><div className="res-name"><span className={`avatar risk-${risk}`}>{initials(r.full_name)}</span><div><b>{r.full_name}</b><small>{r.resident_id}</small></div></div></td>
+                    <td className="hide-sm">{r.age}</td>
+                    {rooms && <td className="hide-sm">{r.room || r.room_no || '—'}</td>}
+                    <td><Pill kind={kind}>{t(label)}</Pill></td>
+                    {isAdmin && <td className="hide-sm">{r.assigned_caregiver ? staffName(r.assigned_caregiver) : '—'}</td>}
+                    <td className="hide-sm">{hasAllergy(r) ? <span className="pill pill-bad" title={r.known_allergies}>⚠ {r.known_allergies.length > 22 ? r.known_allergies.slice(0, 20) + '…' : r.known_allergies}</span> : <span className="muted">—</span>}</td>
+                    <td className="hide-sm">{open > 0 ? <span className="pill pill-info">{open}</span> : <span className="muted">0</span>}</td>
+                    <td className="res-go" aria-hidden="true">›</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
       )}
       {adding && <AddResident onClose={() => setAdding(false)} onDone={() => { setAdding(false); setToast(t('residentAdded')); setTimeout(() => setToast(''), 3000); list.reload() }} />}

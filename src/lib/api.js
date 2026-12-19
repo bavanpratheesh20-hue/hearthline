@@ -1,10 +1,8 @@
-import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
+import { MAIN_URL, DATA_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
 
-import { isDemo, demoPost } from './demo' // DEMO
+import { signInEmail } from './supa'
 
 async function post(url, body) {
-  if (!/list|report|compliance/.test(String(body?.action)) && body?.operation !== 'list') cache.clear()
-  if (isDemo()) return demoPost(body) // DEMO
   let res
   try {
     res = await fetch(url, {
@@ -65,57 +63,110 @@ function onlyMine(rows) {
   return rows.filter(r => r.assigned_caregiver === u.worker_id)
 }
 
+// ===== All reads come from ONE SNS call, kept in this browser until Refresh or sign-in. =====
+const DKEY = 'hearthline.data'
+let data = null
+try { data = JSON.parse(localStorage.getItem(DKEY)) } catch { data = null }
+let pending = null
+const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify(data)) } catch { /* storage full */ } }
+export const dataAt = () => data?.at || data?._at || null
+export function clearData() { data = null; pending = null; localStorage.removeItem(DKEY); cache.clear() }
+export async function appData(force) {
+  if (data && !force) return data
+  if (!pending) pending = post(DATA_URL, {}).then(j => {
+    let d = unwrap(j)
+    if (Array.isArray(d)) d = d[0]
+    if (!d || typeof d !== 'object' || !('residents' in d)) throw new Error('bad data')
+    if (!d.at) d._at = new Date().toISOString()
+    data = d; keep(); return d
+  }).finally(() => { pending = null })
+  return pending
+}
+// After a save, change the kept copy so the screen updates without another call.
+function patch(list, match, change) {
+  if (!data?.[list]) return
+  data[list] = data[list].map(x => (match(x) ? { ...x, ...change } : x)); keep()
+}
+function add(list, row) { if (!data?.[list]) return; data[list] = [row, ...data[list]]; keep() }
+function drop(list, match) { if (!data?.[list]) return; data[list] = data[list].filter(x => !match(x)); keep() }
+const row = (r, fallback) => { const v = Array.isArray(r) ? r[0] : r; return v && typeof v === 'object' && !('statusCode' in v) ? { ...fallback, ...v } : fallback }
+
+// Find the record ID the backend sent back (e.g. INC-012), else a temporary one.
+function realId(r, re, prefix) {
+  const v = Array.isArray(r) ? r[0] : r
+  if (v && typeof v === 'object') { const k = Object.keys(v).find(x => re.test(x.trim())); if (k && v[k]) return String(v[k]).trim() }
+  return `${prefix}-${Date.now()}`
+}
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
-  async shifts(from, to, worker_id) { return asList(unwrap(await read(SHIFTS_URL, { action: 'list', data: { from, to, ...(worker_id ? { worker_id } : {}) } }))) },
-  async shiftAssign(data) { return unwrap(await post(SHIFTS_URL, { action: 'assign', data })) },
-  async shiftRemove(shift_id) { return unwrap(await post(SHIFTS_URL, { action: 'remove', data: { shift_id } })) },
+  async shifts(from, to, worker_id) {
+    const d = await appData()
+    // The kept copy holds 1 week back to 3 weeks ahead; ask SNS only for other weeks.
+    const lo = d.at ? new Date(new Date(d.at).getTime() - 7 * 864e5).toISOString().slice(0, 10) : ''
+    const hi = d.at ? new Date(new Date(d.at).getTime() + 21 * 864e5).toISOString().slice(0, 10) : ''
+    if (from >= lo && to <= hi) return (d.shifts || []).filter(s => s.work_date >= from && s.work_date <= to && (!worker_id || s.worker_id === worker_id))
+    return asList(unwrap(await read(SHIFTS_URL, { action: 'list', data: { from, to, ...(worker_id ? { worker_id } : {}) } })))
+  },
+  async shiftAssign(x) { const r = unwrap(await post(SHIFTS_URL, { action: 'assign', data: x })); drop('shifts', s => s.work_date === x.work_date && s.shift === x.shift && s.worker_id === x.worker_id); add('shifts', row(r, x)); return r },
+  async shiftRemove(shift_id) { const r = unwrap(await post(SHIFTS_URL, { action: 'remove', data: { shift_id } })); drop('shifts', s => s.shift_id === shift_id); return r },
   async alerts() { return asList(unwrap(await post(SOS_URL, { action: 'list' }))) },
   async alertCreate(data) { return unwrap(await post(SOS_URL, { action: 'create', data })) },
   async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },
   async alertStatus(alert_id, status, by) { return unwrap(await post(SOS_URL, { action: 'status', data: { alert_id, status, by } })) },
   async login(email, password) {
-    const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
-    return rows[0] || null
+    return signInEmail(email, password)
   },
   // Caregivers only see the residents assigned to them (admins see everyone).
-  async residents() {
-    return onlyMine(asList(unwrap(await read(MAIN_URL, { action: 'resident_list' }))))
+  async residents() { return onlyMine((await appData()).residents || []) },
+  async resident(resident_id) { return onlyMine((await appData()).residents || []).find(r => r.resident_id === resident_id) || null },
+  async addResident(x) {
+    const r = unwrap(await post(MAIN_URL, { action: 'resident', data: x }))
+    add('residents', row(r, { resident_id: `RES-${Date.now()}`, ...x }))
+    return r
   },
-  async resident(resident_id) {
-    return onlyMine(asList(unwrap(await read(MAIN_URL, { action: 'resident_list', data: { resident_id } }))))[0] || null
-  },
-  async addResident(data) {
-    return unwrap(await post(MAIN_URL, { action: 'resident', data }))
-  },
-  async tasks(assigned_worker_id) {
-    return asList(unwrap(await read(MAIN_URL, { action: 'task', operation: 'list', data: { assigned_worker_id } })))
-  },
-  async addTask(data) {
-    return unwrap(await post(MAIN_URL, { action: 'task', operation: 'create', data }))
+  async tasks(assigned_worker_id) { return ((await appData()).tasks || []).filter(x => x.assigned_worker_id === assigned_worker_id) },
+  async addTask(x) {
+    const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'create', data: x }))
+    add('tasks', row(r, { task_id: `TSK-${Date.now()}`, status: 'Pending', ...x }))
+    return r
   },
   async updateTask(task_id, status) {
-    return unwrap(await post(MAIN_URL, { action: 'task', operation: 'update', data: { task_id, status } }))
+    const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'update', data: { task_id, status } }))
+    patch('tasks', x => x.task_id === task_id, { status }); if ((status || '').toLowerCase() === 'completed') drop('overdue', x => x.task_id === task_id)
+    return r
   },
   async reassignTask(task_id, new_worker_id, reason) {
-    return unwrap(await post(MAIN_URL, { action: 'task', operation: 'reassign', data: { task_id, new_worker_id, reason } }))
+    const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'reassign', data: { task_id, new_worker_id, reason } }))
+    patch('tasks', x => x.task_id === task_id, { assigned_worker_id: new_worker_id }); patch('overdue', x => x.task_id === task_id, { assigned_worker_id: new_worker_id })
+    return r
   },
-  async incident(data, language) {
-    return unwrap(await post(MAIN_URL, { action: 'incident', language, data }))
+  // These two run Gemini (AI review) inside SNS.
+  async incident(x, language) {
+    const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: x }))
+    add('incidents', { incident_id: realId(r, /^incident_?id$/i, 'INC'), created_at: new Date().toISOString(), review_status: 'Open', ...x })
+    return r
   },
-  async claim(data, language) {
-    return unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data }))
+  async claim(x, language) {
+    const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: x }))
+    add('claims', { claim_id: realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), created_at: new Date().toISOString(), review_status: 'Pending', ...x })
+    return r
   },
-  async compliance() {
-    return asList(unwrap(await read(MAIN_URL, { action: 'compliance' })))
-  },
+  async compliance() { return (await appData()).overdue || [] },
   // From the "Hearthline Lists" workflow.
-  async staff() { return asList(unwrap(await read(LISTS_URL, { action: 'staff_list' }))) },
-  async allTasks() { return asList(unwrap(await read(LISTS_URL, { action: 'task_list' }))) },
-  async incidents() { return asList(unwrap(await read(LISTS_URL, { action: 'incident_list' }))) },
-  async updateResident(data) { return unwrap(await post(LISTS_URL, { action: 'resident_update', data })) },
-  async claims() { return asList(unwrap(await read(LISTS_URL, { action: 'claim_list' }))) },
+  async staff() { return (await appData()).staff || [] },
+  async allTasks() { return (await appData()).tasks || [] },
+  async incidents() { return (await appData()).incidents || [] },
+  async updateResident(x) { const r = unwrap(await post(LISTS_URL, { action: 'resident_update', data: x })); patch('residents', v => v.resident_id === x.resident_id, x); return r },
+  // Admin review status: kind = 'incident' | 'claim'.
+  async review(kind, id, status, by, reason) {
+    const at = new Date().toISOString()
+    const r = unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at, ...(reason ? { reason } : {}) } }))
+    const key = kind === 'claim' ? 'claim_id' : 'incident_id'
+    patch(kind === 'claim' ? 'claims' : 'incidents', x => x[key] === id, { review_status: status, reviewed_by: by, reviewed_at: at, ...(reason ? { reject_reason: reason } : {}) })
+    return r
+  },
+  async claims() { return (await appData()).claims || [] },
   async report(language) {
     return unwrap(await read(MAIN_URL, { action: 'report', language }))
   },

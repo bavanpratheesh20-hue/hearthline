@@ -1,7 +1,13 @@
 // Backend webhooks (SNS Agent Workbench). These are public endpoints.
 // Never put the Supabase key in this app.
 export const MAIN_URL = import.meta.env.VITE_MAIN_URL || 'https://api.agents.snsihub.ai/webhook/careflow-main'
-export const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'https://api.agents.snsihub.ai/webhook/3a13b72b-0a8f-4656-adbc-01a60324fd2b'
+// Sign-in now goes straight to Supabase Auth (no SNS workflow).
+// The anon / publishable key is PUBLIC and safe in the browser. Never put the service_role key here.
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://bzndvcbywxykgoyhsiiv.supabase.co'
+export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6bmR2Y2J5d3h5a2dveWhzaWl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjQwNTQsImV4cCI6MjExMjIwMDA1NH0.EOge2VgJUui5MDtzvqV087bvuelNFNDLnkQfsUk4tuE'
+
+// ONE call that reads everything (SNS workflow "Hearthline Data": webhook -> Supabase get_app_data -> reply, ~3 credits).
+export const DATA_URL = import.meta.env.VITE_DATA_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-data'
 
 export const LISTS_URL = import.meta.env.VITE_LISTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-lists'
 

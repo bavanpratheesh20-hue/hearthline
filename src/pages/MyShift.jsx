@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, sortTasks } from '../lib/tasks'
-import { ErrorBox, Loading, Pill, Toast } from '../components/ui'
+import { ErrorBox, Loading, Pill, Toast, fmtDate } from '../components/ui'
 import Greeting from '../components/Greeting'
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -38,15 +38,34 @@ export default function MyShift() {
     wasOpen.current = openCount
   }, [openCount, list.loading])
 
-  async function set(x, status) {
+  // "Done" waits 5 s with an Undo bar before saving (mis-taps happen on phones).
+  const [undo, setUndo] = useState(null)
+  const undoRef = useRef(null)
+  useEffect(() => () => { const u = undoRef.current; if (u) { clearTimeout(u.timer); api.updateTask(u.x.task_id, 'Completed').catch(() => {}) } }, [])
+  function finish(x) {
+    if (undoRef.current) { const p = undoRef.current; clearTimeout(p.timer); save(p.x, 'Completed') }
+    const u = { x }
+    u.timer = setTimeout(() => { undoRef.current = null; setUndo(null); save(x, 'Completed') }, 5000)
+    undoRef.current = u; setUndo(u)
+    list.setData(d => (d || []).map(y => y.task_id === x.task_id ? { ...y, status: 'Completed', _prev: y.status } : y))
+  }
+  function undoDone() {
+    const u = undoRef.current; if (!u) return
+    clearTimeout(u.timer); undoRef.current = null; setUndo(null)
+    list.setData(d => (d || []).map(y => y.task_id === u.x.task_id ? { ...y, status: y._prev || 'Pending' } : y))
+  }
+  const set = (x, status) => (status === 'Completed' ? finish(x) : save(x, status))
+
+  async function save(x, status) {
     setBusy(x.task_id); setErr(null)
     try {
       await api.updateTask(x.task_id, status)
-      list.setData((list.data || []).map(y => y.task_id === x.task_id ? { ...y, status } : y))
-      setToast(t('taskUpdated')); setTimeout(() => setToast(''), 2500)
+      list.setData(d => (d || []).map(y => y.task_id === x.task_id ? { ...y, status } : y))
+      if (status !== 'Completed') { setToast(t('taskUpdated')); setTimeout(() => setToast(''), 2500) }
     } catch (e) { setErr(e) } finally { setBusy('') }
   }
 
+  const next = shift.find(x => !isDone(x))
   const pct = shift.length ? Math.round((done / shift.length) * 100) : 0
   return (
     <div className="stack shift">
@@ -59,6 +78,7 @@ export default function MyShift() {
           </div>
         )}
       </section>
+      {!list.loading && next && <NextTask x={next} who={who(next.resident_id)} busy={busy === next.task_id} onDone={() => set(next, 'Completed')} onStart={() => set(next, 'In Progress')} t={t} />}
       <Toast msg={toast} />
       <ErrorBox error={err} />
 
@@ -102,14 +122,44 @@ export default function MyShift() {
             {upcoming.map(x => (
               <li key={x.task_id} className="check-item">
                 <span className="tick ghost" />
-                <div className="check-body"><b>{x.task_title || x.task_id}</b><small>{x.due_date} {x.due_time?.slice(0, 5)} · {who(x.resident_id)}</small></div>
+                <div className="check-body"><b>{x.task_title || x.task_id}</b><small>{fmtDate(x.due_date)} {x.due_time?.slice(0, 5)} · {who(x.resident_id)}</small></div>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <Link to="/app/incidents" className="report-fab">△ {t('reportIncident')}</Link>
+      {undo && (
+        <div className="undo-bar" role="status">
+          <span>✓ <b>{undo.x.task_title || undo.x.task_id}</b> {t('tk_markedDone')}</span>
+          <button className="btn btn-sm" onClick={undoDone}>↶ {t('tk_undo')}</button>
+          <i key={undo.x.task_id} className="undo-timer" />
+        </div>
+      )}
+      <Link to="/app/incidents" state={{ open: true }} className="report-fab">△ {t('reportIncident')}</Link>
     </div>
+  )
+}
+
+// Big "Next task" card with a live countdown and one-tap Done.
+function NextTask({ x, who, busy, onDone, onStart, t }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id) }, [])
+  const mins = Math.round((new Date(`${x.due_date}T${x.due_time || '23:59'}`) - now) / 60000)
+  const abs = Math.abs(mins)
+  const span = abs < 60 ? `${abs} ${t('tk_min')}` : abs < 1440 ? `${Math.floor(abs / 60)} ${t('tk_h')} ${abs % 60 ? `${abs % 60} ${t('tk_min')}` : ''}` : `${Math.round(abs / 1440)} ${t('tk_d')}`
+  const late = mins < 0, soon = !late && mins <= 30
+  const prog = (x.status || '').toLowerCase() === 'in progress'
+  return (
+    <section className={`next-card rise ${late ? 'late' : soon ? 'soon' : ''}`}>
+      <div className="nc-top"><span className="nc-kick">{t('tk_nextUp')}</span>{prog && <Pill kind="info">{t('inProgress')}</Pill>}</div>
+      <h2>{x.task_title || x.task_id}</h2>
+      <p className="nc-who">{who} · {x.due_time?.slice(0, 5)}</p>
+      <div className="nc-count" aria-live="polite">{late ? `${span} ${t('tk_late')}` : `${t('tk_in')} ${span}`}</div>
+      <div className="nc-acts">
+        <button className="btn nc-done" disabled={busy} onClick={onDone}>{busy ? '…' : `✓ ${t('markDone')}`}</button>
+        {!prog && <button className="btn nc-start" disabled={busy} onClick={onStart}>{t('start')}</button>}
+      </div>
+    </section>
   )
 }

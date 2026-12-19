@@ -1,3 +1,4 @@
+import { clearData, dataAt } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { loadStaff } from '../lib/tasks'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -5,13 +6,13 @@ import Logo from './Logo'
 import LangToggle from './LangToggle'
 import HearthLine from './HearthLine'
 import Sos from './Sos'
-import { isDemo, setDemo } from '../lib/demo' // DEMO
 import { useTheme } from '../lib/theme'
 import { initials as toInitials } from '../lib/risk'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 
 const I = {
+  home: 'M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10',
   dashboard: 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',
   residents: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-4 3.6-6 7-6s6.2 2 7 6M16 3.5a4 4 0 0 1 0 7.5M19 15c1.7.9 2.7 2.8 3 6',
   tasks: 'M5 4h14v17H5zM9 11l2 2 4-4M9 17h6',
@@ -28,7 +29,7 @@ const Icon = ({ d }) => (
 
 export default function Layout() {
   const { user, isAdmin, signOut } = useAuth()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const nav = useNavigate()
   const loc = useLocation()
   const [open, setOpen] = useState(false)
@@ -39,9 +40,12 @@ export default function Layout() {
   const initials = toInitials(user?.full_name)
   const page = loc.pathname.split('/')[2] || 'dashboard'
   const idx = Math.max(0, items.indexOf(page))
+  const title = page === 'shifts' && !isAdmin ? t('myShifts') : t(page)
+  useEffect(() => { document.title = `${title} · Hearthline` }, [title])
+  const at = dataAt()
 
   return (
-    <div className="shell" data-theme={theme}>
+    <div className={`shell ${isAdmin ? '' : 'is-carer'}`} data-theme={theme}>
       <aside className={`side ${open ? 'open' : ''}`}>
         <div className="side-top">
           <Logo light size={30} />
@@ -58,12 +62,14 @@ export default function Layout() {
           <span className="avatar">{initials}</span>
           <div><b>{user?.full_name}</b><small>{user?.role} · {user?.worker_id}</small></div>
         </NavLink>
-        <button className="side-logout" onClick={() => { setDemo(false); signOut(); nav('/') }}>{t('logout')}</button>
+        <button className="side-logout" onClick={() => { signOut(); nav('/') }}>{t('logout')}</button>
       </aside>
       <div className="main">
         <header className="topbar">
-          <HearthLine index={idx} count={items.length} routeKey={page} />
+          <div className="topbar-left"><h2 className="page-title">{title}</h2><HearthLine index={idx} count={items.length} routeKey={page} /></div>
           <div className="topbar-right">
+            {at && <span className="updated hide-sm">{t('updatedAt')} {new Date(at).toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</span>}
+            <button className="btn btn-ghost btn-sm" title={t('refreshHint')} onClick={() => { clearData(); window.location.reload() }}>↻ {t('refresh')}</button>
             <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>
               <span className={theme === 'dark' ? 'on' : ''}>☾ {t('themeDark')}</span>
               <span className={theme === 'light' ? 'on' : ''}>☀ {t('themeLight')}</span>
@@ -71,9 +77,17 @@ export default function Layout() {
             <LangToggle />
           </div>
         </header>
-        {isDemo() && <div className="demo-banner">🧪 {t('sampleBanner')}</div>}{/* DEMO */}
         <main className="content" key={page}><Outlet context={{ theme, setTheme }} /></main>
         <Sos />
+        {!isAdmin && (
+          <nav className="tabbar" aria-label={t('menu')}>
+            {[['dashboard', 'home'], ['tasks', 'tasks'], ['residents', 'residents']].map(([k, l]) => (
+              <NavLink key={k} to={`/app/${k}`} className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I[k === 'dashboard' ? 'home' : k]} /><span>{t(l)}</span></NavLink>
+            ))}
+            <button className="tb-sos" onClick={() => window.dispatchEvent(new Event('hearthline:sos'))}><span>SOS</span></button>
+            <NavLink to="/app/settings" className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I.settings} /><span>{t('settings')}</span></NavLink>
+          </nav>
+        )}
       </div>
     </div>
   )
