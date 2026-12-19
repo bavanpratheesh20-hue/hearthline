@@ -1,4 +1,4 @@
-import { MAIN_URL, LOGIN_URL, LISTS_URL } from './config'
+import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL } from './config'
 
 async function post(url, body) {
   let res
@@ -49,6 +49,10 @@ async function read(url, body) {
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
+  async alerts() { return asList(unwrap(await post(SOS_URL, { action: 'list' }))) },
+  async alertCreate(data) { return unwrap(await post(SOS_URL, { action: 'create', data })) },
+  async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },
+  async alertStatus(alert_id, status, by) { return unwrap(await post(SOS_URL, { action: 'status', data: { alert_id, status, by } })) },
   async login(email, password) {
     const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
     return rows[0] || null

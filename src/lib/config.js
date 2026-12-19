@@ -12,3 +12,5 @@ export const STAFF = [
   { id: 'WRK-002', name: 'Staff WRK-002' },
   { id: 'WRK-003', name: 'Staff WRK-003' },
 ]
+
+export const SOS_URL = import.meta.env.VITE_SOS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-sos'

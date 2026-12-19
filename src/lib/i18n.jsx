@@ -256,3 +256,13 @@ Object.assign(ta, { shiftMorning: 'காலை ஷிப்ட்', shiftEvenin
   spotlight: 'குடியிருப்பாளர் கவனம்', handover: 'ஷிப்ட் ஒப்படைப்பு', handoverFor: 'அடுத்த பராமரிப்பாளருக்கு', hoCarry: 'பணிகள் அடுத்த ஷிப்ட்டுக்கு செல்கின்றன', hoNoCarry: 'மீதமுள்ள பணிகள் இல்லை. இன்றைய அனைத்தும் முடிந்தது.',
   hoInc: 'இன்றைய சம்பவங்கள்', hoNoInc: 'இன்று சம்பவங்கள் இல்லை.', hoWatch: 'கவனமாக பார்க்கவும்', copyNote: 'நகலெடு', copied: 'நகலெடுக்கப்பட்டது',
   f_all: 'அனைத்தும்', f_task: 'பணிகள்', f_incident: 'சம்பவங்கள்', f_claim: 'கோரிக்கைகள்', latestIncClm: 'சமீபத்திய சம்பவங்கள் & கோரிக்கைகள்' })
+Object.assign(en, { sosBreathing: 'Breathing trouble', sosOther: 'Other', sosSend: 'Send SOS to admin', bEmergency: 'Emergency', bMeeting: 'General meeting', bAnnounce: 'Announcement',
+  aSendTitle: 'Send an alert to caregivers', aKind: 'Alert type', aWhereWhen: 'Where / when', aMessage: 'Message', aSendTo: 'Send to', aAll: 'Select all', aNone: 'Clear', aSendNow: 'Send alert now',
+  aPickOne: 'Pick at least one person.', aFailed: 'Could not send. Check the connection and try again.', aFrom: 'From', aHandleIt: "I'm handling it", aOnMyWay: 'On my way', aAck: 'Got it', aSeen: 'Seen 👍',
+  aReply: 'Open & reply', aWaiting: 'Waiting for a response', aHandling: 'Being handled', aResolved: 'Resolved', aRespondedIn: 'responded in', aNoReplies: 'No replies yet.', aTypeReply: 'Type a reply…', aSend: 'Send',
+  aMarkResolved: 'Mark resolved', aSentTo: 'Sent to' })
+Object.assign(ta, { sosBreathing: 'மூச்சுத் திணறல்', sosOther: 'மற்றவை', sosSend: 'நிர்வாகிக்கு SOS அனுப்பு', bEmergency: 'அவசரம்', bMeeting: 'பொதுக் கூட்டம்', bAnnounce: 'அறிவிப்பு',
+  aSendTitle: 'பராமரிப்பாளர்களுக்கு எச்சரிக்கை', aKind: 'எச்சரிக்கை வகை', aWhereWhen: 'எங்கே / எப்போது', aMessage: 'செய்தி', aSendTo: 'யாருக்கு', aAll: 'அனைவரும்', aNone: 'அழி', aSendNow: 'இப்போது அனுப்பு',
+  aPickOne: 'குறைந்தது ஒருவரைத் தேர்ந்தெடுக்கவும்.', aFailed: 'அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.', aFrom: 'அனுப்பியவர்', aHandleIt: 'நான் கவனிக்கிறேன்', aOnMyWay: 'வருகிறேன்', aAck: 'சரி', aSeen: 'பார்த்தேன் 👍',
+  aReply: 'திறந்து பதில்', aWaiting: 'பதிலுக்காக காத்திருக்கிறது', aHandling: 'கவனிக்கப்படுகிறது', aResolved: 'தீர்க்கப்பட்டது', aRespondedIn: 'பதில் நேரம்', aNoReplies: 'இன்னும் பதில் இல்லை.', aTypeReply: 'பதில் எழுதவும்…', aSend: 'அனுப்பு',
+  aMarkResolved: 'தீர்க்கப்பட்டது', aSentTo: 'பெறுநர்கள்' })
