@@ -1,0 +1,26 @@
+// Admin review status for incidents (Open / Reviewed / Closed) and claims
+// (Pending / Approved / Rejected). Saved to Supabase (review_status column) through
+// the Hearthline Lists workflow; a copy in this browser shows the change at once.
+import { api } from './api'
+const KEY = 'hearthline.reviews'
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }
+const fromRow = row => (row?.review_status ? { status: row.review_status, by: row.reviewed_by, at: row.reviewed_at, reason: row.reject_reason, history: row.history || [] } : null)
+export const getReview = (id, row) => read()[id] || fromRow(row)
+export async function saveReview(kind, id, status, by, reason, row) {
+  await api.review(kind, id, status, by, reason)
+  return setReview(id, status, by, reason, row)
+}
+function setReview(id, status, by, reason, row) {
+  const all = read(), prev = all[id] || fromRow(row), at = new Date().toISOString()
+  all[id] = { status, by, at, reason: reason || '', history: [...(prev?.history || []), { status, by, at, ...(reason ? { reason } : {}) }] }
+  localStorage.setItem(KEY, JSON.stringify(all)); return all[id]
+}
+// Who filed a record: worker id if saved, else the name typed on the form.
+export const isMine = (row, user) => !!user && ((row.reporter_id || row.filed_by) ? (row.reporter_id || row.filed_by) === user.worker_id : (row.reported_by || row.submitted_by) === user.full_name)
+export const SEVERITY = [
+  { v: 'Low', k: 'sevLow', kind: 'ok', hint: 'sevLowHint' },
+  { v: 'Medium', k: 'sevMedium', kind: 'info', hint: 'sevMediumHint' },
+  { v: 'High', k: 'sevHigh', kind: 'warn', hint: 'sevHighHint' },
+  { v: 'Critical', k: 'sevCritical', kind: 'bad', hint: 'sevCriticalHint' },
+]
+export const sevOf = v => SEVERITY.find(s => s.v === v) || null

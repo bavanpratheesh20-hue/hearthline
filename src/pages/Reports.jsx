@@ -1,0 +1,79 @@
+import { useState } from 'react'
+import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { useLang } from '../lib/i18n'
+import { ErrorBox, PageHead } from '../components/ui'
+import { TaskRing, WeekBars } from '../components/Charts'
+import { LogoMark } from '../components/Logo'
+import { loadTasks, isOverdue, staffName } from '../lib/tasks'
+import { getReview } from '../lib/reviews'
+
+const KEYS = [['total_residents', 'totalResidents'], ['pending_tasks', 'pendingTasks'], ['overdue_tasks', 'overdueTasks'], ['total_incidents', 'totalIncidents'], ['total_reimbursements', 'totalClaims'], ['compliance_issues', 'complianceIssues']]
+const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
+const countBy = (rows, f) => Object.entries(rows.reduce((m, x) => { const k = f(x) || '—'; m[k] = (m[k] || 0) + 1; return m }, {})).sort((a, b) => b[1] - a[1])
+
+function HBars({ rows, fmt = v => v }) {
+  const max = Math.max(1, ...rows.map(r => r[1]))
+  if (!rows.length) return <p className="muted small">—</p>
+  return <ul className="hbars">{rows.map(([k, v]) => <li key={k}><span>{k}</span><i><em style={{ width: `${(v / max) * 100}%` }} /></i><b>{fmt(v)}</b></li>)}</ul>
+}
+
+// Admin only: a one-page report (numbers, charts, AI summary) that prints or saves as PDF.
+export default function Reports() {
+  const { t, lang } = useLang()
+  const { user, isAdmin } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const [r, setR] = useState(null)
+  if (!isAdmin) return <p className="panel empty">{t('adminOnly')}</p>
+
+  async function run() {
+    setBusy(true); setErr(null)
+    try {
+      const soft = p => p.catch(() => [])
+      const [rep, tasks, incidents, claims] = await Promise.all([api.report(lang), soft(loadTasks(user, true)), soft(api.incidents()), soft(api.claims())])
+      const obj = rep && typeof rep === 'object' ? { ...rep } : { ai_summary: String(rep ?? '') }
+      // Count overdue tasks from the live task list; the backend figure can lag.
+      if (tasks.length) obj.overdue_tasks = tasks.filter(isOverdue).length
+      setR({ obj, tasks, incidents, claims, at: new Date() })
+    } catch (e) { setErr(e) } finally { setBusy(false) }
+  }
+  const o = r?.obj || {}
+  const spend = r ? Object.entries(r.claims.reduce((m, x) => { const k = x.claim_category || '—'; m[k] = (m[k] || 0) + Number(x.claim_amount || 0); return m }, {})).sort((a, b) => b[1] - a[1]) : []
+  const late = r ? r.tasks.filter(isOverdue) : []
+  const openInc = r ? r.incidents.filter(x => (getReview(x.incident_id, x)?.status || 'Open') === 'Open').length : 0
+  const pendClaims = r ? r.claims.filter(x => (getReview(x.claim_id, x)?.status || 'Pending') === 'Pending').length : 0
+  return (
+    <div className="stack">
+      <PageHead title={t('reportsTitle')} sub={t('reportsSub')}>
+        {r && <button className="btn btn-ghost" onClick={() => window.print()}>⤓ {t('downloadPdf')}</button>}
+        <button className="btn btn-primary" onClick={run} disabled={busy}>{busy ? t('generating') : `✦ ${r ? t('regenerate') : t('generate')}`}</button>
+      </PageHead>
+      <ErrorBox error={err} onRetry={run} />
+      {!r && !busy && <div className="panel empty report-empty"><span className="ai-badge">✦ AI</span><p>{t('reportEmpty')}</p></div>}
+      {busy && <div className="state"><span className="spinner" />{t('generating')}</div>}
+      {r && !busy && (
+        <article className="report-page panel">
+          <header className="rp-head">
+            <div className="rp-brand"><LogoMark size={36} /><div><b>Hearthline</b><small>{t('reportsTitle')}</small></div></div>
+            <small className="muted">{t('generatedOn')} {r.at.toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN')} · {user?.full_name}</small>
+          </header>
+          <div className="stat-grid">{KEYS.map(([k, l]) => <div className={`stat ${k === 'overdue_tasks' && Number(o[k]) > 0 ? 'stat-bad' : ''}`} key={k}><small>{t(l)}</small><b>{String(o[k] ?? '—').trim()}</b></div>)}</div>
+          <section className="ai-card rp-ai"><div className="ai-head"><span className="ai-badge">✦ AI</span><h3>{t('aiSummary')}</h3></div><p className="ai-text">{o.ai_summary || '—'}</p></section>
+          <div className="rp-grid">
+            <section><h3>{t('taskProgress')}</h3><TaskRing tasks={r.tasks} /></section>
+            <section><h3>{t('tasksThisWeek')}</h3><WeekBars tasks={r.tasks} /></section>
+            <section><h3>{t('incidentsByType')} <small className="muted">· {openInc} {t('stOpen')}</small></h3><HBars rows={countBy(r.incidents, x => x.category)} /></section>
+            <section><h3>{t('spendByCategory')} <small className="muted">· {pendClaims} {t('stPending')}</small></h3><HBars rows={spend} fmt={rupee} /></section>
+          </div>
+          {late.length > 0 && (
+            <section className="rp-late"><h3>{t('overdueItems')}</h3>
+              <table className="mini-table"><tbody>{late.map(x => <tr key={x.task_id}><td>{x.task_id}</td><td>{x.task_title}</td><td>{x.due_date}</td><td>{staffName(x.assigned_worker_id)}</td></tr>)}</tbody></table>
+            </section>
+          )}
+          <footer className="rp-foot muted small">{t('aiNote')}</footer>
+        </article>
+      )}
+    </div>
+  )
+}

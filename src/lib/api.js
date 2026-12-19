@@ -1,0 +1,173 @@
+import { MAIN_URL, DATA_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
+
+import { signInEmail } from './supa'
+
+async function post(url, body) {
+  let res
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new Error('network')
+  }
+  const text = await res.text()
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!text) return null
+  try { return JSON.parse(text) } catch { return text }
+}
+
+// Gemini replies come back as text that holds JSON, sometimes in ``` fences.
+export function parseAiText(text) {
+  if (typeof text !== 'string') return text
+  const clean = text.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim()
+  try { return JSON.parse(clean) } catch { return clean }
+}
+
+// Turn any backend reply into plain data.
+export function unwrap(json) {
+  if (json == null) return null
+  if (Array.isArray(json)) {
+    if (json.length === 1) return unwrap(json[0])
+    return json.map(unwrap)
+  }
+  if (typeof json !== 'object') return parseAiText(json)
+  if (json.content?.parts) return parseAiText(json.content.parts.map(p => p.text || '').join(''))
+  if (json.candidates?.[0]?.content?.parts) return unwrap(json.candidates[0])
+  if ('body' in json && ('statusCode' in json || Object.keys(json).length <= 2)) return json.body
+  if (json.data !== undefined && Object.keys(json).length === 1) return unwrap(json.data)
+  if (typeof json.content === 'string') return parseAiText(json.content)
+  if (typeof json.text === 'string') return parseAiText(json.text)
+  return json
+}
+
+// Reads are safe to repeat, so try once more if the backend times out.
+// In credit-saver mode, reads are reused for CACHE_MS and not retried.
+const cache = new Map()
+export function clearCache() { cache.clear() }
+async function read(url, body) {
+  const key = url + JSON.stringify(body)
+  const hit = cache.get(key)
+  if (CACHE_MS && hit && Date.now() - hit.at < CACHE_MS) return hit.val
+  const val = SAVER_MODE ? await post(url, body) : await post(url, body).catch(() => post(url, body))
+  if (CACHE_MS) cache.set(key, { at: Date.now(), val })
+  return val
+}
+
+function onlyMine(rows) {
+  let u = null
+  try { u = JSON.parse(localStorage.getItem('hearthline.user')) } catch { /* signed out */ }
+  if (!u || (u.role || '').toLowerCase() === 'admin') return rows
+  return rows.filter(r => r.assigned_caregiver === u.worker_id)
+}
+
+// ===== All reads come from ONE SNS call, kept in this browser until Refresh or sign-in. =====
+const DKEY = 'hearthline.data'
+let data = null
+try { data = JSON.parse(localStorage.getItem(DKEY)) } catch { data = null }
+let pending = null
+const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify(data)) } catch { /* storage full */ } }
+export const dataAt = () => data?.at || data?._at || null
+export function clearData() { data = null; pending = null; localStorage.removeItem(DKEY); cache.clear() }
+export async function appData(force) {
+  if (data && !force) return data
+  if (!pending) pending = post(DATA_URL, {}).then(j => {
+    let d = unwrap(j)
+    if (Array.isArray(d)) d = d[0]
+    if (!d || typeof d !== 'object' || !('residents' in d)) throw new Error('bad data')
+    if (!d.at) d._at = new Date().toISOString()
+    data = d; keep(); return d
+  }).finally(() => { pending = null })
+  return pending
+}
+// After a save, change the kept copy so the screen updates without another call.
+function patch(list, match, change) {
+  if (!data?.[list]) return
+  data[list] = data[list].map(x => (match(x) ? { ...x, ...change } : x)); keep()
+}
+function add(list, row) { if (!data?.[list]) return; data[list] = [row, ...data[list]]; keep() }
+function drop(list, match) { if (!data?.[list]) return; data[list] = data[list].filter(x => !match(x)); keep() }
+const row = (r, fallback) => { const v = Array.isArray(r) ? r[0] : r; return v && typeof v === 'object' && !('statusCode' in v) ? { ...fallback, ...v } : fallback }
+
+// Find the record ID the backend sent back (e.g. INC-012), else a temporary one.
+function realId(r, re, prefix) {
+  const v = Array.isArray(r) ? r[0] : r
+  if (v && typeof v === 'object') { const k = Object.keys(v).find(x => re.test(x.trim())); if (k && v[k]) return String(v[k]).trim() }
+  return `${prefix}-${Date.now()}`
+}
+const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
+
+export const api = {
+  async shifts(from, to, worker_id) {
+    const d = await appData()
+    // The kept copy holds 1 week back to 3 weeks ahead; ask SNS only for other weeks.
+    const lo = d.at ? new Date(new Date(d.at).getTime() - 7 * 864e5).toISOString().slice(0, 10) : ''
+    const hi = d.at ? new Date(new Date(d.at).getTime() + 21 * 864e5).toISOString().slice(0, 10) : ''
+    if (from >= lo && to <= hi) return (d.shifts || []).filter(s => s.work_date >= from && s.work_date <= to && (!worker_id || s.worker_id === worker_id))
+    return asList(unwrap(await read(SHIFTS_URL, { action: 'list', data: { from, to, ...(worker_id ? { worker_id } : {}) } })))
+  },
+  async shiftAssign(x) { const r = unwrap(await post(SHIFTS_URL, { action: 'assign', data: x })); drop('shifts', s => s.work_date === x.work_date && s.shift === x.shift && s.worker_id === x.worker_id); add('shifts', row(r, x)); return r },
+  async shiftRemove(shift_id) { const r = unwrap(await post(SHIFTS_URL, { action: 'remove', data: { shift_id } })); drop('shifts', s => s.shift_id === shift_id); return r },
+  async alerts() { return asList(unwrap(await post(SOS_URL, { action: 'list' }))) },
+  async alertCreate(data) { return unwrap(await post(SOS_URL, { action: 'create', data })) },
+  async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },
+  async alertStatus(alert_id, status, by) { return unwrap(await post(SOS_URL, { action: 'status', data: { alert_id, status, by } })) },
+  async login(email, password) {
+    return signInEmail(email, password)
+  },
+  // Caregivers only see the residents assigned to them (admins see everyone).
+  async residents() { return onlyMine((await appData()).residents || []) },
+  async resident(resident_id) { return onlyMine((await appData()).residents || []).find(r => r.resident_id === resident_id) || null },
+  async addResident(x) {
+    const r = unwrap(await post(MAIN_URL, { action: 'resident', data: x }))
+    add('residents', row(r, { resident_id: `RES-${Date.now()}`, ...x }))
+    return r
+  },
+  async tasks(assigned_worker_id) { return ((await appData()).tasks || []).filter(x => x.assigned_worker_id === assigned_worker_id) },
+  async addTask(x) {
+    const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'create', data: x }))
+    add('tasks', row(r, { task_id: `TSK-${Date.now()}`, status: 'Pending', ...x }))
+    return r
+  },
+  async updateTask(task_id, status) {
+    const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'update', data: { task_id, status } }))
+    patch('tasks', x => x.task_id === task_id, { status }); if ((status || '').toLowerCase() === 'completed') drop('overdue', x => x.task_id === task_id)
+    return r
+  },
+  async reassignTask(task_id, new_worker_id, reason) {
+    const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'reassign', data: { task_id, new_worker_id, reason } }))
+    patch('tasks', x => x.task_id === task_id, { assigned_worker_id: new_worker_id }); patch('overdue', x => x.task_id === task_id, { assigned_worker_id: new_worker_id })
+    return r
+  },
+  // These two run Gemini (AI review) inside SNS.
+  async incident(x, language) {
+    const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: x }))
+    add('incidents', { incident_id: realId(r, /^incident_?id$/i, 'INC'), created_at: new Date().toISOString(), review_status: 'Open', ...x })
+    return r
+  },
+  async claim(x, language) {
+    const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: x }))
+    add('claims', { claim_id: realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), created_at: new Date().toISOString(), review_status: 'Pending', ...x })
+    return r
+  },
+  async compliance() { return (await appData()).overdue || [] },
+  // From the "Hearthline Lists" workflow.
+  async staff() { return (await appData()).staff || [] },
+  async allTasks() { return (await appData()).tasks || [] },
+  async incidents() { return (await appData()).incidents || [] },
+  async updateResident(x) { const r = unwrap(await post(LISTS_URL, { action: 'resident_update', data: x })); patch('residents', v => v.resident_id === x.resident_id, x); return r },
+  // Admin review status: kind = 'incident' | 'claim'.
+  async review(kind, id, status, by, reason) {
+    const at = new Date().toISOString()
+    const r = unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at, ...(reason ? { reason } : {}) } }))
+    const key = kind === 'claim' ? 'claim_id' : 'incident_id'
+    patch(kind === 'claim' ? 'claims' : 'incidents', x => x[key] === id, { review_status: status, reviewed_by: by, reviewed_at: at, ...(reason ? { reject_reason: reason } : {}) })
+    return r
+  },
+  async claims() { return (await appData()).claims || [] },
+  async report(language) {
+    return unwrap(await read(MAIN_URL, { action: 'report', language }))
+  },
+}
