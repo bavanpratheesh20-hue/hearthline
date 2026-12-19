@@ -1,6 +1,10 @@
-import { MAIN_URL, LOGIN_URL } from './config'
+import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
+
+import { isDemo, demoPost } from './demo' // DEMO
 
 async function post(url, body) {
+  if (!/list|report|compliance/.test(String(body?.action)) && body?.operation !== 'list') cache.clear()
+  if (isDemo()) return demoPost(body) // DEMO
   let res
   try {
     res = await fetch(url, {
@@ -42,22 +46,45 @@ export function unwrap(json) {
 }
 
 // Reads are safe to repeat, so try once more if the backend times out.
+// In credit-saver mode, reads are reused for CACHE_MS and not retried.
+const cache = new Map()
+export function clearCache() { cache.clear() }
 async function read(url, body) {
-  try { return await post(url, body) } catch { return post(url, body) }
+  const key = url + JSON.stringify(body)
+  const hit = cache.get(key)
+  if (CACHE_MS && hit && Date.now() - hit.at < CACHE_MS) return hit.val
+  const val = SAVER_MODE ? await post(url, body) : await post(url, body).catch(() => post(url, body))
+  if (CACHE_MS) cache.set(key, { at: Date.now(), val })
+  return val
+}
+
+function onlyMine(rows) {
+  let u = null
+  try { u = JSON.parse(localStorage.getItem('hearthline.user')) } catch { /* signed out */ }
+  if (!u || (u.role || '').toLowerCase() === 'admin') return rows
+  return rows.filter(r => r.assigned_caregiver === u.worker_id)
 }
 
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
+  async shifts(from, to, worker_id) { return asList(unwrap(await read(SHIFTS_URL, { action: 'list', data: { from, to, ...(worker_id ? { worker_id } : {}) } }))) },
+  async shiftAssign(data) { return unwrap(await post(SHIFTS_URL, { action: 'assign', data })) },
+  async shiftRemove(shift_id) { return unwrap(await post(SHIFTS_URL, { action: 'remove', data: { shift_id } })) },
+  async alerts() { return asList(unwrap(await post(SOS_URL, { action: 'list' }))) },
+  async alertCreate(data) { return unwrap(await post(SOS_URL, { action: 'create', data })) },
+  async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },
+  async alertStatus(alert_id, status, by) { return unwrap(await post(SOS_URL, { action: 'status', data: { alert_id, status, by } })) },
   async login(email, password) {
     const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
     return rows[0] || null
   },
+  // Caregivers only see the residents assigned to them (admins see everyone).
   async residents() {
-    return asList(unwrap(await read(MAIN_URL, { action: 'resident_list' })))
+    return onlyMine(asList(unwrap(await read(MAIN_URL, { action: 'resident_list' }))))
   },
   async resident(resident_id) {
-    return asList(unwrap(await read(MAIN_URL, { action: 'resident_list', data: { resident_id } })))[0] || null
+    return onlyMine(asList(unwrap(await read(MAIN_URL, { action: 'resident_list', data: { resident_id } }))))[0] || null
   },
   async addResident(data) {
     return unwrap(await post(MAIN_URL, { action: 'resident', data }))
@@ -83,7 +110,13 @@ export const api = {
   async compliance() {
     return asList(unwrap(await read(MAIN_URL, { action: 'compliance' })))
   },
+  // From the "Hearthline Lists" workflow.
+  async staff() { return asList(unwrap(await read(LISTS_URL, { action: 'staff_list' }))) },
+  async allTasks() { return asList(unwrap(await read(LISTS_URL, { action: 'task_list' }))) },
+  async incidents() { return asList(unwrap(await read(LISTS_URL, { action: 'incident_list' }))) },
+  async updateResident(data) { return unwrap(await post(LISTS_URL, { action: 'resident_update', data })) },
+  async claims() { return asList(unwrap(await read(LISTS_URL, { action: 'claim_list' }))) },
   async report(language) {
-    return unwrap(await post(MAIN_URL, { action: 'report', language }))
+    return unwrap(await read(MAIN_URL, { action: 'report', language }))
   },
 }

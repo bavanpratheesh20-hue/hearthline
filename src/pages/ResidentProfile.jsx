@@ -1,0 +1,171 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { api } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { useLang } from '../lib/i18n'
+import { useLoad } from '../lib/useLoad'
+import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
+import { initials, riskOf } from '../lib/risk'
+import { ErrorBox, Field, Loading, Modal, Pill, errText } from '../components/ui'
+import { STAFF } from '../lib/config'
+import { Timeline } from './Residents'
+
+const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
+const none = v => !v || /^(none|nil|no|-)$/i.test(String(v).trim())
+const ageDays = d => (Date.now() - new Date(d).getTime()) / 864e5
+const phoneDigits = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d }
+
+export default function ResidentProfile() {
+  const { id } = useParams()
+  const nav = useNavigate()
+  const { t, lang } = useLang()
+  const { user, isAdmin } = useAuth()
+  const list = useLoad(() => api.residents(), [])
+  const tasks = useLoad(() => loadTasks(user, isAdmin), [user?.worker_id, isAdmin])
+  const incs = useLoad(() => api.incidents().catch(() => null), [])
+  const clms = useLoad(() => api.claims().catch(() => null), [])
+  const [tab, setTab] = useState('overview')
+  const [showSum, setShowSum] = useState(false)
+  const [editing, setEditing] = useState(false)
+
+  if (list.loading) return <Loading />
+  if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
+  const r = (list.data || []).find(x => x.resident_id === id)
+  if (!r) return <div className="stack"><Link to="/app/residents">← {t('residents')}</Link><p className="empty panel">{isAdmin ? t('noResidents') : `🔒 ${t('notYourResident')}`}</p></div>
+
+  const all = tasks.data || []
+  const mine = all.filter(x => x.resident_id === id)
+  const myInc = (incs.data || []).filter(x => x.resident_id === id)
+  const myClm = (clms.data || []).filter(x => x.resident_id === id)
+  const risk = riskOf(r, all)
+  const [kind, label] = RISK[risk]
+  const open = mine.filter(x => !isDone(x))
+  const days = Math.max(0, Math.floor(ageDays(r.admission_date)))
+
+  // Weekly summary built from this resident's own records (no AI call, no credits).
+  const wkTasks = mine.filter(x => ageDays(x.due_date) <= 7 && ageDays(x.due_date) >= -1)
+  const wkDone = wkTasks.filter(isDone).length
+  const wkInc = myInc.filter(x => ageDays(x.created_at || x.incident_date) <= 7)
+  const wkClm = myClm.filter(x => ageDays(x.created_at || x.claim_date) <= 7)
+  const first = r.full_name.split(' ')[0]
+  const summary = [
+    `${first} ${t('wsTasks')} ${wkDone}/${wkTasks.length || 0}.`,
+    wkInc.length ? `${wkInc.length} ${t('wsInc')}: ${wkInc.map(x => x.category).join(', ')}.` : t('wsNoInc'),
+    open.filter(isOverdue).length ? `${open.filter(isOverdue).length} ${t('wsLate')}.` : t('wsNoLate'),
+    wkClm.length ? `${wkClm.length} ${t('wsClm')} (₹${wkClm.reduce((s, x) => s + Number(x.claim_amount || 0), 0)}).` : '',
+    risk === 'high' ? t('wsHigh') : risk === 'med' ? t('wsMed') : t('wsLow'),
+  ].filter(Boolean)
+
+  const phone = phoneDigits(r.emergency_contact)
+  const waText = encodeURIComponent(`${t('waHello')} ${r.full_name}. `)
+  const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
+  const go = (path) => nav(path, { state: { resident_id: id } })
+
+  return (
+    <div className="stack profile">
+      <Link to="/app/residents" className="back-link">← {t('residents')}</Link>
+      <section className={`prof-hero risk-${risk} rise`}>
+        <div className="prof-glow" />
+        <span className="prof-avatar"><span>{initials(r.full_name)}</span></span>
+        <div className="prof-id">
+          <h1>{r.full_name}</h1>
+          <p>{r.age} {t('years')} · {r.gender} · {r.resident_id}</p>
+          {r.assigned_caregiver && <p>👤 {t('assignedCaregiver')}: <b>{staffName(r.assigned_caregiver)}</b>{!isAdmin && <span className="pill pill-info" style={{ marginLeft: 8 }}>🔒 {t('viewOnly')}</span>}</p>}
+          <div className="prof-tags"><Pill kind={kind}>{t(label)}</Pill>{!none(r.known_allergies) && <span className="pill pill-bad">⚠ {r.known_allergies}</span>}</div>
+        </div>
+        <div className="prof-stats">
+          <div><b>{days}</b><small>{t('daysWithUs')}</small></div>
+          <div><b>{open.length}</b><small>{t('openTasksTile')}</small></div>
+          <div><b>{myInc.length}</b><small>{t('incidents')}</small></div>
+        </div>
+      </section>
+
+      <div className="prof-actions">
+        {isAdmin && <button className="qb" onClick={() => setEditing(true)}>✎ {t('editResident')}</button>}
+        {isAdmin && <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>}
+        <button className="qb red" onClick={() => go('/app/incidents')}>△ {t('reportIncident')}</button>
+        <button className="qb" onClick={() => go('/app/claims')}>₹ {t('fileClaim')}</button>
+      </div>
+
+      <div className="prof-grid">
+        <div className="stack">
+          <div className="tabs" role="tablist">
+            {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+          </div>
+          <section className="panel">
+            {tab === 'overview' && (
+              <dl className="detail">
+                {[['medicalConditions', r.medical_conditions], ['medication', r.medication_details], ['careNeeds', r.care_requirements], ['admissionDate', r.admission_date], ['notes', r.additional_notes]]
+                  .map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{v || '—'}</dd></div>)}
+              </dl>
+            )}
+            {tab === 'timeline' && <Timeline r={r} tasks={all} incs={incs.data} clms={clms.data} />}
+            {tab === 'tasks' && <ul className="mini-list">{mine.length ? mine.map(x => <li key={x.task_id}><span className={`feed-ic tone-${isDone(x) ? 'ok' : isOverdue(x) ? 'bad' : 'info'}`}>{isDone(x) ? '✓' : '○'}</span><div><b>{x.task_title || x.task_id}</b><small>{x.due_date} {x.due_time?.slice(0, 5)} · {staffName(x.assigned_worker_id)} · {x.status}</small></div></li>) : <li className="empty">—</li>}</ul>}
+            {tab === 'incidents' && <ul className="mini-list">{myInc.length ? myInc.map(x => <li key={x.incident_id}><span className="feed-ic tone-warn">△</span><div><b>{x.category}{x.location ? ` · ${x.location}` : ''}</b><small>{x.incident_id} · {x.incident_date}</small></div></li>) : <li className="empty">—</li>}</ul>}
+            {tab === 'claims' && <ul className="mini-list">{myClm.length ? myClm.map(x => <li key={x.claim_id}><span className="feed-ic">₹</span><div><b>{x.claim_category} ₹{x.claim_amount}</b><small>{x.claim_id} · {x.claim_date}</small></div></li>) : <li className="empty">—</li>}</ul>}
+          </section>
+        </div>
+
+        <aside className="stack">
+          <section className="note-card">
+            <div className="note-head"><span className="ai-badge">✦</span><div><b>{t('weeklySummary')}</b><small>{t('last7days')}</small></div></div>
+            {showSum ? <ul className={`ho-list ${lang === 'ta' ? 'ta' : ''}`}>{summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
+              : <button className="btn btn-soft btn-sm" onClick={() => setShowSum(true)}>✦ {t('makeSummary')}</button>}
+          </section>
+
+          <section className="panel emer-card">
+            <h2>🚑 {t('emergencyInfo')}</h2>
+            <dl>
+              <dt>{t('allergies')}</dt><dd className={none(r.known_allergies) ? '' : 'hot'}>{r.known_allergies || '—'}</dd>
+              <dt>{t('medicalConditions')}</dt><dd>{r.medical_conditions || '—'}</dd>
+              <dt>{t('medication')}</dt><dd>{r.medication_details || '—'}</dd>
+              <dt>{t('emergencyContact')}</dt><dd>{r.emergency_contact || '—'}</dd>
+            </dl>
+            <button className="btn btn-ghost btn-sm no-print" onClick={() => window.print()}>🖨 {t('printCard')}</button>
+          </section>
+
+          <section className="panel family">
+            <h2>👪 {t('family')}</h2>
+            <p className="muted small">{r.emergency_contact || '—'}</p>
+            <div className="fam-btns">
+              <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>📞 {t('call')}</a>
+              <a className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waText}` : undefined} target="_blank" rel="noreferrer">💬 WhatsApp</a>
+            </div>
+          </section>
+        </aside>
+      </div>
+      {editing && <EditResident r={r} onClose={() => setEditing(false)} onDone={() => { setEditing(false); list.reload() }} />}
+    </div>
+  )
+}
+
+const EDIT_FIELDS = [['medical_conditions', 'medicalConditions', 1], ['known_allergies', 'allergies'], ['medication_details', 'medication'], ['care_requirements', 'careNeeds', 1], ['emergency_contact', 'emergencyContact'], ['additional_notes', 'notes', 1]]
+
+// Admin only: edit a resident's care details (saved through the Hearthline Lists workflow).
+function EditResident({ r, onClose, onDone }) {
+  const { t } = useLang()
+  const [f, setF] = useState(() => Object.fromEntries([...EDIT_FIELDS.map(([k]) => [k, r[k] || '']), ['assigned_caregiver', r.assigned_caregiver || '']]))
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const set = k => e => setF({ ...f, [k]: e.target.value })
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setErr('')
+    const data = { resident_id: r.resident_id, ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])) }
+    try { await api.updateResident(data); onDone() } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
+  }
+  return (
+    <Modal title={`${t('editResident')}: ${r.full_name}`} onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        {EDIT_FIELDS.map(([k, l, big]) => (
+          <Field key={k} label={t(l)} wide={!!big} req={k !== 'additional_notes'}>
+            {big ? <textarea rows="2" required={k !== 'additional_notes'} value={f[k]} onChange={set(k)} />
+              : <input required value={f[k]} onChange={set(k)} {...(k === 'emergency_contact' ? { type: 'tel', pattern: '[+]?[0-9 ]{10,15}' } : {})} />}
+          </Field>
+        ))}
+        <Field label={t('assignedCaregiver')} req><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
+        {err && <div className="alert alert-bad wide">{err}</div>}
+        <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('save')}</button></div>
+      </form>
+    </Modal>
+  )
+}

@@ -3,9 +3,24 @@
 export const MAIN_URL = import.meta.env.VITE_MAIN_URL || 'https://api.agents.snsihub.ai/webhook/careflow-main'
 export const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'https://api.agents.snsihub.ai/webhook/3a13b72b-0a8f-4656-adbc-01a60324fd2b'
 
-// The backend has no "list staff" route yet, so staff are listed here.
+export const LISTS_URL = import.meta.env.VITE_LISTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-lists'
+
+// Fallback list, replaced at sign-in by the real staff list from the backend.
+// The backend had no "list staff" route yet, so staff are listed here.
 export const STAFF = [
   { id: 'WRK-001', name: 'Anita' },
   { id: 'WRK-002', name: 'Staff WRK-002' },
   { id: 'WRK-003', name: 'Staff WRK-003' },
 ]
+
+export const SOS_URL = import.meta.env.VITE_SOS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-sos'
+export const SHIFTS_URL = import.meta.env.VITE_SHIFTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-shifts'
+
+// ===== Credit saver (SNS credits are limited) =====
+// Set SAVER_MODE to false before the presentation to go back to full speed.
+export const SAVER_MODE = true
+// How often screens check for new SOS alerts.
+export const SOS_POLL_MS = SAVER_MODE ? 0 : 4000 // 0 = no automatic checks
+export const SOS_FAST_MS = 4000
+// How long list data (residents, tasks, lists, shifts, report) is reused before asking the backend again.
+export const CACHE_MS = SAVER_MODE ? 5 * 60 * 1000 : 0

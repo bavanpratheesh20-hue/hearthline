@@ -1,7 +1,13 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { loadStaff } from '../lib/tasks'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import LangToggle from './LangToggle'
+import HearthLine from './HearthLine'
+import Sos from './Sos'
+import { isDemo, setDemo } from '../lib/demo' // DEMO
+import { useTheme } from '../lib/theme'
+import { initials as toInitials } from '../lib/risk'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 
@@ -12,7 +18,9 @@ const I = {
   incidents: 'M12 3 2 20h20zM12 10v4M12 17v.5',
   claims: 'M4 6h16v12H4zM4 10h16M8 15h3',
   compliance: 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4',
+  shifts: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 18h3',
   reports: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 }
 const Icon = ({ d }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -22,12 +30,18 @@ export default function Layout() {
   const { user, isAdmin, signOut } = useAuth()
   const { t } = useLang()
   const nav = useNavigate()
+  const loc = useLocation()
   const [open, setOpen] = useState(false)
-  const items = ['dashboard', 'residents', 'tasks', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : [])]
-  const initials = (user?.full_name || '?').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase()
+  const [theme, setTheme] = useTheme()
+  const [, setStaffReady] = useState(0)
+  useEffect(() => { loadStaff().then(() => setStaffReady(n => n + 1)).catch(() => {}) }, [])
+  const items = ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : []), 'settings']
+  const initials = toInitials(user?.full_name)
+  const page = loc.pathname.split('/')[2] || 'dashboard'
+  const idx = Math.max(0, items.indexOf(page))
 
   return (
-    <div className="shell">
+    <div className="shell" data-theme={theme}>
       <aside className={`side ${open ? 'open' : ''}`}>
         <div className="side-top">
           <Logo light size={30} />
@@ -40,18 +54,26 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="side-user">
+        <NavLink to="/app/settings" className="side-user" onClick={() => setOpen(false)} title={t('settings')}>
           <span className="avatar">{initials}</span>
           <div><b>{user?.full_name}</b><small>{user?.role} · {user?.worker_id}</small></div>
-        </div>
-        <button className="side-logout" onClick={() => { signOut(); nav('/') }}>{t('logout')}</button>
+        </NavLink>
+        <button className="side-logout" onClick={() => { setDemo(false); signOut(); nav('/') }}>{t('logout')}</button>
       </aside>
       <div className="main">
         <header className="topbar">
-          <div />
-          <LangToggle />
+          <HearthLine index={idx} count={items.length} routeKey={page} />
+          <div className="topbar-right">
+            <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>
+              <span className={theme === 'dark' ? 'on' : ''}>☾ {t('themeDark')}</span>
+              <span className={theme === 'light' ? 'on' : ''}>☀ {t('themeLight')}</span>
+            </button>
+            <LangToggle />
+          </div>
         </header>
-        <main className="content"><Outlet /></main>
+        {isDemo() && <div className="demo-banner">🧪 {t('sampleBanner')}</div>}{/* DEMO */}
+        <main className="content" key={page}><Outlet context={{ theme, setTheme }} /></main>
+        <Sos />
       </div>
     </div>
   )
