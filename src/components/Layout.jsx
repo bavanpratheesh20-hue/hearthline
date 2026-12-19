@@ -12,6 +12,7 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 
 const I = {
+  home: 'M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10',
   dashboard: 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',
   residents: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-4 3.6-6 7-6s6.2 2 7 6M16 3.5a4 4 0 0 1 0 7.5M19 15c1.7.9 2.7 2.8 3 6',
   tasks: 'M5 4h14v17H5zM9 11l2 2 4-4M9 17h6',
@@ -41,7 +42,7 @@ export default function Layout() {
   const idx = Math.max(0, items.indexOf(page))
 
   return (
-    <div className="shell" data-theme={theme}>
+    <div className={`shell ${isAdmin ? '' : 'is-carer'}`} data-theme={theme}>
       <aside className={`side ${open ? 'open' : ''}`}>
         <div className="side-top">
           <Logo light size={30} />
@@ -74,6 +75,15 @@ export default function Layout() {
         {isDemo() && <div className="demo-banner">🧪 {t('sampleBanner')}</div>}{/* DEMO */}
         <main className="content" key={page}><Outlet context={{ theme, setTheme }} /></main>
         <Sos />
+        {!isAdmin && (
+          <nav className="tabbar" aria-label={t('menu')}>
+            {[['dashboard', 'home'], ['tasks', 'tasks'], ['residents', 'residents']].map(([k, l]) => (
+              <NavLink key={k} to={`/app/${k}`} className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I[k === 'dashboard' ? 'home' : k]} /><span>{t(l)}</span></NavLink>
+            ))}
+            <button className="tb-sos" onClick={() => window.dispatchEvent(new Event('hearthline:sos'))}><span>SOS</span></button>
+            <NavLink to="/app/settings" className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I.settings} /><span>{t('settings')}</span></NavLink>
+          </nav>
+        )}
       </div>
     </div>
   )

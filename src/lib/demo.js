@@ -40,23 +40,41 @@ function seed() {
     mk('TSK-009', 'Insulin dose', 'RES-105', 'WRK-004', day(0), '07:30:00', 'Completed', 'High'),
     mk('TSK-010', 'Sugar check', 'RES-105', 'WRK-004', day(0), '19:00:00', 'Pending', 'High'),
     mk('TSK-011', 'Memory activity', 'RES-104', 'WRK-005', day(2), '15:00:00', 'Pending', 'Low'),
+    mk('TSK-012', 'Evening medication', 'RES-104', 'WRK-003', day(-1), '20:00:00', 'Pending', 'High'),
+    mk('TSK-013', 'Blood pressure check', 'RES-103', 'WRK-001', day(-1), '18:00:00', 'Pending', 'High'),
+    mk('TSK-014', 'Insulin dose', 'RES-105', 'WRK-004', day(-1), '07:30:00', 'Pending', 'High'),
+    mk('TSK-015', 'Sugar check', 'RES-105', 'WRK-005', day(-2), '19:00:00', 'Pending'),
+    mk('TSK-016', 'Night safety round', 'RES-101', 'WRK-006', day(-1), '23:00:00', 'Pending'),
   ]
+  // Past records with mixed statuses (marked SAMPLE so they can be cleared later).
+  const H = (status, by, hAgo, reason) => ({ status, by, at: ago(hAgo), ...(reason ? { reason } : {}) })
+  const I = (id, res, cat, loc, d, tm, sev, rep, repId, desc, act, st, hist, aiS, miss, iss, next, hAgo) => ({ incident_id: id, resident_id: res, category: cat, location: loc, incident_date: day(d), incident_time: tm, severity: sev, reported_by: rep, reporter_id: repId, description: desc, immediate_actions: act, witnesses: '', observed_impact: '', review_status: st, reviewed_by: hist.length ? hist[hist.length - 1].by : '', reviewed_at: hist.length ? hist[hist.length - 1].at : '', history: hist, ai_summary: aiS, missing_information: miss, potential_issues: iss, suggested_tasks: next, created_at: ago(hAgo), sample: true })
   const incidents = [
-    { incident_id: 'INC-001', resident_id: 'RES-101', category: 'Fall', location: 'Bathroom', incident_date: day(0), incident_time: '06:40:00', description: 'Slipped near the sink, no injury.', created_at: ago(3) },
-    { incident_id: 'INC-002', resident_id: 'RES-104', category: 'Behaviour', location: 'Corridor', incident_date: day(-2), incident_time: '21:10:00', description: 'Confused at night, walked to the gate.', created_at: ago(50) },
+    I('INC-001', 'RES-101', 'Fall', 'Bathroom', 0, '06:40:00', 'Medium', 'Anita Sharma', 'WRK-001', 'Slipped near the sink while washing, no injury seen.', 'Helped up, checked for pain, informed nurse.', 'Open', [], 'Fall in the bathroom with no visible injury. Resident has a history of falls.', 'Whether a doctor was informed, Floor was wet or dry', 'Risk of another fall at night', 'Non-slip mat in bathroom, Extra checks tonight', 3),
+    I('INC-002', 'RES-104', 'Behaviour', 'Corridor', -2, '21:10:00', 'High', 'Meena Iyer', 'WRK-003', 'Confused at night and walked towards the gate. Brought back calmly.', 'Stayed with resident, called family.', 'Reviewed', [H('Reviewed', 'Admin User', 40)], 'Night-time confusion linked to early dementia. Wandering risk.', 'Time last seen in room', 'Wandering at night', 'Door alarm on, Check every 2 hours at night', 50),
+    I('INC-003', 'RES-103', 'Illness', 'Room 3', -4, '14:20:00', 'High', 'Anita Sharma', 'WRK-001', 'Felt dizzy after lunch, BP was 160/100.', 'Made her lie down, rechecked BP after 30 min, called doctor.', 'Closed', [H('Reviewed', 'Admin User', 90), H('Closed', 'Admin User', 70)], 'High BP episode, settled after rest. Doctor reviewed.', 'None', 'Heart condition may worsen', 'BP check twice a day, Low-salt meals', 98),
+    I('INC-004', 'RES-105', 'Medication', 'Room 5', -1, '08:15:00', 'Critical', 'Priya Nair', 'WRK-004', 'Morning insulin dose given 45 minutes late. Sugar was 240.', 'Gave insulin, rechecked sugar after 1 hour, told nurse.', 'Open', [], 'Late insulin led to high sugar. Needs a clear reminder process.', 'Who was on duty at 7:30', 'Repeat of late dose', 'Alarm reminder for 7:30 insulin, Check sugar again at noon', 26),
+    I('INC-005', 'RES-102', 'Injury', 'Garden', -6, '17:45:00', 'Low', 'Anita Sharma', 'WRK-001', 'Small scrape on the left hand during the evening walk.', 'Cleaned and dressed the wound.', 'Closed', [H('Closed', 'Admin User', 130)], 'Minor scrape, cleaned and dressed.', 'None', 'None found', 'Check dressing tomorrow', 145),
+    I('INC-006', 'RES-101', 'Fall', 'Bedroom', -9, '02:30:00', 'High', 'Kavitha Raj', 'WRK-006', 'Found sitting on the floor beside the bed at night. Bruise on right knee.', 'Checked for injury, applied ice, informed doctor in the morning.', 'Reviewed', [H('Reviewed', 'Admin User', 200)], 'Night fall with a bruise. Second fall this month.', 'Was the bed rail up', 'Repeated falls', 'Bed rail at night, Physio review', 215),
   ]
+  const C = (id, res, cat, amt, d, by, byId, desc, st, hist, aiS, iss, hAgo) => ({ claim_id: id, resident_id: res, claim_category: cat, claim_amount: amt, claim_date: day(d), submitted_by: by, filed_by: byId, description: desc, review_status: st, reviewed_by: hist.length ? hist[hist.length - 1].by : '', reviewed_at: hist.length ? hist[hist.length - 1].at : '', reject_reason: hist.find(x => x.reason)?.reason || '', history: hist, ai_summary: aiS, potential_issues: iss, created_at: ago(hAgo), sample: true })
   const claims = [
-    { claim_id: 'CLM-001', resident_id: 'RES-102', claim_category: 'Medicine', claim_amount: 1250, claim_date: day(-1), description: 'Calcium tablets', created_at: ago(26) },
-    { claim_id: 'CLM-002', resident_id: 'RES-105', claim_category: 'Doctor visit', claim_amount: 800, claim_date: day(0), description: 'Diabetes review', created_at: ago(2) },
+    C('CLM-001', 'RES-102', 'Medicine', 1250, -1, 'Anita Sharma', 'WRK-001', 'Calcium and Vitamin D tablets for one month.', 'Pending', [], '₹1,250 for monthly supplements. Matches the medicine list.', 'None found', 26),
+    C('CLM-002', 'RES-105', 'Doctor visit', 800, 0, 'Priya Nair', 'WRK-004', 'Diabetes review with Dr. Kumar.', 'Pending', [], '₹800 for a doctor visit. Normal amount.', 'Doctor name on receipt not given', 2),
+    C('CLM-003', 'RES-101', 'Equipment', 3400, -5, 'Anita Sharma', 'WRK-001', 'New walker with seat after the recent fall.', 'Approved', [H('Approved', 'Admin User', 100)], '₹3,400 walker. Linked to the fall on record.', 'None found', 120),
+    C('CLM-004', 'RES-104', 'Transport', 600, -3, 'Meena Iyer', 'WRK-003', 'Auto fare to the hearing clinic and back.', 'Rejected', [H('Rejected', 'Admin User', 60, 'No receipt attached')], '₹600 transport. No receipt mentioned.', 'Receipt missing', 75),
+    C('CLM-005', 'RES-103', 'Hospital', 5200, -8, 'Anita Sharma', 'WRK-001', 'ECG and blood tests at City Hospital.', 'Approved', [H('Approved', 'Admin User', 180)], '₹5,200 for tests after high BP episode.', 'None found', 190),
+    C('CLM-006', 'RES-101', 'Medicine', 2900, -2, 'Anita Sharma', 'WRK-001', 'Diabetes and BP tablets for two months.', 'Rejected', [H('Rejected', 'Admin User', 30, 'Duplicate claim')], '₹2,900 medicine. Similar to an earlier claim.', 'Possible duplicate', 48),
+    C('CLM-007', 'RES-104', 'Medicine', 950, -1, 'Meena Iyer', 'WRK-003', 'Donepezil tablets, one strip.', 'Pending', [], '₹950 for prescribed dementia medicine.', 'None found', 20),
   ]
   const shifts = []
   for (let i = -3; i < 10; i++) [['Morning', 'WRK-001'], ['Morning', 'WRK-004'], ['Evening', 'WRK-002'], ['Evening', 'WRK-005'], ['Night', 'WRK-003'], ['Night', 'WRK-006']]
     .forEach(([shift, worker_id], j) => { if (j < 5 || i % 2) shifts.push({ shift_id: `SH-${i}${j}`, work_date: day(i), shift, worker_id, ward: `Ward ${1 + (j % 2)}` }) })
-  return { staff, residents, tasks, incidents, claims, shifts, alerts: [], n: 100 }
+  return { v: 2, staff, residents, tasks, incidents, claims, shifts, alerts: [], n: 100 }
 }
 
 let db = null
-const load = () => { if (!db) { try { db = JSON.parse(localStorage.getItem(KEY + '.db')) } catch { db = null } if (!db) db = seed(); db.residents.forEach(r => { if (!r.assigned_caregiver) r.assigned_caregiver = CARER[r.resident_id] || 'WRK-001' }) } return db }
+const load = () => { if (!db) { try { db = JSON.parse(localStorage.getItem(KEY + '.db')) } catch { db = null } if (!db || db.v !== 2) { db = seed(); localStorage.removeItem('hearthline.reviews') } db.residents.forEach(r => { if (!r.assigned_caregiver) r.assigned_caregiver = CARER[r.resident_id] || 'WRK-001' }) } return db }
 const save = () => localStorage.setItem(KEY + '.db', JSON.stringify(db))
 const nid = p => `${p}-${String(++load().n).padStart(3, '0')}`
 const ai = obj => ({ content: { parts: [{ text: JSON.stringify(obj) }] } })
@@ -75,13 +93,15 @@ export async function demoPost(body) {
   else if (a === 'task' && body.operation === 'reassign') { d.tasks = d.tasks.map(t => t.task_id === x.task_id ? { ...t, assigned_worker_id: x.new_worker_id } : t); out = {} }
   else if (a === 'compliance') out = d.tasks.filter(t => !isDone(t) && t.due_date < day(0)).map(t => ({ ...t, status: 'Overdue' }))
   else if (a === 'incident') {
-    d.incidents.unshift({ ...x, incident_id: nid('INC'), created_at: new Date().toISOString() })
-    out = ai(body.language === 'ta'
+    const r = body.language === 'ta'
       ? { ai_summary: 'மாதிரி AI சுருக்கம்: சம்பவம் பதிவு செய்யப்பட்டது.', missing_information: 'மருத்துவரிடம் தெரிவிக்கப்பட்டதா', potential_issues: 'மீண்டும் விழும் அபாயம்', suggested_tasks: '24 மணி நேரத்தில் மருத்துவர் பரிசோதனை', review_recommendation: 'மறுஆய்வுக்குத் தயார்' }
-      : { ai_summary: `Sample AI review: ${x.category || 'Incident'} recorded${x.location ? ` in ${x.location}` : ''}. Staff responded and the resident is stable.`, missing_information: 'Whether a doctor was informed, Exact time found', potential_issues: 'Risk of it happening again', suggested_tasks: 'Doctor review within 24 hours, Extra checks tonight', review_recommendation: 'Ready for review' })
+      : { ai_summary: `Sample AI review: ${x.category || 'Incident'} recorded${x.location ? ` in ${x.location}` : ''}. Staff responded and the resident is stable.`, missing_information: 'Whether a doctor was informed, Exact time found', potential_issues: 'Risk of it happening again', suggested_tasks: 'Doctor review within 24 hours, Extra checks tonight', review_recommendation: 'Ready for review' }
+    d.incidents.unshift({ ...x, ...r, review_status: 'Open', history: [], incident_id: nid('INC'), created_at: new Date().toISOString() })
+    out = ai(r)
   } else if (a === 'reimbursement') {
-    d.claims.unshift({ ...x, claim_id: nid('CLM'), created_at: new Date().toISOString() })
-    out = ai({ ai_summary: `Sample AI review: ₹${x.claim_amount || 0} for ${x.claim_category || 'expense'}. Looks reasonable.`, missing_information: 'Receipt photo', potential_issues: 'None found', review_recommendation: 'Approve after receipt check' })
+    const r = { ai_summary: `Sample AI review: ₹${x.claim_amount || 0} for ${x.claim_category || 'expense'}. Looks reasonable.`, missing_information: 'Pharmacy or doctor name', potential_issues: 'None found', review_recommendation: 'Approve after receipt check' }
+    d.claims.unshift({ ...x, ...r, review_status: 'Pending', history: [], claim_id: nid('CLM'), created_at: new Date().toISOString() })
+    out = ai(r)
   } else if (a === 'report') {
     const open = d.tasks.filter(t => !isDone(t)).length
     out = { total_residents: d.residents.length, total_incidents: d.incidents.length, total_reimbursements: d.claims.length, pending_tasks: open, overdue_tasks: d.tasks.filter(t => !isDone(t) && t.due_date < day(0)).length, compliance_issues: 1,
@@ -90,6 +110,7 @@ export async function demoPost(body) {
   else if (a === 'task_list') out = d.tasks
   else if (a === 'incident_list') out = d.incidents
   else if (a === 'claim_list') out = d.claims
+  else if (a === 'incident_review' || a === 'claim_review') { const [k, col] = a === 'incident_review' ? ['incidents', 'incident_id'] : ['claims', 'claim_id']; d[k] = d[k].map(r => r[col] === x.id ? { ...r, review_status: x.status, reviewed_by: x.by, reviewed_at: x.at, reject_reason: x.reason || '', history: [...(r.history || []), { status: x.status, by: x.by, at: x.at, ...(x.reason ? { reason: x.reason } : {}) }] } : r); out = d[k].find(r => r[col] === x.id) }
   else if (a === 'resident_update') { d.residents = d.residents.map(r => r.resident_id === x.resident_id ? { ...r, ...x } : r); out = d.residents.find(r => r.resident_id === x.resident_id) }
   else if (a === 'list' && 'from' in x) out = d.shifts.filter(s => s.work_date >= x.from && s.work_date <= x.to && (!x.worker_id || s.worker_id === x.worker_id))
   else if (a === 'assign') { d.shifts = d.shifts.filter(s => !(s.work_date === x.work_date && s.shift === x.shift && s.worker_id === x.worker_id)); out = { ...x, shift_id: nid('SH') }; d.shifts.push(out) }
