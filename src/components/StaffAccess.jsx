@@ -3,7 +3,7 @@ import { invites } from '../lib/supa'
 import { useLang } from '../lib/i18n'
 import { errText } from './ui'
 
-const blank = { email: '', full_name: '', role: 'Caregiver', worker_id: '' }
+const blank = { email: '', full_name: '', role: 'Caregiver' }
 
 // Admin only: invite staff by email. Only invited emails can create an account.
 export default function StaffAccess() {
@@ -21,7 +21,7 @@ export default function StaffAccess() {
 
   async function add(e) {
     e.preventDefault(); setBusy(true); setErr(''); setOk('')
-    try { await invites.add({ ...f, full_name: f.full_name.trim(), worker_id: f.worker_id.trim().toUpperCase() }); setOk(t('inviteSent').replace('{email}', f.email.trim())); setF(blank); load() }
+    try { await invites.add({ ...f, full_name: f.full_name.trim() }); setOk(t('inviteSent').replace('{email}', f.email.trim())); setF(blank); load() }
     catch (ex) { setErr(ex.status === 409 ? t('inviteExists') : errText(ex, t)) } finally { setBusy(false) }
   }
   async function remove(email) {
@@ -38,7 +38,6 @@ export default function StaffAccess() {
         <input type="email" required placeholder={t('email')} value={f.email} onChange={set('email')} />
         <input required minLength="2" placeholder={t('fullName')} value={f.full_name} onChange={set('full_name')} />
         <select value={f.role} onChange={set('role')}><option value="Caregiver">Caregiver</option><option value="Admin">Admin</option></select>
-        <input required placeholder="WRK-009" pattern="[A-Za-z]{3}-[0-9]{3,}" title="e.g. WRK-009" value={f.worker_id} onChange={set('worker_id')} />
         <button className="btn btn-primary" disabled={busy}>+ {t('invite')}</button>
       </form>
       {ok && <div className="alert alert-ok">{ok}</div>}
