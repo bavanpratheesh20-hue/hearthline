@@ -10,6 +10,10 @@ import Incidents from './pages/Incidents'
 import Claims from './pages/Claims'
 import Compliance from './pages/Compliance'
 import Reports from './pages/Reports'
+import Shifts from './pages/Shifts'
+import ResidentProfile from './pages/ResidentProfile'
+import Settings from './pages/Settings'
+import { IncidentDetail, ClaimDetail, ComplianceDetail } from './pages/Details'
 
 function Private({ children }) {
   const { user } = useAuth()
@@ -25,11 +29,17 @@ export default function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="residents" element={<Residents />} />
+        <Route path="residents/:id" element={<ResidentProfile />} />
         <Route path="tasks" element={<Tasks />} />
         <Route path="incidents" element={<Incidents />} />
+        <Route path="incidents/:id" element={<IncidentDetail />} />
         <Route path="claims" element={<Claims />} />
+        <Route path="claims/:id" element={<ClaimDetail />} />
         <Route path="compliance" element={<Compliance />} />
+        <Route path="compliance/:id" element={<ComplianceDetail />} />
+        <Route path="shifts" element={<Shifts />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -126,6 +126,115 @@ const ta = {
   adminOnly: 'இந்தப் பக்கம் நிர்வாகிகளுக்கு மட்டும்.',
 }
 
+// Added in the redesign.
+Object.assign(en, {
+  openTasksTile: 'Open tasks', incidentsLogged: 'Incidents logged', alerts: 'Alerts', claimsFiled: 'Claims filed',
+  homeAtGlance: 'Your home at a glance', liveNow: 'Live',
+  readInTamil: 'Read in தமிழ்', readInEnglish: 'Read in English', aiNoteCard: 'A note from your AI assistant',
+  taskProgress: 'Task progress', tasksThisWeek: 'Tasks this week', doneLabel: 'Done', openLabel: 'Open',
+  chartTableView: 'Show as table', chartHint: 'Counted from the tasks of all staff, by due date.',
+  incidentChartSoon: 'Incident trends will appear once the backend can list past incidents.',
+  riskHigh: 'High attention', riskMed: 'Watch', riskLow: 'Steady', riskGuide: 'Colour guide (estimated from the record)',
+  careTimeline: 'Care timeline', admitted: 'Admitted to the home', taskDue: 'Task due', taskDone: 'Task completed',
+  incidentLogged: 'Incident reported', claimLogged: 'Claim filed', fromThisDevice: 'recorded on this device',
+  timelineEmpty: 'Nothing on the timeline yet.', timelineNote: 'Incidents and claims show here once filed from this app.', profile: 'Profile',
+  myShift: 'My shift', shiftProgress: 'done today', todayAndOverdue: 'Today and overdue', upcoming: 'Coming up',
+  allDoneTitle: 'All done for today!', allDoneSub: 'Every task is finished. Thank you for the care you gave today.',
+  noTasksShift: 'No tasks for you yet.',
+  sos: 'SOS', sosTitle: 'Emergency alert', sosPreview: 'Preview', sosType: 'What is happening?',
+  sosMedical: 'Medical emergency', sosFall: 'Serious fall', sosFire: 'Fire or smoke', sosMissing: 'Resident missing',
+  sosWhere: 'Where?', sosSend: 'Send alert to all staff', sosSentTitle: 'Alert ready',
+  sosSentSub: 'In the full version this will ring every staff phone on shift. The emergency alerts feature is coming next.',
+  themeDark: 'Dark', themeLight: 'Light', themeLabel: 'Theme',
+  requiredNote: 'Fields marked * are required.', recordSaved: 'Saved', recordId: 'Record ID',
+  receiptFor: 'Report for', amountTooBig: 'Please check the amount.',
+  phoneHint: '10-digit mobile number', minChars: 'Please write at least a short sentence (15 characters).',
+  noneIfNone: 'type "None" if none', impactHint: 'required for falls and injuries',
+})
+Object.assign(ta, {
+  openTasksTile: 'திறந்த பணிகள்', incidentsLogged: 'பதிவான சம்பவங்கள்', alerts: 'எச்சரிக்கைகள்', claimsFiled: 'கோரிக்கைகள்',
+  homeAtGlance: 'உங்கள் இல்லம் ஒரே பார்வையில்', liveNow: 'நேரலை',
+  readInTamil: 'தமிழில் படிக்க', readInEnglish: 'Read in English', aiNoteCard: 'உங்கள் AI உதவியாளரின் குறிப்பு',
+  taskProgress: 'பணி முன்னேற்றம்', tasksThisWeek: 'இந்த வாரப் பணிகள்', doneLabel: 'முடிந்தது', openLabel: 'நிலுவை',
+  chartTableView: 'அட்டவணையாகக் காட்டு', chartHint: 'அனைத்து ஊழியர்களின் பணிகள், கெடு தேதிப்படி.',
+  incidentChartSoon: 'பழைய சம்பவங்களைப் பட்டியலிடும் வசதி வந்தவுடன் சம்பவப் போக்கு இங்கே தெரியும்.',
+  riskHigh: 'அதிக கவனம்', riskMed: 'கவனிக்கவும்', riskLow: 'நிலையானது', riskGuide: 'வண்ண வழிகாட்டி (பதிவிலிருந்து மதிப்பீடு)',
+  careTimeline: 'பராமரிப்பு காலவரிசை', admitted: 'இல்லத்தில் சேர்க்கப்பட்டார்', taskDue: 'பணி கெடு', taskDone: 'பணி முடிந்தது',
+  incidentLogged: 'சம்பவம் பதிவு', claimLogged: 'கோரிக்கை பதிவு', fromThisDevice: 'இந்தச் சாதனத்தில் பதிவு',
+  timelineEmpty: 'காலவரிசையில் இன்னும் எதுவும் இல்லை.', timelineNote: 'இந்தச் செயலியில் பதிவு செய்த சம்பவங்களும் கோரிக்கைகளும் இங்கே தெரியும்.', profile: 'விவரம்',
+  myShift: 'என் பணிநேரம்', shiftProgress: 'இன்று முடிந்தது', todayAndOverdue: 'இன்றும் தாமதமானவையும்', upcoming: 'வரவிருப்பவை',
+  allDoneTitle: 'இன்றைய பணிகள் அனைத்தும் முடிந்தன!', allDoneSub: 'எல்லாப் பணிகளும் முடிந்தன. இன்று நீங்கள் அளித்த அன்பான பராமரிப்புக்கு நன்றி.',
+  noTasksShift: 'உங்களுக்கு இன்னும் பணிகள் இல்லை.',
+  sos: 'SOS', sosTitle: 'அவசர எச்சரிக்கை', sosPreview: 'முன்னோட்டம்', sosType: 'என்ன நடக்கிறது?',
+  sosMedical: 'மருத்துவ அவசரம்', sosFall: 'கடுமையான விழுதல்', sosFire: 'தீ அல்லது புகை', sosMissing: 'குடியிருப்பாளர் காணவில்லை',
+  sosWhere: 'எங்கே?', sosSend: 'அனைத்து ஊழியர்களுக்கும் அனுப்பு', sosSentTitle: 'எச்சரிக்கை தயார்',
+  sosSentSub: 'முழு பதிப்பில் இது பணியில் உள்ள அனைவரின் கைப்பேசியிலும் ஒலிக்கும். அவசர எச்சரிக்கை வசதி அடுத்து வருகிறது.',
+  themeDark: 'இருள்', themeLight: 'வெளிச்சம்', themeLabel: 'தோற்றம்',
+  requiredNote: '* குறியிட்டவை கட்டாயம்.', recordSaved: 'சேமிக்கப்பட்டது', recordId: 'பதிவு எண்',
+  receiptFor: 'யாருக்கான பதிவு', amountTooBig: 'தொகையைச் சரிபார்க்கவும்.',
+  phoneHint: '10 இலக்க கைப்பேசி எண்', minChars: 'குறைந்தது ஒரு சிறு வாக்கியம் எழுதவும் (15 எழுத்துகள்).',
+  noneIfNone: 'இல்லையெனில் "None" என்று எழுதவும்', impactHint: 'விழுதல், காயங்களுக்குக் கட்டாயம்',
+})
+
+Object.assign(en, {
+  lpHeadA: 'The heartbeat of', lpHeadB: 'your care home.',
+  lpSub: 'Hearthline keeps every resident, every carer and every task in one calm rhythm, with AI that checks the details and speaks Tamil too.',
+  getStarted: 'Get started', seeDay: 'See a day with Hearthline',
+  lpFeatKick: 'What it does', lpFeatTitle: 'Everything your team handles, in one rhythm',
+  dayKick: 'A day at the care home', dayTitle: 'From the first medicine to the last check',
+  d1t: '7:00 AM · Morning round', d1d: 'Anita opens her shift. Her checklist says “Give insulin to Lakshmi”. She taps it, and it turns green.',
+  d2t: '2:00 PM · A small fall', d2d: 'Rajan slips in the dining hall. Anita reports it in under a minute, and the AI lists what is missing and what to do next.',
+  d3t: '9:00 PM · All done', d3d: 'The admin sees every task finished and reads the AI summary of the day, in English or Tamil.',
+  pInsulin: 'Give insulin to Lakshmi', pBp: 'BP check · Meena', pWalk: 'Evening walk · Rajan',
+  pFall: 'Fall · Dining hall', pAiNext: 'Next: doctor review in 24h', pAiMissing: 'Missing: who saw it',
+  pAllDone: 'All done for today', pSummary: 'A calm day. 12 tasks done, 1 fall reviewed.',
+  numKick: 'In numbers', n1: 'tasks tracked in the demo home', n2: 'incident reviewed by AI in seconds', n3: 'languages, switch any time', n4: 'place for the whole team',
+  tamilKick: 'Made for Tamil Nadu', tamilTitle: 'One tap, and the whole app speaks Tamil', tamilSub: 'Staff read the screen, and the AI replies, in the language they are most at ease with.',
+  endTitle: 'Bring warmth to your care home', endSub: 'Sign in with the staff account your care home gave you.',
+})
+Object.assign(ta, {
+  lpHeadA: 'உங்கள் பராமரிப்பு இல்லத்தின்', lpHeadB: 'இதயத்துடிப்பு.',
+  lpSub: 'ஒவ்வொரு குடியிருப்பாளர், ஒவ்வொரு பராமரிப்பாளர், ஒவ்வொரு பணியும் ஒரே அமைதியான தாளத்தில். விவரங்களைச் சரிபார்க்கும், தமிழும் பேசும் AI உடன்.',
+  getStarted: 'தொடங்குங்கள்', seeDay: 'Hearthline உடன் ஒரு நாள்',
+  lpFeatKick: 'என்ன செய்கிறது', lpFeatTitle: 'உங்கள் குழுவின் அனைத்துப் பணிகளும், ஒரே தாளத்தில்',
+  dayKick: 'பராமரிப்பு இல்லத்தில் ஒரு நாள்', dayTitle: 'முதல் மருந்திலிருந்து கடைசி சரிபார்ப்பு வரை',
+  d1t: 'காலை 7:00 · காலைச் சுற்று', d1d: 'அனிதா தன் பணிநேரத்தைத் தொடங்குகிறார். “லக்ஷ்மிக்கு இன்சுலின்” என்ற பணியைத் தட்டுகிறார், அது பச்சையாகிறது.',
+  d2t: 'மதியம் 2:00 · சிறு விழுதல்', d2d: 'சாப்பாட்டு அறையில் ராஜன் வழுக்கி விழுகிறார். அனிதா ஒரு நிமிடத்தில் பதிவு செய்கிறார்; AI விடுபட்டவற்றையும் அடுத்த படிகளையும் சொல்கிறது.',
+  d3t: 'இரவு 9:00 · அனைத்தும் முடிந்தது', d3d: 'நிர்வாகி அனைத்துப் பணிகளும் முடிந்ததைக் காண்கிறார், அன்றைய AI சுருக்கத்தைத் தமிழில் படிக்கிறார்.',
+  pInsulin: 'லக்ஷ்மிக்கு இன்சுலின்', pBp: 'இரத்த அழுத்தம் · மீனா', pWalk: 'மாலை நடை · ராஜன்',
+  pFall: 'விழுதல் · சாப்பாட்டு அறை', pAiNext: 'அடுத்து: 24 மணிக்குள் மருத்துவர்', pAiMissing: 'விடுபட்டது: யார் பார்த்தார்',
+  pAllDone: 'இன்றைய பணிகள் முடிந்தன', pSummary: 'அமைதியான நாள். 12 பணிகள், 1 விழுதல் ஆய்வு.',
+  numKick: 'எண்களில்', n1: 'மாதிரி இல்லத்தில் கண்காணிக்கப்பட்ட பணிகள்', n2: 'நொடிகளில் AI ஆய்வு செய்த சம்பவம்', n3: 'மொழிகள், எப்போதும் மாற்றலாம்', n4: 'முழுக் குழுவுக்கும் ஒரே இடம்',
+  tamilKick: 'தமிழ்நாட்டுக்காக', tamilTitle: 'ஒரு தட்டு, முழுச் செயலியும் தமிழில்', tamilSub: 'ஊழியர்கள் தங்களுக்கு எளிதான மொழியில் திரையையும் AI பதில்களையும் படிக்கலாம்.',
+  endTitle: 'உங்கள் இல்லத்துக்கு அன்பைக் கொண்டு வாருங்கள்', endSub: 'உங்கள் இல்லம் வழங்கிய ஊழியர் கணக்கில் உள்நுழையவும்.',
+})
+
+Object.assign(en, {
+  demoKick: 'See it think', demoTitle: 'Report an incident. Watch the AI review it.', demoSub: 'Pick a situation. The report fills itself in, and Hearthline\'s AI checks it in seconds: how urgent it is, what is missing, and what to do next.',
+  sc_fall: 'A fall at night', sc_med: 'A missed medicine', sc_mood: 'A change in mood',
+  aiThinking: 'AI is reviewing…', aiWaiting: 'Waiting for the report…', replay: 'Play again', seeDemo: 'Watch the AI at work',
+})
+Object.assign(ta, {
+  demoKick: 'செயலில் பாருங்கள்', demoTitle: 'சம்பவத்தைப் பதிவு செய்யுங்கள். AI ஆய்வைப் பாருங்கள்.', demoSub: 'ஒரு சூழ்நிலையைத் தேர்ந்தெடுங்கள். பதிவு தானாக நிரம்பும்; AI நொடிகளில் அவசரம், விடுபட்டவை, அடுத்த படிகளைச் சொல்லும்.',
+  sc_fall: 'இரவில் விழுதல்', sc_med: 'தவறிய மருந்து', sc_mood: 'மனநிலை மாற்றம்',
+  aiThinking: 'AI ஆய்வு செய்கிறது…', aiWaiting: 'பதிவுக்காகக் காத்திருக்கிறது…', replay: 'மீண்டும் இயக்கு', seeDemo: 'AI செயல்படுவதைப் பாருங்கள்',
+})
+Object.assign(en, {
+  needsAttention: 'Needs attention now', allCalm: 'Nothing needs you right now. Everything is on track.',
+  overdueBy: 'overdue', highAttentionRes: 'High-attention resident', compItem: 'Compliance check overdue', open: 'Open', view: 'View',
+  hintNeedWatch: 'need close attention', hintOverdue: 'overdue', hintClaims: 'claims filed', hintCompliance: 'compliance items', hintAllGood: 'all on track',
+  staffOnShift: 'Staff on shift today', tasksLeft: 'left today', overloaded: 'Busy', free: 'All done', noShiftTasks: 'No tasks today',
+  activity: 'Recent activity', activityEmpty: 'No activity yet today.', actCompleted: 'completed', actStarted: 'started', actDue: 'has due', actIncident: 'Incident reported', actClaim: 'Claim filed', actNote: 'Live from today\'s tasks, incidents and claims.',
+})
+Object.assign(ta, {
+  needsAttention: 'இப்போது கவனம் தேவை', allCalm: 'இப்போது எதுவும் உங்களுக்காகக் காத்திருக்கவில்லை. அனைத்தும் சரியாக நடக்கிறது.',
+  overdueBy: 'தாமதம்', highAttentionRes: 'அதிக கவனம் தேவைப்படும் குடியிருப்பாளர்', compItem: 'இணக்கச் சரிபார்ப்பு தாமதம்', open: 'திற', view: 'பார்',
+  hintNeedWatch: 'பேருக்கு அதிக கவனம்', hintOverdue: 'தாமதம்', hintClaims: 'கோரிக்கைகள்', hintCompliance: 'இணக்க உருப்படிகள்', hintAllGood: 'அனைத்தும் சரி',
+  staffOnShift: 'இன்று பணியில் உள்ளவர்கள்', tasksLeft: 'இன்று மீதம்', overloaded: 'பணிச்சுமை', free: 'முடிந்தது', noShiftTasks: 'இன்று பணிகள் இல்லை',
+  activity: 'சமீபத்திய செயல்பாடு', activityEmpty: 'இன்று இன்னும் செயல்பாடு இல்லை.', actCompleted: 'முடித்தார்', actStarted: 'தொடங்கினார்', actDue: 'கெடு', actIncident: 'சம்பவம் பதிவு', actClaim: 'கோரிக்கை பதிவு', actNote: 'இன்றைய பணிகள், சம்பவங்கள், கோரிக்கைகளிலிருந்து நேரலை.',
+})
+Object.assign(en, { hintToday: 'today', actNote2: '' })
+Object.assign(ta, { hintToday: 'இன்று' })
 const dict = { en, ta }
 const LangCtx = createContext(null)
 
@@ -139,3 +248,130 @@ export function LangProvider({ children }) {
   return <LangCtx.Provider value={{ lang, setLang, t }}>{children}</LangCtx.Provider>
 }
 export const useLang = () => useContext(LangCtx)
+Object.assign(en, { shiftMorning: 'Morning shift', shiftEvening: 'Evening shift', shiftNight: 'Night shift', printToday: "Print today's summary",
+  spotlight: 'Resident spotlight', handover: 'Shift handover', handoverFor: 'For the next caregiver', hoCarry: 'tasks carry over to the next shift', hoNoCarry: 'No tasks carry over. Everything due today is done.',
+  hoInc: 'incidents today', hoNoInc: 'No incidents reported today.', hoWatch: 'Keep a close eye on', copyNote: 'Copy note', copied: 'Copied',
+  f_all: 'All', f_task: 'Tasks', f_incident: 'Incidents', f_claim: 'Claims', latestIncClm: 'Latest incidents & claims' })
+Object.assign(ta, { shiftMorning: 'காலை ஷிப்ட்', shiftEvening: 'மாலை ஷிப்ட்', shiftNight: 'இரவு ஷிப்ட்', printToday: 'இன்றைய சுருக்கத்தை அச்சிடு',
+  spotlight: 'குடியிருப்பாளர் கவனம்', handover: 'ஷிப்ட் ஒப்படைப்பு', handoverFor: 'அடுத்த பராமரிப்பாளருக்கு', hoCarry: 'பணிகள் அடுத்த ஷிப்ட்டுக்கு செல்கின்றன', hoNoCarry: 'மீதமுள்ள பணிகள் இல்லை. இன்றைய அனைத்தும் முடிந்தது.',
+  hoInc: 'இன்றைய சம்பவங்கள்', hoNoInc: 'இன்று சம்பவங்கள் இல்லை.', hoWatch: 'கவனமாக பார்க்கவும்', copyNote: 'நகலெடு', copied: 'நகலெடுக்கப்பட்டது',
+  f_all: 'அனைத்தும்', f_task: 'பணிகள்', f_incident: 'சம்பவங்கள்', f_claim: 'கோரிக்கைகள்', latestIncClm: 'சமீபத்திய சம்பவங்கள் & கோரிக்கைகள்' })
+Object.assign(en, { sosBreathing: 'Breathing trouble', sosOther: 'Other', sosSend: 'Send SOS to admin', bEmergency: 'Emergency', bMeeting: 'General meeting', bAnnounce: 'Announcement',
+  aSendTitle: 'Send an alert to caregivers', aKind: 'Alert type', aWhereWhen: 'Where / when', aMessage: 'Message', aSendTo: 'Send to', aAll: 'Select all', aNone: 'Clear', aSendNow: 'Send alert now',
+  aPickOne: 'Pick at least one person.', aFailed: 'Could not send. Check the connection and try again.', aFrom: 'From', aHandleIt: "I'm handling it", aOnMyWay: 'On my way', aAck: 'Got it', aSeen: 'Seen 👍',
+  aReply: 'Open & reply', aWaiting: 'Waiting for a response', aHandling: 'Being handled', aResolved: 'Resolved', aRespondedIn: 'responded in', aNoReplies: 'No replies yet.', aTypeReply: 'Type a reply…', aSend: 'Send',
+  aMarkResolved: 'Mark resolved', aSentTo: 'Sent to' })
+Object.assign(ta, { sosBreathing: 'மூச்சுத் திணறல்', sosOther: 'மற்றவை', sosSend: 'நிர்வாகிக்கு SOS அனுப்பு', bEmergency: 'அவசரம்', bMeeting: 'பொதுக் கூட்டம்', bAnnounce: 'அறிவிப்பு',
+  aSendTitle: 'பராமரிப்பாளர்களுக்கு எச்சரிக்கை', aKind: 'எச்சரிக்கை வகை', aWhereWhen: 'எங்கே / எப்போது', aMessage: 'செய்தி', aSendTo: 'யாருக்கு', aAll: 'அனைவரும்', aNone: 'அழி', aSendNow: 'இப்போது அனுப்பு',
+  aPickOne: 'குறைந்தது ஒருவரைத் தேர்ந்தெடுக்கவும்.', aFailed: 'அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.', aFrom: 'அனுப்பியவர்', aHandleIt: 'நான் கவனிக்கிறேன்', aOnMyWay: 'வருகிறேன்', aAck: 'சரி', aSeen: 'பார்த்தேன் 👍',
+  aReply: 'திறந்து பதில்', aWaiting: 'பதிலுக்காக காத்திருக்கிறது', aHandling: 'கவனிக்கப்படுகிறது', aResolved: 'தீர்க்கப்பட்டது', aRespondedIn: 'பதில் நேரம்', aNoReplies: 'இன்னும் பதில் இல்லை.', aTypeReply: 'பதில் எழுதவும்…', aSend: 'அனுப்பு',
+  aMarkResolved: 'தீர்க்கப்பட்டது', aSentTo: 'பெறுநர்கள்' })
+Object.assign(en, { shifts: 'Shifts', shiftPlanner: 'Shift planner', shiftPlannerSub: 'Tap a box to assign Morning, Evening or Night.', thisWeek: 'This week', shMorning: 'Morning', shEvening: 'Evening', shNight: 'Night',
+  understaffed: 'Understaffed shifts', minPer: 'need at least', staff: 'Staff', coverage: 'Staff per shift', ward: 'Ward', assigned: 'Assigned', tapRemove: 'tap to remove', tapAssign: 'Tap to assign',
+  doubleWarn: 'This person already has a shift this day. Two shifts in a row means a long day.', shiftSaved: 'Shift assigned', shiftRemoved: 'Shift removed',
+  myShifts: 'My shifts', myShiftsSub: 'Your shifts for the next two weeks.', noShifts: 'No shifts assigned yet.', onShiftNow: 'On shift now', onShift: 'On shift' })
+Object.assign(ta, { shifts: 'ஷிப்ட்கள்', shiftPlanner: 'ஷிப்ட் திட்டம்', shiftPlannerSub: 'காலை, மாலை அல்லது இரவு ஒதுக்க பெட்டியைத் தட்டவும்.', thisWeek: 'இந்த வாரம்', shMorning: 'காலை', shEvening: 'மாலை', shNight: 'இரவு',
+  understaffed: 'ஆட்கள் குறைவான ஷிப்ட்கள்', minPer: 'குறைந்தது', staff: 'ஊழியர்', coverage: 'ஷிப்ட் ஒன்றுக்கு ஊழியர்', ward: 'வார்டு', assigned: 'ஒதுக்கப்பட்டது', tapRemove: 'நீக்க தட்டவும்', tapAssign: 'ஒதுக்க தட்டவும்',
+  doubleWarn: 'இவருக்கு இன்று ஏற்கனவே ஷிப்ட் உள்ளது.', shiftSaved: 'ஷிப்ட் ஒதுக்கப்பட்டது', shiftRemoved: 'ஷிப்ட் நீக்கப்பட்டது',
+  myShifts: 'என் ஷிப்ட்கள்', myShiftsSub: 'அடுத்த இரண்டு வாரங்களுக்கான உங்கள் ஷிப்ட்கள்.', noShifts: 'இன்னும் ஷிப்ட் இல்லை.', onShiftNow: 'இப்போது பணியில்', onShift: 'பணியில்' })
+Object.assign(en, { fastSosOn: 'Fast SOS on', fastSosOff: 'Fast SOS', fastSosHint: 'Check for alerts every 4 seconds (for the demo). Off = no automatic checks, to save credits.' })
+Object.assign(ta, { fastSosOn: 'வேக SOS ஆன்', fastSosOff: 'வேக SOS', fastSosHint: 'டெமோவுக்கு 4 வினாடிக்கு ஒருமுறை சரிபார்க்கும்.' })
+Object.assign(en, { rf_all: 'All', rf_high: 'High risk', rf_allergy: 'Has allergies', rf_open: 'Open tasks', sortBy: 'Sort', sortRisk: 'Risk first', sortName: 'Name A–Z', sortNew: 'Newest admitted',
+  overview: 'Overview', daysWithUs: 'days with us', weeklySummary: 'Auto summary', last7days: 'Last 7 days', makeSummary: 'Make summary',
+  wsTasks: 'had care tasks done this week:', wsInc: 'incident(s) this week', wsNoInc: 'No incidents this week.', wsLate: 'task(s) are overdue and need attention', wsNoLate: 'No overdue tasks.',
+  wsClm: 'expense claim(s)', wsHigh: 'Needs close attention: please check in often.', wsMed: 'Stable, keep an eye on open items.', wsLow: 'Doing well overall.',
+  emergencyInfo: 'Emergency info', printCard: 'Print for ambulance', family: 'Family', call: 'Call', waHello: 'Hello, this is Hearthline care home about' })
+Object.assign(ta, { rf_all: 'அனைத்தும்', rf_high: 'அதிக ஆபத்து', rf_allergy: 'ஒவ்வாமை உள்ளவர்', rf_open: 'திறந்த பணிகள்', sortBy: 'வரிசை', sortRisk: 'ஆபத்து முதலில்', sortName: 'பெயர்', sortNew: 'புதிதாக சேர்ந்தவர்',
+  overview: 'கண்ணோட்டம்', daysWithUs: 'நாட்கள் எங்களுடன்', weeklySummary: 'தானியங்கு சுருக்கம்', last7days: 'கடந்த 7 நாட்கள்', makeSummary: 'சுருக்கம் உருவாக்கு',
+  wsTasks: 'இந்த வாரம் முடிந்த பணிகள்:', wsInc: 'இந்த வார சம்பவங்கள்', wsNoInc: 'இந்த வாரம் சம்பவம் இல்லை.', wsLate: 'பணிகள் தாமதமாகியுள்ளன', wsNoLate: 'தாமதமான பணிகள் இல்லை.',
+  wsClm: 'செலவு கோரிக்கைகள்', wsHigh: 'அதிக கவனம் தேவை.', wsMed: 'நிலையாக உள்ளார்.', wsLow: 'நன்றாக உள்ளார்.',
+  emergencyInfo: 'அவசர தகவல்', printCard: 'ஆம்புலன்ஸுக்கு அச்சிடு', family: 'குடும்பம்', call: 'அழை', waHello: 'வணக்கம், Hearthline இல்லத்திலிருந்து' })
+Object.assign(en, { sampleTitle: 'Or look around with sample data (no backend):', sampleAdmin: 'Sample: Admin', sampleCare: 'Sample: Caregiver', sampleBanner: 'Sample data mode: nothing is saved to the real system. Log out to leave.' })
+Object.assign(ta, { sampleTitle: 'அல்லது மாதிரி தரவுடன் பார்க்கவும்:', sampleAdmin: 'மாதிரி: நிர்வாகி', sampleCare: 'மாதிரி: பராமரிப்பாளர்', sampleBanner: 'மாதிரி தரவு: உண்மை அமைப்பில் எதுவும் சேமிக்கப்படாது.' })
+Object.assign(en, { tk_today: 'Today', tk_min: 'min', tk_h: 'h', tk_d: 'd', tk_late: 'late', tk_in: 'in', tk_allergy: 'Allergy', tk_allergyCheck: 'check before giving',
+  tk_doneToday: 'done today', tk_nextUp: 'Next up', tk_nothingNext: 'Nothing coming up', tk_quick: 'Quick add', tk_search: 'Search task, resident or staff', tk_group: 'Group by time',
+  tk_noMatch: 'No tasks match this filter.', tk_markedDone: 'marked done', tk_undo: 'Undo',
+  tf_today: 'Today', tf_overdue: 'Overdue', tf_week: 'This week', tf_high: 'High priority', tf_all: 'All',
+  slot_overdue: 'Overdue', slot_morning: 'Morning', slot_afternoon: 'Afternoon', slot_evening: 'Evening', slot_later: 'Coming days', slot_done: 'Done',
+  tpl_med: 'Medication', tpl_bp: 'BP check', tpl_sugar: 'Sugar check', tpl_walk: 'Walk',
+  tpl_med_title: 'Medication round', tpl_bp_title: 'Blood pressure check', tpl_sugar_title: 'Sugar check', tpl_walk_title: 'Assisted walk' })
+Object.assign(ta, { tk_today: 'இன்று', tk_min: 'நிமி', tk_h: 'மணி', tk_d: 'நாள்', tk_late: 'தாமதம்', tk_in: 'இன்னும்', tk_allergy: 'ஒவ்வாமை', tk_allergyCheck: 'கொடுக்கும் முன் சரிபார்க்கவும்',
+  tk_doneToday: 'இன்று முடிந்தது', tk_nextUp: 'அடுத்தது', tk_nothingNext: 'அடுத்து எதுவும் இல்லை', tk_quick: 'விரைவுச் சேர்', tk_search: 'பணி, குடியிருப்பாளர் அல்லது பணியாளர் தேடு', tk_group: 'நேரப்படி குழுவாக்கு',
+  tk_noMatch: 'இந்த வடிகட்டிக்கு பணிகள் இல்லை.', tk_markedDone: 'முடிந்தது', tk_undo: 'திரும்பப் பெறு',
+  tf_today: 'இன்று', tf_overdue: 'தாமதம்', tf_week: 'இந்த வாரம்', tf_high: 'அதிக முன்னுரிமை', tf_all: 'அனைத்தும்',
+  slot_overdue: 'தாமதம்', slot_morning: 'காலை', slot_afternoon: 'மதியம்', slot_evening: 'மாலை', slot_later: 'வரும் நாட்கள்', slot_done: 'முடிந்தவை',
+  tpl_med: 'மருந்து', tpl_bp: 'BP சோதனை', tpl_sugar: 'சர்க்கரை சோதனை', tpl_walk: 'நடை',
+  tpl_med_title: 'மருந்து வழங்கல்', tpl_bp_title: 'இரத்த அழுத்த சோதனை', tpl_sugar_title: 'சர்க்கரை சோதனை', tpl_walk_title: 'உதவியுடன் நடை' })
+
+// Settings, roles, reassign reasons (19 Dec)
+Object.assign(en, { settings: 'Settings', setProfile: 'My profile', setRole: 'Role', setSwitch: 'Switch account', setSwitchHint: 'Accounts used on this device. Switching asks for that account\'s password.',
+  setSwitchBtn: 'Switch', setForget: 'Remove from this device', setNoOthers: 'No other accounts on this device yet.', setAddAccount: 'Sign in to another account',
+  setLook: 'Language and look', setLanguage: 'Language', setSounds: 'Alert sounds', setSoundOn: 'Sounds', setOn: 'On', setOff: 'Off', setVolume: 'Volume',
+  setTestEmergency: 'Test emergency siren', setTestAnnounce: 'Test announcement chime', setSoundHint: 'Emergencies play a loud siren. Announcements play a soft chime.',
+  setAbout: 'About Hearthline', setPrototype: 'prototype', setAboutText: 'Care home operations in one place: residents, tasks, shifts, incidents, claims and SOS alerts, in English and Tamil.',
+  rr_leave: 'Caregiver on leave or sick', rr_shift: 'Shift ended', rr_load: 'Workload too high', rr_skill: 'Needs a nurse or a specific skill', rr_request: "Resident's request", rr_emergency: 'Caregiver busy with an emergency', rr_other: 'Other', rr_note: 'Short note',
+  assignedCaregiver: 'Assigned caregiver', assignedHint: 'Only this caregiver will see this resident.', myResidentsNote: 'You can see the residents assigned to you. Only the admin can make changes.',
+  notYourResident: 'This resident is not assigned to you.', editResident: 'Edit details', viewOnly: 'View only' })
+Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'என் சுயவிவரம்', setRole: 'பங்கு', setSwitch: 'கணக்கை மாற்று', setSwitchHint: 'இந்தச் சாதனத்தில் பயன்படுத்திய கணக்குகள். மாற கடவுச்சொல் கேட்கப்படும்.',
+  setSwitchBtn: 'மாறு', setForget: 'இந்த சாதனத்திலிருந்து நீக்கு', setNoOthers: 'இந்த சாதனத்தில் வேறு கணக்குகள் இல்லை.', setAddAccount: 'வேறு கணக்கில் உள்நுழை',
+  setLook: 'மொழி மற்றும் தோற்றம்', setLanguage: 'மொழி', setSounds: 'எச்சரிக்கை ஒலிகள்', setSoundOn: 'ஒலிகள்', setOn: 'ஆன்', setOff: 'ஆஃப்', setVolume: 'ஒலி அளவு',
+  setTestEmergency: 'அவசர சைரனைச் சோதி', setTestAnnounce: 'அறிவிப்பு மணியைச் சோதி', setSoundHint: 'அவசரத்திற்கு உரத்த சைரன். அறிவிப்புக்கு மென்மையான மணி ஒலி.',
+  setAbout: 'Hearthline பற்றி', setPrototype: 'முன்மாதிரி', setAboutText: 'குடியிருப்பாளர்கள், பணிகள், ஷிஃப்ட்கள், சம்பவங்கள், கோரிக்கைகள், SOS: அனைத்தும் ஒரே இடத்தில், ஆங்கிலம் மற்றும் தமிழில்.',
+  rr_leave: 'பராமரிப்பாளர் விடுப்பில் / உடல்நலமில்லை', rr_shift: 'ஷிஃப்ட் முடிந்தது', rr_load: 'வேலைப்பளு அதிகம்', rr_skill: 'செவிலியர் / சிறப்புத் திறன் தேவை', rr_request: 'குடியிருப்பாளரின் கோரிக்கை', rr_emergency: 'பராமரிப்பாளர் அவசரத்தில் உள்ளார்', rr_other: 'மற்றவை', rr_note: 'சிறு குறிப்பு',
+  assignedCaregiver: 'ஒதுக்கப்பட்ட பராமரிப்பாளர்', assignedHint: 'இந்தப் பராமரிப்பாளர் மட்டுமே இவரைப் பார்க்க முடியும்.', myResidentsNote: 'உங்களுக்கு ஒதுக்கப்பட்ட குடியிருப்பாளர்களை மட்டும் பார்க்கலாம். மாற்றங்களை நிர்வாகி மட்டுமே செய்ய முடியும்.',
+  notYourResident: 'இந்தக் குடியிருப்பாளர் உங்களுக்கு ஒதுக்கப்படவில்லை.', editResident: 'விவரங்களைத் திருத்து', viewOnly: 'பார்வை மட்டும்' })
+
+// Incidents, claims, compliance, reports, login, caregiver phone (19 Dec)
+Object.assign(en, { allIncidents: 'All incidents', allIncidentsSub: 'Every incident reported in the home. Filter, review and close.',
+  severity: 'Severity', sevLow: 'Low', sevMedium: 'Medium', sevHigh: 'High', sevCritical: 'Critical',
+  sevLowHint: 'No harm, just noting it', sevMediumHint: 'Minor harm, keep watching', sevHighHint: 'Needs a doctor or nurse today', sevCriticalHint: 'Emergency, act now',
+  pickSeverity: 'Please choose how serious it is.', triageEmpty: 'After you submit, the AI triage card shows the priority, what is missing and the next steps.',
+  triageTitle: 'AI triage', nextSteps: 'Next steps', stOpen: 'Open', stReviewed: 'Reviewed', stClosed: 'Closed',
+  noMatchList: 'Nothing matches these filters.', markReviewed: 'Mark reviewed', closeIt: 'Close', reopen: 'Reopen',
+  localStatusNote: 'Review status is saved on this device for now.',
+  allClaims: 'All claims', allClaimsSub: 'Every expense claim filed by staff. Approve or reject.', stPending: 'Pending', stApproved: 'Approved', stRejected: 'Rejected',
+  submittedBy: 'Filed by', byWord: 'by', approve: 'Approve', reject: 'Reject', undoDecision: 'Undo',
+  complianceMine: 'Your overdue tasks. Finish them to keep the home on track.', compScore: 'on time', compGood: 'Great, the home is on track', compOk: 'A few checks need attention', compBad: 'Many checks are overdue',
+  compExplain: '{a} of {b} tasks due so far were done on time.', overdueItems: 'Overdue items', fixIt: 'Fix',
+  downloadPdf: 'Download PDF', regenerate: 'Refresh report', reportEmpty: 'Press Generate report to build a one-page summary with charts and an AI summary.', generatedOn: 'Generated', incidentsByType: 'Incidents by type', spendByCategory: 'Claims by category',
+  loginArtTitle: 'Every resident, every carer, one calm place.', home: 'Home', menu: 'Menu' })
+Object.assign(ta, { allIncidents: 'அனைத்து சம்பவங்கள்', allIncidentsSub: 'இல்லத்தில் பதிவான அனைத்து சம்பவங்களும். வடிகட்டி, மறுஆய்வு செய்து மூடவும்.',
+  severity: 'தீவிரம்', sevLow: 'குறைவு', sevMedium: 'நடுத்தரம்', sevHigh: 'அதிகம்', sevCritical: 'மிக அவசரம்',
+  sevLowHint: 'பாதிப்பு இல்லை, பதிவுக்காக', sevMediumHint: 'சிறு பாதிப்பு, கவனிக்கவும்', sevHighHint: 'இன்று மருத்துவர்/செவிலியர் தேவை', sevCriticalHint: 'அவசரம், உடனே செயல்படவும்',
+  pickSeverity: 'எவ்வளவு தீவிரம் என்பதைத் தேர்ந்தெடுக்கவும்.', triageEmpty: 'சமர்ப்பித்த பின், AI முன்னுரிமை, விடுபட்டவை, அடுத்த படிகளைக் காட்டும்.',
+  triageTitle: 'AI மதிப்பீடு', nextSteps: 'அடுத்த படிகள்', stOpen: 'திறந்தது', stReviewed: 'மறுஆய்வு செய்யப்பட்டது', stClosed: 'மூடப்பட்டது',
+  noMatchList: 'இந்த வடிகட்டிகளுக்கு எதுவும் இல்லை.', markReviewed: 'மறுஆய்வு செய்தேன்', closeIt: 'மூடு', reopen: 'மீண்டும் திற',
+  localStatusNote: 'மறுஆய்வு நிலை தற்போது இந்த சாதனத்தில் சேமிக்கப்படுகிறது.',
+  allClaims: 'அனைத்து கோரிக்கைகள்', allClaimsSub: 'ஊழியர்கள் தாக்கல் செய்த அனைத்து செலவுக் கோரிக்கைகள். ஏற்கவும் அல்லது நிராகரிக்கவும்.', stPending: 'நிலுவையில்', stApproved: 'ஏற்கப்பட்டது', stRejected: 'நிராகரிக்கப்பட்டது',
+  submittedBy: 'தாக்கல் செய்தவர்', byWord: '-', approve: 'ஏற்கவும்', reject: 'நிராகரி', undoDecision: 'திரும்பப் பெறு',
+  complianceMine: 'உங்கள் தாமதமான பணிகள். அவற்றை முடிக்கவும்.', compScore: 'நேரத்தில்', compGood: 'சிறப்பு, இல்லம் சரியான பாதையில்', compOk: 'சில சோதனைகள் கவனம் தேவை', compBad: 'பல சோதனைகள் தாமதம்',
+  compExplain: 'இதுவரை உள்ள {b} பணிகளில் {a} நேரத்தில் முடிந்தன.', overdueItems: 'தாமதமானவை', fixIt: 'சரிசெய்',
+  downloadPdf: 'PDF பதிவிறக்கு', regenerate: 'அறிக்கையைப் புதுப்பி', reportEmpty: 'வரைபடங்கள் மற்றும் AI சுருக்கத்துடன் ஒரு பக்க அறிக்கைக்கு "அறிக்கை உருவாக்கு" அழுத்தவும்.', generatedOn: 'உருவாக்கப்பட்டது', incidentsByType: 'வகைவாரியாகச் சம்பவங்கள்', spendByCategory: 'வகைவாரியாகக் கோரிக்கைகள்',
+  loginArtTitle: 'ஒவ்வொரு குடியிருப்பாளரும், ஒவ்வொரு பராமரிப்பாளரும், ஒரே அமைதியான இடத்தில்.', home: 'முகப்பு', menu: 'மெனு' })
+
+// Detail pages, my reports, reject reasons (19 Dec)
+Object.assign(en, { myReports: 'My reports', myReportsSub: 'Incidents you reported and their status.', myClaims: 'My claims', myClaimsSub: 'Claims you filed and their status.',
+  viewDetails: 'View', historyTitle: 'History', submittedWord: 'Submitted', reasonWord: 'Reason', notFoundOrNotYours: 'This record was not found, or it is not one of yours.',
+  noAiSaved: 'No AI review saved for this record.', aiCheck: 'check', flagged: 'Problems flagged', missingInfo: 'Missing', note: 'Note',
+  rejectWhy: 'Why are you rejecting it?', confirmReject: 'Reject claim', rj_receipt: 'No receipt attached', rj_amount: 'Amount too high', rj_cover: 'Not covered by policy', rj_dup: 'Duplicate claim', rj_details: 'Details missing or wrong', rj_other: 'Other',
+  byCaregiver: 'By caregiver', byResident: 'By resident', whyMatters: 'Why it matters',
+  ik_med: 'Missed medicine', ik_check: 'Missed check', ik_care: 'Missed care task',
+  ik_med_why: 'A late or missed dose can make the resident unwell. Give it now or call the nurse.', ik_check_why: 'Missed checks hide early warning signs like high BP or sugar.', ik_care_why: 'Late care tasks add up and lower the home’s care quality score.' })
+Object.assign(ta, { myReports: 'என் அறிக்கைகள்', myReportsSub: 'நீங்கள் பதிவு செய்த சம்பவங்களும் அவற்றின் நிலையும்.', myClaims: 'என் கோரிக்கைகள்', myClaimsSub: 'நீங்கள் தாக்கல் செய்த கோரிக்கைகளும் நிலையும்.',
+  viewDetails: 'பார்', historyTitle: 'வரலாறு', submittedWord: 'சமர்ப்பிக்கப்பட்டது', reasonWord: 'காரணம்', notFoundOrNotYours: 'இந்தப் பதிவு இல்லை அல்லது உங்களுடையது அல்ல.',
+  noAiSaved: 'இதற்கு AI மதிப்பீடு இல்லை.', aiCheck: 'சோதனை', flagged: 'கண்டறிந்த சிக்கல்கள்', missingInfo: 'விடுபட்டவை', note: 'குறிப்பு',
+  rejectWhy: 'ஏன் நிராகரிக்கிறீர்கள்?', confirmReject: 'கோரிக்கையை நிராகரி', rj_receipt: 'ரசீது இல்லை', rj_amount: 'தொகை அதிகம்', rj_cover: 'கொள்கையில் அடங்காது', rj_dup: 'இரட்டைக் கோரிக்கை', rj_details: 'விவரங்கள் இல்லை / தவறு', rj_other: 'மற்றவை',
+  byCaregiver: 'பராமரிப்பாளர் வாரியாக', byResident: 'குடியிருப்பாளர் வாரியாக', whyMatters: 'ஏன் முக்கியம்',
+  ik_med: 'மருந்து தவறியது', ik_check: 'பரிசோதனை தவறியது', ik_care: 'பராமரிப்புப் பணி தவறியது',
+  ik_med_why: 'தாமதமான மருந்து உடல்நலத்தைப் பாதிக்கும். இப்போதே கொடுக்கவும் அல்லது செவிலியரை அழைக்கவும்.', ik_check_why: 'தவறிய பரிசோதனைகள் BP, சர்க்கரை போன்ற எச்சரிக்கைகளை மறைக்கும்.', ik_care_why: 'தாமதமான பணிகள் இல்லத்தின் பராமரிப்புத் தரத்தைக் குறைக்கும்.' })
+
+Object.assign(en, { showingN: 'Showing {n} of {total} residents · tap a row to open the full profile', room: 'Room', risk: 'Risk' })
+Object.assign(ta, { showingN: '{total} இல் {n} குடியிருப்பாளர்கள் · முழு விவரத்திற்கு வரிசையைத் தொடவும்', room: 'அறை', risk: 'ஆபத்து' })
+Object.assign(en, { createAccount: 'Create your account', createSub: 'Use the email your care home admin invited. Choose your own password.', firstTime: 'First time here? Create your account', haveAccount: 'Already have an account? Sign in', pwHint: 'At least 8 characters.', checkEmail: 'Account created. Open the confirmation email we sent you, then sign in here.', notInvited: 'This email has not been invited yet. Ask your admin to invite you.', alreadyUser: 'This email already has an account. Please sign in.', notConfirmed: 'Please confirm your email first (check your inbox), then sign in.', signInAgain: 'Please sign out and sign in again.',
+  staffAccess: 'Staff accounts', staffAccessHint: 'Invite staff by email. Only invited people can create an account, and they get the role you choose here. Worker IDs are made automatically.', invite: 'Invite', inviteSent: '{email} is invited. Tell them to open Hearthline, tap "First time here?" and create their account.', inviteExists: 'This email is already invited.', joined: 'Joined', invited: 'Invited', cancelInvite: 'Cancel invite', noInvites: 'No invites yet.' })
+Object.assign(ta, { createAccount: 'உங்கள் கணக்கை உருவாக்குங்கள்', createSub: 'நிர்வாகி அழைத்த மின்னஞ்சலைப் பயன்படுத்தவும். உங்கள் கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்.', firstTime: 'முதல் முறையா? கணக்கை உருவாக்குங்கள்', haveAccount: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக', pwHint: 'குறைந்தது 8 எழுத்துகள்.', checkEmail: 'கணக்கு உருவானது. உறுதிப்படுத்தும் மின்னஞ்சலைத் திறந்து, பின் இங்கே உள்நுழைக.', notInvited: 'இந்த மின்னஞ்சல் இன்னும் அழைக்கப்படவில்லை. நிர்வாகியிடம் கேளுங்கள்.', alreadyUser: 'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழைக.', notConfirmed: 'முதலில் மின்னஞ்சலை உறுதிப்படுத்தவும், பின் உள்நுழைக.', signInAgain: 'வெளியேறி மீண்டும் உள்நுழையவும்.',
+  staffAccess: 'பணியாளர் கணக்குகள்', staffAccessHint: 'மின்னஞ்சல் மூலம் பணியாளர்களை அழைக்கவும். அழைக்கப்பட்டவர்கள் மட்டுமே கணக்கை உருவாக்க முடியும்.', invite: 'அழை', inviteSent: '{email} அழைக்கப்பட்டார். Hearthline-ஐத் திறந்து "முதல் முறையா?" என்பதைத் தொடச் சொல்லுங்கள்.', inviteExists: 'இந்த மின்னஞ்சல் ஏற்கனவே அழைக்கப்பட்டது.', joined: 'இணைந்தார்', invited: 'அழைக்கப்பட்டார்', cancelInvite: 'அழைப்பை ரத்து செய்', noInvites: 'இன்னும் அழைப்புகள் இல்லை.' })
+Object.assign(en, { getAiSummary: 'Get AI summary', refreshHint: 'Load the latest data (uses a few credits)' })
+Object.assign(ta, { getAiSummary: 'AI சுருக்கம் பெறு', refreshHint: 'புதிய தரவை ஏற்று' })
+Object.assign(en, { updatedAt: 'Updated', locPlaceholder: 'Room 12, dining hall…', clearFilters: 'Clear filters', myShifts: en.myShifts || 'My shifts' })
+Object.assign(ta, { updatedAt: 'புதுப்பித்தது', locPlaceholder: 'அறை 12, உணவுக் கூடம்…', clearFilters: 'வடிகட்டிகளை நீக்கு' })

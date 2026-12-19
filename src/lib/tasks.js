@@ -3,11 +3,18 @@ import { api } from './api'
 
 export const staffName = id => STAFF.find(s => s.id === id)?.name || id || '—'
 
+// Swap the fallback staff list for the real one from the backend.
+export async function loadStaff() {
+  const rows = await api.staff()
+  const list = rows.filter(r => r.worker_id).map(r => ({ id: r.worker_id, name: r.full_name || r.worker_id, role: r.role }))
+  if (list.length) STAFF.splice(0, STAFF.length, ...list)
+  return STAFF
+}
+
 export async function loadTasks(user, isAdmin, workerId) {
   if (!isAdmin) return api.tasks(user.worker_id)
-  const ids = workerId ? [workerId] : STAFF.map(s => s.id)
-  const lists = await Promise.all(ids.map(id => api.tasks(id)))
-  return lists.flat()
+  const list = await api.allTasks()
+  return workerId ? list.filter(x => x.assigned_worker_id === workerId) : list
 }
 
 export function isDone(task) {
