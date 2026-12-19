@@ -12,7 +12,7 @@ export default function Incidents() {
   const { t, lang } = useLang()
   const { user } = useAuth()
   const residents = useLoad(() => api.residents(), [])
-  const blank = { resident_id: '', incident_date: today(), incident_time: nowTime(), category: 'Fall', location: '', description: '', reported_by: user?.full_name || '', witnesses: '', immediate_actions: '', observed_impact: '' }
+  const blank = { resident_id: window.history.state?.usr?.resident_id || '', incident_date: today(), incident_time: nowTime(), category: 'Fall', location: '', description: '', reported_by: user?.full_name || '', witnesses: '', immediate_actions: '', observed_impact: '' }
   const [f, setF] = useState(blank)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')

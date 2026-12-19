@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
@@ -16,15 +17,21 @@ export default function Residents() {
   const { user, isAdmin } = useAuth()
   const list = useLoad(() => api.residents(), [])
   const tasks = useLoad(() => loadTasks(user, isAdmin), [user?.worker_id, isAdmin])
-  const incs = useLoad(() => api.incidents().catch(() => null), [])
-  const clms = useLoad(() => api.claims().catch(() => null), [])
   const [q, setQ] = useState('')
-  const [view, setView] = useState(null)
+  const nav = useNavigate()
+  const [chip, setChip] = useState('all')
+  const [sort, setSort] = useState('risk')
   const [adding, setAdding] = useState(false)
   const [toast, setToast] = useState('')
 
   const allTasks = tasks.data || []
-  const rows = (list.data || []).filter(r => `${r.full_name} ${r.resident_id}`.toLowerCase().includes(q.toLowerCase()))
+  const openOf = r => allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length
+  const hasAllergy = r => r.known_allergies && !/^(none|nil|no|-)$/i.test(r.known_allergies.trim())
+  const RANK = { high: 0, med: 1, low: 2 }
+  const rows = (list.data || [])
+    .filter(r => `${r.full_name} ${r.resident_id}`.toLowerCase().includes(q.toLowerCase()))
+    .filter(r => chip === 'all' || (chip === 'high' && riskOf(r, allTasks) === 'high') || (chip === 'allergy' && hasAllergy(r)) || (chip === 'open' && openOf(r) > 0))
+    .sort((a, b) => sort === 'name' ? a.full_name.localeCompare(b.full_name) : sort === 'new' ? String(b.admission_date).localeCompare(String(a.admission_date)) : RANK[riskOf(a, allTasks)] - RANK[riskOf(b, allTasks)])
 
   return (
     <div className="stack">
@@ -36,6 +43,10 @@ export default function Residents() {
         <span className="muted small">{t('riskGuide')}:</span>
         {Object.entries(RISK).map(([k, [kind, l]]) => <Pill key={k} kind={kind}>{t(l)}</Pill>)}
       </div>
+      <div className="res-filters">
+        <div className="seg">{['all', 'high', 'allergy', 'open'].map(k => <button key={k} className={chip === k ? 'on' : ''} onClick={() => setChip(k)}>{t('rf_' + k)}</button>)}</div>
+        <label className="sort-by">{t('sortBy')} <select value={sort} onChange={e => setSort(e.target.value)}><option value="risk">{t('sortRisk')}</option><option value="name">{t('sortName')}</option><option value="new">{t('sortNew')}</option></select></label>
+      </div>
       <Toast msg={toast} />
       {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : rows.length === 0 ? <p className="empty panel">{t('noResidents')}</p> : (
         <div className="res-grid">
@@ -44,7 +55,7 @@ export default function Residents() {
             const [kind, label] = RISK[risk]
             const open = allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length
             return (
-              <button key={r.resident_id} className={`res-card rise risk-${risk}`} style={{ '--i': Math.min(i, 10) }} onClick={() => setView(r)}>
+              <button key={r.resident_id} className={`res-card rise risk-${risk}`} style={{ '--i': Math.min(i, 10) }} onClick={() => nav(`/app/residents/${r.resident_id}`)}>
                 <span className="avatar big">{initials(r.full_name)}</span>
                 <div className="res-body">
                   <div className="res-top"><b>{r.full_name}</b><Pill kind={kind}>{t(label)}</Pill></div>
@@ -60,35 +71,12 @@ export default function Residents() {
           })}
         </div>
       )}
-      {view && <ResidentModal r={view} tasks={allTasks} incs={incs.data} clms={clms.data} onClose={() => setView(null)} />}
       {adding && <AddResident onClose={() => setAdding(false)} onDone={() => { setAdding(false); setToast(t('residentAdded')); setTimeout(() => setToast(''), 3000); list.reload() }} />}
     </div>
   )
 }
 
-function ResidentModal({ r, tasks, incs, clms, onClose }) {
-  const { t } = useLang()
-  const [tab, setTab] = useState('timeline')
-  const risk = riskOf(r, tasks)
-  const rows = [
-    ['residentId', r.resident_id], ['age', r.age], ['gender', r.gender], ['emergencyContact', r.emergency_contact],
-    ['admissionDate', r.admission_date], ['medicalConditions', r.medical_conditions], ['allergies', r.known_allergies],
-    ['medication', r.medication_details], ['careNeeds', r.care_requirements], ['notes', r.additional_notes],
-  ]
-  return (
-    <Modal title={<span className="modal-who"><span className={`avatar risk-${risk}`}>{initials(r.full_name)}</span>{r.full_name}</span>} onClose={onClose}>
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'timeline'} className={tab === 'timeline' ? 'on' : ''} onClick={() => setTab('timeline')}>{t('careTimeline')}</button>
-        <button role="tab" aria-selected={tab === 'profile'} className={tab === 'profile' ? 'on' : ''} onClick={() => setTab('profile')}>{t('profile')}</button>
-      </div>
-      {tab === 'profile'
-        ? <dl className="detail">{rows.map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{v || '—'}</dd></div>)}</dl>
-        : <Timeline r={r} tasks={tasks} incs={incs} clms={clms} />}
-    </Modal>
-  )
-}
-
-function Timeline({ r, tasks, incs, clms }) {
+export function Timeline({ r, tasks, incs, clms }) {
   const { t, lang } = useLang()
   const items = []
   if (r.admission_date) items.push({ date: r.admission_date, kind: 'admit', title: t('admitted'), icon: '⌂' })

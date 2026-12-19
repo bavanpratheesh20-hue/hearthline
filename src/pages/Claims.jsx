@@ -10,7 +10,7 @@ const CATS = [['Medicine', 'medicine'], ['Doctor visit', 'doctor'], ['Hospital',
 export default function Claims() {
   const { t, lang } = useLang()
   const residents = useLoad(() => api.residents(), [])
-  const blank = { resident_id: '', claim_date: today(), claim_category: 'Medicine', claim_amount: '', description: '' }
+  const blank = { resident_id: window.history.state?.usr?.resident_id || '', claim_date: today(), claim_category: 'Medicine', claim_amount: '', description: '' }
   const [f, setF] = useState(blank)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')

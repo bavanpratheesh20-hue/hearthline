@@ -83,7 +83,7 @@ function CreateTask({ onClose, onDone }) {
   const { t } = useLang()
   const { user, isAdmin } = useAuth()
   const residents = useLoad(() => api.residents(), [])
-  const [f, setF] = useState({ resident_id: '', task_title: '', description: '', priority: 'Medium', due_date: today(), due_time: '10:00', assigned_worker_id: isAdmin ? STAFF[0].id : user.worker_id })
+  const [f, setF] = useState({ resident_id: window.history.state?.usr?.resident_id || '', task_title: '', description: '', priority: 'Medium', due_date: today(), due_time: '10:00', assigned_worker_id: isAdmin ? STAFF[0].id : user.worker_id })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const set = k => e => setF({ ...f, [k]: e.target.value })

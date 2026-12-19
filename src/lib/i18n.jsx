@@ -276,3 +276,13 @@ Object.assign(ta, { shifts: 'ஷிப்ட்கள்', shiftPlanner: 'ஷி
   myShifts: 'என் ஷிப்ட்கள்', myShiftsSub: 'அடுத்த இரண்டு வாரங்களுக்கான உங்கள் ஷிப்ட்கள்.', noShifts: 'இன்னும் ஷிப்ட் இல்லை.', onShiftNow: 'இப்போது பணியில்', onShift: 'பணியில்' })
 Object.assign(en, { fastSosOn: 'Fast SOS on', fastSosOff: 'Fast SOS', fastSosHint: 'Check for alerts every 4 seconds (for the demo). Off = no automatic checks, to save credits.' })
 Object.assign(ta, { fastSosOn: 'வேக SOS ஆன்', fastSosOff: 'வேக SOS', fastSosHint: 'டெமோவுக்கு 4 வினாடிக்கு ஒருமுறை சரிபார்க்கும்.' })
+Object.assign(en, { rf_all: 'All', rf_high: 'High risk', rf_allergy: 'Has allergies', rf_open: 'Open tasks', sortBy: 'Sort', sortRisk: 'Risk first', sortName: 'Name A–Z', sortNew: 'Newest admitted',
+  overview: 'Overview', daysWithUs: 'days with us', weeklySummary: 'Weekly summary', last7days: 'Last 7 days', makeSummary: 'Make summary',
+  wsTasks: 'had care tasks done this week:', wsInc: 'incident(s) this week', wsNoInc: 'No incidents this week.', wsLate: 'task(s) are overdue and need attention', wsNoLate: 'No overdue tasks.',
+  wsClm: 'expense claim(s)', wsHigh: 'Needs close attention: please check in often.', wsMed: 'Stable, keep an eye on open items.', wsLow: 'Doing well overall.',
+  emergencyInfo: 'Emergency info', printCard: 'Print for ambulance', family: 'Family', call: 'Call', waHello: 'Hello, this is Hearthline care home about' })
+Object.assign(ta, { rf_all: 'அனைத்தும்', rf_high: 'அதிக ஆபத்து', rf_allergy: 'ஒவ்வாமை உள்ளவர்', rf_open: 'திறந்த பணிகள்', sortBy: 'வரிசை', sortRisk: 'ஆபத்து முதலில்', sortName: 'பெயர்', sortNew: 'புதிதாக சேர்ந்தவர்',
+  overview: 'கண்ணோட்டம்', daysWithUs: 'நாட்கள் எங்களுடன்', weeklySummary: 'வார சுருக்கம்', last7days: 'கடந்த 7 நாட்கள்', makeSummary: 'சுருக்கம் உருவாக்கு',
+  wsTasks: 'இந்த வாரம் முடிந்த பணிகள்:', wsInc: 'இந்த வார சம்பவங்கள்', wsNoInc: 'இந்த வாரம் சம்பவம் இல்லை.', wsLate: 'பணிகள் தாமதமாகியுள்ளன', wsNoLate: 'தாமதமான பணிகள் இல்லை.',
+  wsClm: 'செலவு கோரிக்கைகள்', wsHigh: 'அதிக கவனம் தேவை.', wsMed: 'நிலையாக உள்ளார்.', wsLow: 'நன்றாக உள்ளார்.',
+  emergencyInfo: 'அவசர தகவல்', printCard: 'ஆம்புலன்ஸுக்கு அச்சிடு', family: 'குடும்பம்', call: 'அழை', waHello: 'வணக்கம், Hearthline இல்லத்திலிருந்து' })

@@ -712,3 +712,27 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .ms-ic { font-size: 26px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.4) }
 .fast-sos { position: fixed; right: 100px; bottom: 44px; z-index: 40; border: 1px solid var(--line); background: var(--card, rgba(255,255,255,.8)); color: inherit; border-radius: 99px; padding: 5px 11px; font: 700 12px inherit; cursor: pointer; opacity: .75 }
 .fast-sos.on { background: #F0B43C; color: #3A2A00; opacity: 1 }
+
+/* ===== Resident profile ===== */
+.res-filters { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap }
+.res-filters .seg { margin: 0 } .sort-by { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px } .sort-by select { width: auto }
+.back-link { font-weight: 700; color: var(--teal, #3B8C9F) }
+.prof-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 28px 30px; border-radius: 22px; color: #fff;
+  background: linear-gradient(125deg, #14304A 0%, #1C4F5E 45%, #3B8C9F 100%); box-shadow: 0 20px 40px -20px rgba(20,48,74,.7) }
+.prof-hero h1 { color: #fff; margin: 0; font-size: 30px } .prof-hero p { margin: 4px 0 10px; opacity: .85 }
+.prof-glow { position: absolute; inset: -40% -10% auto auto; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(127,208,224,.45), transparent 65%); animation: glowDrift 9s ease-in-out infinite alternate; pointer-events: none }
+@keyframes glowDrift { to { transform: translate(-80px, 60px) } }
+.prof-avatar { position: relative; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; padding: 4px; background: conic-gradient(#6FD08C, #3B8C9F, #6FD08C) }
+.risk-high .prof-avatar { background: conic-gradient(#FF6B5E, #F0B43C, #FF6B5E); animation: ringPulse 1.6s ease-in-out infinite } .risk-med .prof-avatar { background: conic-gradient(#F0B43C, #3B8C9F, #F0B43C) }
+@keyframes ringPulse { 50% { box-shadow: 0 0 0 10px rgba(255,107,94,.15) } }
+.prof-avatar span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: #102536; font-size: 32px; font-weight: 800 }
+.prof-tags { display: flex; gap: 8px; flex-wrap: wrap }
+.prof-stats { display: flex; gap: 10px } .prof-stats div { text-align: center; padding: 10px 16px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px) }
+.prof-stats b { display: block; font-size: 24px } .prof-stats small { opacity: .8; font-size: 12px }
+.prof-actions { display: flex; gap: 8px; flex-wrap: wrap } .prof-actions .qb { border: 1px solid var(--line); background: var(--card, rgba(255,255,255,.7)); color: inherit; cursor: pointer; font: inherit; font-weight: 700 }
+.prof-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 18px; align-items: start }
+.emer-card { border: 2px solid rgba(217,83,79,.5); background: linear-gradient(180deg, rgba(217,83,79,.1), transparent 60%) }
+.emer-card h2 { color: #D9534F; margin-top: 0 } .emer-card dl { display: grid; gap: 2px; margin: 0 0 12px } .emer-card dt { font-size: 12px; text-transform: uppercase; opacity: .7; margin-top: 8px } .emer-card dd { margin: 0; font-weight: 700; font-size: 16px } .emer-card dd.hot { color: #D9534F; font-size: 18px }
+.family h2 { margin-top: 0 } .fam-btns { display: flex; gap: 8px } .fam-btns .btn { flex: 1 } .btn.wa { background: #25D366; color: #06371A; font-weight: 800 } .btn.disabled { opacity: .45; pointer-events: none }
+@media (max-width: 900px) { .prof-hero { grid-template-columns: auto 1fr } .prof-stats { grid-column: 1 / -1 } .prof-grid { grid-template-columns: 1fr } }
+@media print { .profile .prof-actions, .profile .tabs, .back-link { display: none !important } }
