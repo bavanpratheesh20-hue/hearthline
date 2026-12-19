@@ -40,7 +40,7 @@ export default function Sos() {
   // Check for alerts only while this tab is visible (saves backend credits).
   useEffect(() => {
     const ms = fast ? SOS_FAST_MS : SOS_POLL_MS
-    if (!ms) return // credit saver: no automatic checks
+    if (!ms) { refresh(); return } // credit saver: check once on sign-in / ↻ Refresh, no timer
     const tick = () => { if (document.visibilityState === 'visible') refresh() }
     tick()
     const id = setInterval(tick, ms)
