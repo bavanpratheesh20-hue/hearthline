@@ -746,3 +746,71 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .demo-entry div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap }
 .demo-banner { margin: 0 0 12px; padding: 8px 14px; border-radius: 10px; background: rgba(240,180,60,.18); border: 1px solid rgba(240,180,60,.5); font-size: 13.5px; font-weight: 600 }
 .shell[data-theme="dark"] .shift-chip { color: #8FD3E2; background: rgba(127,208,224,.15) }
+/* ===== Tasks page v2: pulse strip, quick add, time-grouped smart cards, undo ===== */
+.tpulse { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 18px 22px; border-radius: 20px; background: var(--deep); color: #fff; box-shadow: var(--shadow) }
+.tpulse > * { position: relative; z-index: 1 }
+.tp-ring { position: relative; width: 64px; height: 64px; flex: none }
+.tp-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+.tp-ring circle { fill: none; stroke-width: 4.5 } .tp-ring .bg { stroke: rgba(255,255,255,.15) }
+.tp-ring .fg { stroke: var(--glow); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p)); transition: stroke-dashoffset .8s cubic-bezier(.3,.7,.2,1); filter: drop-shadow(0 0 4px var(--glow)) }
+.tp-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px }
+.tp-stat { display: flex; flex-direction: column; padding-left: 18px; border-left: 1px solid rgba(255,255,255,.18) }
+.tp-stat b { font-size: 24px; line-height: 1.1 } .tp-stat small, .tp-next small { opacity: .75; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em }
+.tp-stat.bad b { color: #FF9389 }
+.tp-next { display: flex; flex-direction: column; flex: 1; min-width: 200px; padding: 10px 16px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(127,208,224,.25) }
+.tp-next b { font-size: 16px } .tp-next span { font-size: 13px; color: var(--glow); font-weight: 600 }
+.tp-beat { position: absolute !important; z-index: 0 !important; right: -10px; bottom: 6px; width: 55%; height: 46px; opacity: .35 }
+.tp-beat path { fill: none; stroke: var(--glow); stroke-width: 2; stroke-dasharray: 420; stroke-dashoffset: 420; animation: tpBeat 3.2s ease-in-out infinite }
+@keyframes tpBeat { 0% { stroke-dashoffset: 420 } 55%, 100% { stroke-dashoffset: 0 } }
+.tq { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.tq-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 4px }
+.tq-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 8px; border-radius: 999px; border: 1px dashed var(--teal); background: var(--card); color: var(--text); font-weight: 700; font-size: 13.5px; cursor: pointer; transition: transform .15s, background .2s, border-style .2s }
+.tq-btn span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--info-bg); font-size: 14px }
+.tq-btn:hover { transform: translateY(-2px); border-style: solid } .tq-btn.on { background: var(--grad); color: #fff; border-style: solid }
+.tfilters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.tfilters .seg { margin: 0 } .tfilters .seg em { font-style: normal; font-size: 11.5px; opacity: .7; margin-left: 2px }
+.tfilters .search { flex: 1; min-width: 200px; width: auto }
+.tgroup { display: inline-flex; gap: 7px; align-items: center; font-weight: 600; font-size: 14px; cursor: pointer } .tgroup input { accent-color: var(--teal); width: 16px; height: 16px }
+.tgroups { display: flex; flex-direction: column; gap: 22px }
+.tslot { display: flex; align-items: center; gap: 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; color: var(--accent) }
+.tslot em { font-style: normal; font-size: 12px; padding: 1px 9px; border-radius: 99px; background: var(--info-bg); color: var(--info) }
+.tslot i { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--teal), transparent) }
+.slot-overdue .tslot { color: var(--bad) } .slot-overdue .tslot em { background: var(--bad-bg); color: var(--bad) } .slot-overdue .tslot i { background: linear-gradient(90deg, var(--c-bad), transparent) }
+.slot-done .tslot { color: var(--ok) } .slot-done .tslot i { background: linear-gradient(90deg, var(--c-ok), transparent) }
+.tlist { display: flex; flex-direction: column; gap: 10px }
+.tcard { --pc: var(--c-info); position: relative; display: grid; grid-template-columns: 78px 1fr auto; align-items: stretch; background: var(--card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--card-border); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; transition: transform .18s, box-shadow .2s, opacity .3s }
+.tcard:hover { transform: translateY(-2px) }
+.tcard.pr-high { --pc: var(--c-bad) } .tcard.pr-medium { --pc: var(--c-warn) } .tcard.pr-low { --pc: var(--c-info) }
+.tc-time { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 6px; background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 22%, transparent), color-mix(in srgb, var(--pc) 6%, transparent)); border-right: 2px dashed color-mix(in srgb, var(--pc) 45%, transparent) }
+.tc-time b { font-size: 19px; color: var(--heading); font-variant-numeric: tabular-nums } .tc-time small { font-size: 11.5px; color: var(--muted); font-weight: 600 }
+.tc-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px }
+.tc-top { display: flex; align-items: center; gap: 12px }
+.tc-top .avatar { width: 40px; height: 40px; border: 0 }
+.tc-head { flex: 1; display: flex; flex-direction: column } .tc-head h3 { font-size: 16px } .tc-who { font-size: 13px; color: var(--muted) }
+.tc-cd { flex: none; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; white-space: nowrap; background: var(--info-bg); color: var(--info) }
+.cd-soon { background: var(--warn-bg); color: var(--warn); animation: softPulse 1.6s ease-in-out infinite } .cd-late { background: var(--bad-bg); color: var(--bad) } .cd-done { background: var(--ok-bg); color: var(--ok) }
+@keyframes softPulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-warn) 25%, transparent) } }
+.tc-desc { margin: 0; font-size: 13.5px }
+.tc-allergy { font-size: 13px; padding: 6px 10px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); border: 1px solid color-mix(in srgb, var(--c-bad) 40%, transparent) }
+.tc-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.tc-meta { font-size: 12px; color: var(--muted) }
+.tc-acts { margin-left: auto; display: flex; gap: 6px }
+.tc-tick { align-self: center; margin: 0 14px; width: 48px; height: 48px; border-radius: 50%; border: 2.5px solid var(--teal); background: transparent; color: var(--teal); font-size: 22px; font-weight: 900; cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .15s, box-shadow .2s, color .2s }
+.tc-tick:hover:not(:disabled) { background: var(--grad); color: #fff; transform: scale(1.08); box-shadow: 0 0 0 6px rgba(59,140,159,.2) }
+.tc-tick.on { background: var(--c-ok); border-color: var(--c-ok); color: #fff; cursor: default }
+.tcard.late { box-shadow: var(--shadow), inset 0 0 0 1.5px color-mix(in srgb, var(--c-bad) 55%, transparent) }
+.tcard.late .tc-time { background: linear-gradient(180deg, color-mix(in srgb, var(--c-bad) 30%, transparent), color-mix(in srgb, var(--c-bad) 8%, transparent)) }
+.tcard.late .tc-time b { color: var(--bad) }
+.tcard.done { opacity: .62 } .tcard.done h3 { text-decoration: line-through; text-decoration-color: var(--c-ok) }
+.tcard.just-done { opacity: 1; animation: justDone .5s both } .tcard.just-done .tc-tick.on { animation: tickPop .4s both }
+@keyframes justDone { 0% { box-shadow: 0 0 0 0 rgba(62,155,84,.6) } 100% { box-shadow: 0 0 0 14px rgba(62,155,84,0) } }
+@keyframes tickPop { 0% { transform: scale(.6) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
+.undo-bar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 61; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; border-radius: 14px; background: var(--charcoal); color: #fff; border: 1px solid rgba(127,208,224,.4); box-shadow: 0 16px 40px -10px rgba(0,0,0,.5); overflow: hidden; animation: rise .3s both; max-width: calc(100vw - 24px) }
+.undo-bar .btn { background: var(--glow); color: #0C1729; font-weight: 800 }
+.undo-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--glow); transform-origin: left; animation: undoT 5s linear forwards }
+@keyframes undoT { to { transform: scaleX(0) } }
+@media (max-width: 720px) {
+  .tcard { grid-template-columns: 62px 1fr } .tc-tick { grid-column: 1 / -1; justify-self: end; margin: 0 12px 12px; width: 44px; height: 44px }
+  .tc-top { flex-wrap: wrap } .tc-acts { margin-left: 0 } .tp-stat { padding-left: 12px }
+}
+@media (prefers-reduced-motion: reduce) { .tp-beat path, .cd-soon, .undo-timer { animation: none } .tp-beat path { stroke-dashoffset: 0 } }

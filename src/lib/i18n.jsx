@@ -288,3 +288,17 @@ Object.assign(ta, { rf_all: 'அனைத்தும்', rf_high: 'அதி�
   emergencyInfo: 'அவசர தகவல்', printCard: 'ஆம்புலன்ஸுக்கு அச்சிடு', family: 'குடும்பம்', call: 'அழை', waHello: 'வணக்கம், Hearthline இல்லத்திலிருந்து' })
 Object.assign(en, { sampleTitle: 'Or look around with sample data (no backend):', sampleAdmin: 'Sample: Admin', sampleCare: 'Sample: Caregiver', sampleBanner: 'Sample data mode: nothing is saved to the real system. Log out to leave.' })
 Object.assign(ta, { sampleTitle: 'அல்லது மாதிரி தரவுடன் பார்க்கவும்:', sampleAdmin: 'மாதிரி: நிர்வாகி', sampleCare: 'மாதிரி: பராமரிப்பாளர்', sampleBanner: 'மாதிரி தரவு: உண்மை அமைப்பில் எதுவும் சேமிக்கப்படாது.' })
+Object.assign(en, { tk_today: 'Today', tk_min: 'min', tk_h: 'h', tk_d: 'd', tk_late: 'late', tk_in: 'in', tk_allergy: 'Allergy', tk_allergyCheck: 'check before giving',
+  tk_doneToday: 'done today', tk_nextUp: 'Next up', tk_nothingNext: 'Nothing coming up', tk_quick: 'Quick add', tk_search: 'Search task, resident or staff', tk_group: 'Group by time',
+  tk_noMatch: 'No tasks match this filter.', tk_markedDone: 'marked done', tk_undo: 'Undo',
+  tf_today: 'Today', tf_overdue: 'Overdue', tf_week: 'This week', tf_high: 'High priority', tf_all: 'All',
+  slot_overdue: 'Overdue', slot_morning: 'Morning', slot_afternoon: 'Afternoon', slot_evening: 'Evening', slot_later: 'Coming days', slot_done: 'Done',
+  tpl_med: 'Medication', tpl_bp: 'BP check', tpl_sugar: 'Sugar check', tpl_walk: 'Walk',
+  tpl_med_title: 'Medication round', tpl_bp_title: 'Blood pressure check', tpl_sugar_title: 'Sugar check', tpl_walk_title: 'Assisted walk' })
+Object.assign(ta, { tk_today: 'இன்று', tk_min: 'நிமி', tk_h: 'மணி', tk_d: 'நாள்', tk_late: 'தாமதம்', tk_in: 'இன்னும்', tk_allergy: 'ஒவ்வாமை', tk_allergyCheck: 'கொடுக்கும் முன் சரிபார்க்கவும்',
+  tk_doneToday: 'இன்று முடிந்தது', tk_nextUp: 'அடுத்தது', tk_nothingNext: 'அடுத்து எதுவும் இல்லை', tk_quick: 'விரைவுச் சேர்', tk_search: 'பணி, குடியிருப்பாளர் அல்லது பணியாளர் தேடு', tk_group: 'நேரப்படி குழுவாக்கு',
+  tk_noMatch: 'இந்த வடிகட்டிக்கு பணிகள் இல்லை.', tk_markedDone: 'முடிந்தது', tk_undo: 'திரும்பப் பெறு',
+  tf_today: 'இன்று', tf_overdue: 'தாமதம்', tf_week: 'இந்த வாரம்', tf_high: 'அதிக முன்னுரிமை', tf_all: 'அனைத்தும்',
+  slot_overdue: 'தாமதம்', slot_morning: 'காலை', slot_afternoon: 'மதியம்', slot_evening: 'மாலை', slot_later: 'வரும் நாட்கள்', slot_done: 'முடிந்தவை',
+  tpl_med: 'மருந்து', tpl_bp: 'BP சோதனை', tpl_sugar: 'சர்க்கரை சோதனை', tpl_walk: 'நடை',
+  tpl_med_title: 'மருந்து வழங்கல்', tpl_bp_title: 'இரத்த அழுத்த சோதனை', tpl_sugar_title: 'சர்க்கரை சோதனை', tpl_walk_title: 'உதவியுடன் நடை' })
