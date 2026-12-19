@@ -320,3 +320,31 @@ Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'எ
   rr_leave: 'பராமரிப்பாளர் விடுப்பில் / உடல்நலமில்லை', rr_shift: 'ஷிஃப்ட் முடிந்தது', rr_load: 'வேலைப்பளு அதிகம்', rr_skill: 'செவிலியர் / சிறப்புத் திறன் தேவை', rr_request: 'குடியிருப்பாளரின் கோரிக்கை', rr_emergency: 'பராமரிப்பாளர் அவசரத்தில் உள்ளார்', rr_other: 'மற்றவை', rr_note: 'சிறு குறிப்பு',
   assignedCaregiver: 'ஒதுக்கப்பட்ட பராமரிப்பாளர்', assignedHint: 'இந்தப் பராமரிப்பாளர் மட்டுமே இவரைப் பார்க்க முடியும்.', myResidentsNote: 'உங்களுக்கு ஒதுக்கப்பட்ட குடியிருப்பாளர்களை மட்டும் பார்க்கலாம். மாற்றங்களை நிர்வாகி மட்டுமே செய்ய முடியும்.',
   notYourResident: 'இந்தக் குடியிருப்பாளர் உங்களுக்கு ஒதுக்கப்படவில்லை.', editResident: 'விவரங்களைத் திருத்து', viewOnly: 'பார்வை மட்டும்' })
+
+// Incidents, claims, compliance, reports, login, caregiver phone (19 Dec)
+Object.assign(en, { allIncidents: 'All incidents', allIncidentsSub: 'Every incident reported in the home. Filter, review and close.',
+  severity: 'Severity', sevLow: 'Low', sevMedium: 'Medium', sevHigh: 'High', sevCritical: 'Critical',
+  sevLowHint: 'No harm, just noting it', sevMediumHint: 'Minor harm, keep watching', sevHighHint: 'Needs a doctor or nurse today', sevCriticalHint: 'Emergency, act now',
+  pickSeverity: 'Please choose how serious it is.', triageEmpty: 'After you submit, the AI triage card shows the priority, what is missing and the next steps.',
+  triageTitle: 'AI triage', nextSteps: 'Next steps', stOpen: 'Open', stReviewed: 'Reviewed', stClosed: 'Closed',
+  noMatchList: 'Nothing matches these filters.', markReviewed: 'Mark reviewed', closeIt: 'Close', reopen: 'Reopen',
+  localStatusNote: 'Review status is saved on this device for now.',
+  allClaims: 'All claims', allClaimsSub: 'Every expense claim filed by staff. Approve or reject.', stPending: 'Pending', stApproved: 'Approved', stRejected: 'Rejected',
+  submittedBy: 'Filed by', byWord: 'by', approve: 'Approve', reject: 'Reject', undoDecision: 'Undo',
+  complianceMine: 'Your overdue tasks. Finish them to keep the home on track.', compScore: 'on time', compGood: 'Great, the home is on track', compOk: 'A few checks need attention', compBad: 'Many checks are overdue',
+  compExplain: '{a} of {b} tasks due so far were done on time.', overdueItems: 'Overdue items', fixIt: 'Fix',
+  downloadPdf: 'Download PDF', regenerate: 'Refresh report', reportEmpty: 'Press Generate report to build a one-page summary with charts and an AI summary.', generatedOn: 'Generated', incidentsByType: 'Incidents by type', spendByCategory: 'Claims by category',
+  loginArtTitle: 'Every resident, every carer, one calm place.', home: 'Home', menu: 'Menu' })
+Object.assign(ta, { allIncidents: 'அனைத்து சம்பவங்கள்', allIncidentsSub: 'இல்லத்தில் பதிவான அனைத்து சம்பவங்களும். வடிகட்டி, மறுஆய்வு செய்து மூடவும்.',
+  severity: 'தீவிரம்', sevLow: 'குறைவு', sevMedium: 'நடுத்தரம்', sevHigh: 'அதிகம்', sevCritical: 'மிக அவசரம்',
+  sevLowHint: 'பாதிப்பு இல்லை, பதிவுக்காக', sevMediumHint: 'சிறு பாதிப்பு, கவனிக்கவும்', sevHighHint: 'இன்று மருத்துவர்/செவிலியர் தேவை', sevCriticalHint: 'அவசரம், உடனே செயல்படவும்',
+  pickSeverity: 'எவ்வளவு தீவிரம் என்பதைத் தேர்ந்தெடுக்கவும்.', triageEmpty: 'சமர்ப்பித்த பின், AI முன்னுரிமை, விடுபட்டவை, அடுத்த படிகளைக் காட்டும்.',
+  triageTitle: 'AI மதிப்பீடு', nextSteps: 'அடுத்த படிகள்', stOpen: 'திறந்தது', stReviewed: 'மறுஆய்வு செய்யப்பட்டது', stClosed: 'மூடப்பட்டது',
+  noMatchList: 'இந்த வடிகட்டிகளுக்கு எதுவும் இல்லை.', markReviewed: 'மறுஆய்வு செய்தேன்', closeIt: 'மூடு', reopen: 'மீண்டும் திற',
+  localStatusNote: 'மறுஆய்வு நிலை தற்போது இந்த சாதனத்தில் சேமிக்கப்படுகிறது.',
+  allClaims: 'அனைத்து கோரிக்கைகள்', allClaimsSub: 'ஊழியர்கள் தாக்கல் செய்த அனைத்து செலவுக் கோரிக்கைகள். ஏற்கவும் அல்லது நிராகரிக்கவும்.', stPending: 'நிலுவையில்', stApproved: 'ஏற்கப்பட்டது', stRejected: 'நிராகரிக்கப்பட்டது',
+  submittedBy: 'தாக்கல் செய்தவர்', byWord: '-', approve: 'ஏற்கவும்', reject: 'நிராகரி', undoDecision: 'திரும்பப் பெறு',
+  complianceMine: 'உங்கள் தாமதமான பணிகள். அவற்றை முடிக்கவும்.', compScore: 'நேரத்தில்', compGood: 'சிறப்பு, இல்லம் சரியான பாதையில்', compOk: 'சில சோதனைகள் கவனம் தேவை', compBad: 'பல சோதனைகள் தாமதம்',
+  compExplain: 'இதுவரை உள்ள {b} பணிகளில் {a} நேரத்தில் முடிந்தன.', overdueItems: 'தாமதமானவை', fixIt: 'சரிசெய்',
+  downloadPdf: 'PDF பதிவிறக்கு', regenerate: 'அறிக்கையைப் புதுப்பி', reportEmpty: 'வரைபடங்கள் மற்றும் AI சுருக்கத்துடன் ஒரு பக்க அறிக்கைக்கு "அறிக்கை உருவாக்கு" அழுத்தவும்.', generatedOn: 'உருவாக்கப்பட்டது', incidentsByType: 'வகைவாரியாகச் சம்பவங்கள்', spendByCategory: 'வகைவாரியாகக் கோரிக்கைகள்',
+  loginArtTitle: 'ஒவ்வொரு குடியிருப்பாளரும், ஒவ்வொரு பராமரிப்பாளரும், ஒரே அமைதியான இடத்தில்.', home: 'முகப்பு', menu: 'மெனு' })

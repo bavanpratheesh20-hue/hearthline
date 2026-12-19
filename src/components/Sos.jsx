@@ -33,6 +33,7 @@ export default function Sos() {
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock) }
   }, [])
 
+  useEffect(() => { const open = () => setCompose(true); window.addEventListener('hearthline:sos', open); return () => window.removeEventListener('hearthline:sos', open) }, [])
   const [fast, setFast] = useState(() => localStorage.getItem('hearthline.fastSos') === '1')
   useEffect(() => { localStorage.setItem('hearthline.fastSos', fast ? '1' : '0') }, [fast])
   const refresh = () => api.alerts().then(setAlerts).catch(() => {})
