@@ -15,3 +15,12 @@ export const STAFF = [
 
 export const SOS_URL = import.meta.env.VITE_SOS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-sos'
 export const SHIFTS_URL = import.meta.env.VITE_SHIFTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-shifts'
+
+// ===== Credit saver (SNS credits are limited) =====
+// Set SAVER_MODE to false before the presentation to go back to full speed.
+export const SAVER_MODE = true
+// How often screens check for new SOS alerts.
+export const SOS_POLL_MS = SAVER_MODE ? 30000 : 4000
+export const SOS_FAST_MS = 4000
+// How long list data (residents, tasks, lists, shifts, report) is reused before asking the backend again.
+export const CACHE_MS = SAVER_MODE ? 5 * 60 * 1000 : 0

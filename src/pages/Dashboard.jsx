@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../lib/api'
+import { api, clearCache } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
@@ -164,6 +164,7 @@ function AdminHome() {
         <span>📅 <b>{now.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</b></span>
         <span className="shift-chip">◐ {shift}</span>
         <span>🕒 <b>{now.toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</b></span>
+        <button className="btn btn-ghost btn-sm no-print" onClick={() => { clearCache(); [stats, tasks, comp, res, incs, clms, onNow].forEach(x => x.reload()) }}>↻ {t('refresh')}</button>
         <button className="btn btn-soft btn-sm no-print" onClick={() => window.print()}>🖨 {t('printToday')}</button>
       </div>
       <section className="hero-card rise">

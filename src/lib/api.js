@@ -1,6 +1,7 @@
-import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL } from './config'
+import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
 
 async function post(url, body) {
+  if (!/list|report|compliance/.test(String(body?.action)) && body?.operation !== 'list') cache.clear()
   let res
   try {
     res = await fetch(url, {
@@ -42,8 +43,16 @@ export function unwrap(json) {
 }
 
 // Reads are safe to repeat, so try once more if the backend times out.
+// In credit-saver mode, reads are reused for CACHE_MS and not retried.
+const cache = new Map()
+export function clearCache() { cache.clear() }
 async function read(url, body) {
-  try { return await post(url, body) } catch { return post(url, body) }
+  const key = url + JSON.stringify(body)
+  const hit = cache.get(key)
+  if (CACHE_MS && hit && Date.now() - hit.at < CACHE_MS) return hit.val
+  const val = SAVER_MODE ? await post(url, body) : await post(url, body).catch(() => post(url, body))
+  if (CACHE_MS) cache.set(key, { at: Date.now(), val })
+  return val
 }
 
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])

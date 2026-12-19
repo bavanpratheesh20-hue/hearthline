@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { useAuth } from '../lib/auth'
 import { api } from '../lib/api'
-import { STAFF } from '../lib/config'
+import { STAFF, SOS_POLL_MS, SOS_FAST_MS, SAVER_MODE } from '../lib/config'
 import { startSiren, stopSiren, unlockAudio } from '../lib/siren'
 import { Modal } from './ui'
 
 const TYPES = [['Medical', 'sosMedical', '✚'], ['Fall', 'sosFall', '⬇'], ['Breathing', 'sosBreathing', '≋'], ['Fire', 'sosFire', '🔥'], ['Missing', 'sosMissing', '?'], ['Other', 'sosOther', '•']]
 const BTYPES = [['Emergency', 'bEmergency', '🚨'], ['Meeting', 'bMeeting', '👥'], ['Announcement', 'bAnnounce', '📢']]
-const POLL = 4000
 
 const hhmm = d => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 const secs = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000))
@@ -32,8 +31,17 @@ export default function Sos() {
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock) }
   }, [])
 
+  const [fast, setFast] = useState(() => localStorage.getItem('hearthline.fastSos') === '1')
+  useEffect(() => { localStorage.setItem('hearthline.fastSos', fast ? '1' : '0') }, [fast])
   const refresh = () => api.alerts().then(setAlerts).catch(() => {})
-  useEffect(() => { refresh(); const id = setInterval(refresh, POLL); return () => clearInterval(id) }, [])
+  // Check for alerts only while this tab is visible (saves backend credits).
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible') refresh() }
+    tick()
+    const id = setInterval(tick, fast ? SOS_FAST_MS : SOS_POLL_MS)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick) }
+  }, [fast])
 
   const forMe = a => a.kind === 'broadcast' && (a.to_ids === 'all' || String(a.to_ids).split(',').map(s => s.trim()).includes(me))
   const answeredByMe = a => (a.replies || []).some(r => r.by_id === me)
@@ -76,6 +84,11 @@ export default function Sos() {
         </div>
       )}
 
+      {SAVER_MODE && (
+        <button className={`fast-sos ${fast ? 'on' : ''}`} onClick={() => setFast(f => !f)} title={t('fastSosHint')}>
+          ⚡ {fast ? t('fastSosOn') : t('fastSosOff')}
+        </button>
+      )}
       <button className="sos-btn" onClick={() => setCompose(true)} aria-label={t('sosTitle')}>
         <span className="sos-ring" /><b>{isAdmin ? '📢' : t('sos')}</b>
         {active.length > 0 && <i className="sos-count">{active.length}</i>}
