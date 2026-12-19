@@ -375,3 +375,15 @@ Object.assign(en, { getAiSummary: 'Get AI summary', refreshHint: 'Load the lates
 Object.assign(ta, { getAiSummary: 'AI சுருக்கம் பெறு', refreshHint: 'புதிய தரவை ஏற்று' })
 Object.assign(en, { updatedAt: 'Updated', locPlaceholder: 'Room 12, dining hall…', clearFilters: 'Clear filters', myShifts: en.myShifts || 'My shifts' })
 Object.assign(ta, { updatedAt: 'புதுப்பித்தது', locPlaceholder: 'அறை 12, உணவுக் கூடம்…', clearFilters: 'வடிகட்டிகளை நீக்கு' })
+
+// Admin edit / delete (19 Dec)
+Object.assign(en, { edit: 'Edit', delete: 'Delete', deleting: 'Deleting…', yesDelete: 'Yes, delete', cannotUndo: 'This cannot be undone.',
+  deleteResident: 'Delete resident', deleteResidentText: 'Are you sure? This removes the resident and their {n} open task(s). Their incidents and claims stay on record.',
+  deleteTask: 'Delete task', deleteTaskText: 'Are you sure you want to delete this task?', taskDeleted: 'Task deleted.',
+  editTask: 'Edit task', editTaskHint: 'To change who does it, use Reassign.',
+  notAllowed: 'Only the admin can do this. If you are the admin, sign out and sign in again.', inUse: 'This record is still linked to other records, so it cannot be deleted.' })
+Object.assign(ta, { edit: 'திருத்து', delete: 'நீக்கு', deleting: 'நீக்குகிறது…', yesDelete: 'ஆம், நீக்கு', cannotUndo: 'இதைத் திரும்பப் பெற முடியாது.',
+  deleteResident: 'குடியிருப்பாளரை நீக்கு', deleteResidentText: 'உறுதியா? இவரும் இவரின் {n} நிலுவைப் பணிகளும் நீக்கப்படும். சம்பவங்களும் கோரிக்கைகளும் பதிவில் இருக்கும்.',
+  deleteTask: 'பணியை நீக்கு', deleteTaskText: 'இந்தப் பணியை நீக்க வேண்டுமா?', taskDeleted: 'பணி நீக்கப்பட்டது.',
+  editTask: 'பணியைத் திருத்து', editTaskHint: 'யார் செய்வது என்பதை மாற்ற, "மாற்றி ஒதுக்கு" பயன்படுத்தவும்.',
+  notAllowed: 'இதை நிர்வாகி மட்டுமே செய்ய முடியும். நீங்கள் நிர்வாகி என்றால், வெளியேறி மீண்டும் உள்நுழையவும்.', inUse: 'இந்தப் பதிவு மற்ற பதிவுகளுடன் இணைந்துள்ளதால் நீக்க முடியாது.' })

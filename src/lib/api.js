@@ -1,6 +1,6 @@
 import { MAIN_URL, DATA_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
 
-import { signInEmail } from './supa'
+import { signInEmail, admin } from './supa'
 
 async function post(url, body) {
   let res
@@ -157,7 +157,18 @@ export const api = {
   async staff() { return (await appData()).staff || [] },
   async allTasks() { return (await appData()).tasks || [] },
   async incidents() { return (await appData()).incidents || [] },
-  async updateResident(x) { const r = unwrap(await post(LISTS_URL, { action: 'resident_update', data: x })); patch('residents', v => v.resident_id === x.resident_id, x); return r },
+  // Admin edit / delete go straight to Supabase (0 SNS credits). Only admins are allowed (Supabase security rules).
+  async updateResident({ resident_id, ...x }) { const r = await admin.updateResident(resident_id, x); patch('residents', v => v.resident_id === resident_id, r); return r },
+  async deleteResident(id) {
+    await admin.deleteResident(id)
+    drop('residents', v => v.resident_id === id); drop('tasks', v => v.resident_id === id); drop('overdue', v => v.resident_id === id)
+  },
+  async editTask(task_id, x) {
+    const r = await admin.updateTask(task_id, x)
+    patch('tasks', v => v.task_id === task_id, r); patch('overdue', v => v.task_id === task_id, r)
+    return r
+  },
+  async deleteTask(task_id) { await admin.deleteTask(task_id); drop('tasks', v => v.task_id === task_id); drop('overdue', v => v.task_id === task_id) },
   // Admin review status: kind = 'incident' | 'claim'.
   async review(kind, id, status, by, reason) {
     const at = new Date().toISOString()
