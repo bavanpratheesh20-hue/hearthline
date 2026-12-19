@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLang } from '../lib/i18n'
 
 export function errText(e, t) {
-  if (['notInvited', 'alreadyUser', 'notConfirmed', 'signInAgain'].includes(e?.message)) return t(e.message)
+  if (['notInvited', 'alreadyUser', 'notConfirmed', 'signInAgain', 'notAllowed', 'inUse'].includes(e?.message)) return t(e.message)
   return e?.message === 'network' ? t('networkError') : t('error')
 }
 
@@ -57,6 +57,27 @@ export function Modal({ title, onClose, children }) {
         {children}
       </div>
     </div>
+  )
+}
+
+// "Are you sure?" box for deletes. Shows the error inside if the delete fails.
+export function ConfirmDelete({ title, text, onClose, onYes }) {
+  const { t } = useLang()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  async function yes() {
+    setBusy(true); setErr('')
+    try { await onYes() } catch (ex) { setErr(errText(ex, t)); setBusy(false) }
+  }
+  return (
+    <Modal title={title} onClose={onClose}>
+      <div className="form">
+        <p className="wide">{text}</p>
+        <p className="wide muted small">{t('cannotUndo')}</p>
+        {err && <div className="alert alert-bad wide">{err}</div>}
+        <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button type="button" className="btn btn-danger" disabled={busy} onClick={yes}>{busy ? t('deleting') : t('yesDelete')}</button></div>
+      </div>
+    </Modal>
   )
 }
 

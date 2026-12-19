@@ -6,7 +6,7 @@ import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
-import { ErrorBox, Field, Loading, Modal, Pill, errText, fmtDate } from '../components/ui'
+import { ConfirmDelete, ErrorBox, Field, Loading, Modal, Pill, errText, fmtDate } from '../components/ui'
 import { STAFF } from '../lib/config'
 import { Timeline } from './Residents'
 
@@ -27,6 +27,7 @@ export default function ResidentProfile() {
   const [tab, setTab] = useState('overview')
   const [showSum, setShowSum] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
@@ -83,6 +84,7 @@ export default function ResidentProfile() {
       <div className="prof-actions">
         {isAdmin && <button className="qb" onClick={() => setEditing(true)}>✎ {t('editResident')}</button>}
         {isAdmin && <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>}
+        {isAdmin && <button className="qb qb-del" onClick={() => setDeleting(true)}>🗑 {t('deleteResident')}</button>}
         <button className="qb red" onClick={() => go('/app/incidents')}>△ {t('reportIncident')}</button>
         <button className="qb" onClick={() => go('/app/claims')}>₹ {t('fileClaim')}</button>
       </div>
@@ -135,27 +137,31 @@ export default function ResidentProfile() {
         </aside>
       </div>
       {editing && <EditResident r={r} onClose={() => setEditing(false)} onDone={() => { setEditing(false); list.reload() }} />}
+      {deleting && <ConfirmDelete title={`${t('deleteResident')}: ${r.full_name}`} text={t('deleteResidentText').replace('{n}', open.length)} onClose={() => setDeleting(false)}
+        onYes={async () => { await api.deleteResident(r.resident_id); nav('/app/residents', { replace: true }) }} />}
     </div>
   )
 }
 
 const EDIT_FIELDS = [['medical_conditions', 'medicalConditions', 1], ['known_allergies', 'allergies'], ['medication_details', 'medication'], ['care_requirements', 'careNeeds', 1], ['emergency_contact', 'emergencyContact'], ['additional_notes', 'notes', 1]]
 
-// Admin only: edit a resident's care details (saved through the Hearthline Lists workflow).
+// Admin only: edit a resident's details (saved straight to Supabase, 0 SNS credits).
 function EditResident({ r, onClose, onDone }) {
   const { t } = useLang()
-  const [f, setF] = useState(() => Object.fromEntries([...EDIT_FIELDS.map(([k]) => [k, r[k] || '']), ['assigned_caregiver', r.assigned_caregiver || '']]))
+  const [f, setF] = useState(() => Object.fromEntries([['full_name', r.full_name || ''], ['age', r.age == null ? '' : String(r.age)], ...EDIT_FIELDS.map(([k]) => [k, r[k] || '']), ['assigned_caregiver', r.assigned_caregiver || '']]))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const set = k => e => setF({ ...f, [k]: e.target.value })
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('')
-    const data = { resident_id: r.resident_id, ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])) }
+    const data = { resident_id: r.resident_id, ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])), age: Number(f.age) }
     try { await api.updateResident(data); onDone() } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
   }
   return (
     <Modal title={`${t('editResident')}: ${r.full_name}`} onClose={onClose}>
       <form className="form" onSubmit={submit}>
+        <Field label={t('fullName')} req><input required minLength="2" value={f.full_name} onChange={set('full_name')} /></Field>
+        <Field label={t('age')} req><input type="number" required min="40" max="120" value={f.age} onChange={set('age')} /></Field>
         {EDIT_FIELDS.map(([k, l, big]) => (
           <Field key={k} label={t(l)} wide={!!big} req={k !== 'additional_notes'}>
             {big ? <textarea rows="2" required={k !== 'additional_notes'} value={f[k]} onChange={set(k)} />

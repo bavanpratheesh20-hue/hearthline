@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
-import { ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today, localIso, fmtDate } from '../components/ui'
+import { ConfirmDelete, ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today, localIso, fmtDate } from '../components/ui'
 
 export function StatusPill({ status }) {
   const { t } = useLang()
@@ -58,6 +58,8 @@ export default function Tasks() {
   const residents = useLoad(() => api.residents().catch(() => []), [])
   const [creating, setCreating] = useState(() => (isAdmin && (window.history.state?.usr?.open || window.history.state?.usr?.resident_id) ? {} : null))
   const [moving, setMoving] = useState(null)
+  const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
   const [busyId, setBusyId] = useState('')
   const [toast, setToast] = useState('')
   const [err, setErr] = useState(null)
@@ -147,10 +149,12 @@ export default function Tasks() {
             {!done && (x.status || '').toLowerCase() === 'in progress' && <Pill kind="info">{t('inProgress')}</Pill>}
             {x.reassignment_reason && <span className="tc-meta">↪ {x.reassignment_reason}</span>}
             <span className="tc-meta">{x.task_id}</span>
-            {!done && (
+            {(!done || (isAdmin && !x._undo)) && (
               <div className="tc-acts">
-                {(x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>▶ {t('start')}</button>}
-                {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>↪ {t('reassign')}</button>}
+                {!done && (x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>▶ {t('start')}</button>}
+                {!done && isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>↪ {t('reassign')}</button>}
+                {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)} aria-label={`${t('edit')}: ${x.task_title || x.task_id}`}>✎ {t('edit')}</button>}
+                {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm tc-del" onClick={() => setDeleting(x)} aria-label={`${t('delete')}: ${x.task_title || x.task_id}`}>🗑 {t('delete')}</button>}
               </div>
             )}
           </div>
@@ -216,6 +220,9 @@ export default function Tasks() {
         </div>
       )}
       {creating && <CreateTask tpl={creating.tpl} onClose={() => setCreating(null)} onDone={() => { setCreating(null); flash(t('taskAdded')); list.reload() }} />}
+      {editing && <EditTask task={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); flash(t('taskUpdated')); list.reload() }} />}
+      {deleting && <ConfirmDelete title={`${t('deleteTask')}: ${deleting.task_title || deleting.task_id}`} text={t('deleteTaskText')} onClose={() => setDeleting(null)}
+        onYes={async () => { await api.deleteTask(deleting.task_id); setDeleting(null); flash(t('taskDeleted')); list.reload() }} />}
       {moving && <Reassign task={moving} onClose={() => setMoving(null)} onDone={() => { setMoving(null); flash(t('reassigned')); list.reload() }} />}
     </div>
   )
@@ -258,6 +265,34 @@ function CreateTask({ tpl, onClose, onDone }) {
         <Field label={t('dueDate')} req><input type="date" required min={today()} value={f.due_date} onChange={set('due_date')} /></Field>
         <Field label={t('dueTime')} req><input type="time" required value={f.due_time} onChange={set('due_time')} /></Field>
         <Field label={t('description')} wide hint={t('optional')}><textarea rows="2" value={f.description} onChange={set('description')} /></Field>
+        {err && <div className="alert alert-bad wide">{err}</div>}
+        <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('save')}</button></div>
+      </form>
+    </Modal>
+  )
+}
+
+// Admin only: change a task's details (saved straight to Supabase, 0 SNS credits).
+function EditTask({ task, onClose, onDone }) {
+  const { t } = useLang()
+  const [f, setF] = useState({ task_title: task.task_title || '', description: task.description || '', priority: task.priority || 'Medium', due_date: task.due_date || today(), due_time: (task.due_time || '10:00').slice(0, 5) })
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const set = k => e => setF({ ...f, [k]: e.target.value })
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setErr('')
+    try { await api.editTask(task.task_id, { ...f, task_title: f.task_title.trim(), description: f.description.trim() }); onDone() } catch (ex) { setErr(errText(ex, t)); setBusy(false) }
+  }
+  return (
+    <Modal title={`${t('editTask')}: ${task.task_id}`} onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        <Required />
+        <Field label={t('taskTitle')} wide req><input required minLength="3" value={f.task_title} onChange={set('task_title')} /></Field>
+        <Field label={t('priority')} req><select required value={f.priority} onChange={set('priority')}><option value="High">{t('high')}</option><option value="Medium">{t('medium')}</option><option value="Low">{t('low')}</option></select></Field>
+        <Field label={t('dueDate')} req><input type="date" required value={f.due_date} onChange={set('due_date')} /></Field>
+        <Field label={t('dueTime')} req><input type="time" required value={f.due_time} onChange={set('due_time')} /></Field>
+        <Field label={t('description')} wide hint={t('optional')}><textarea rows="2" value={f.description} onChange={set('description')} /></Field>
+        <p className="muted small wide">{t('editTaskHint')}</p>
         {err && <div className="alert alert-bad wide">{err}</div>}
         <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('save')}</button></div>
       </form>

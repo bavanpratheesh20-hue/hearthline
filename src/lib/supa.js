@@ -65,3 +65,30 @@ export const invites = {
   add: inv => authed('/rest/v1/staff_invites', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...inv, email: inv.email.trim().toLowerCase() }) }),
   remove: email => authed(`/rest/v1/staff_invites?email=eq.${encodeURIComponent(email)}`, { method: 'DELETE' }),
 }
+
+// ===== Admin edit / delete: straight to Supabase, 0 SNS credits. =====
+// Row Level Security (supabase-admin-edit.sql) lets only users whose profile role is Admin change these rows.
+// If Supabase changes nothing (not admin, or row gone), it returns no rows and we say "not allowed".
+const enc = encodeURIComponent
+async function change(table, key, id, method, body) {
+  const rows = await authed(`/rest/v1/${table}?${key}=eq.${enc(id)}`, { method, headers: { Prefer: 'return=representation' }, ...(body ? { body: JSON.stringify(body) } : {}) })
+  if (!Array.isArray(rows) || !rows.length) throw new Error('notAllowed')
+  return rows[0]
+}
+function friendly(e) {
+  // 23503 = another record still points to this one (e.g. incidents for this resident).
+  if (e?.body?.code === '23503') throw new Error('inUse')
+  if (e?.status === 401 || e?.status === 403 || e?.body?.code === '42501') throw new Error('notAllowed')
+  throw e
+}
+export const admin = {
+  updateResident: (id, x) => change('Residents', 'resident_id', id, 'PATCH', x).catch(friendly),
+  // The resident's tasks go first, so nothing is left pointing to a deleted resident.
+  // Incidents and claims are never deleted (care-home audit trail).
+  deleteResident: async id => {
+    await authed(`/rest/v1/Tasks?resident_id=eq.${enc(id)}`, { method: 'DELETE' }).catch(friendly)
+    return change('Residents', 'resident_id', id, 'DELETE').catch(friendly)
+  },
+  updateTask: (id, x) => change('Tasks', 'task_id', id, 'PATCH', x).catch(friendly),
+  deleteTask: id => change('Tasks', 'task_id', id, 'DELETE').catch(friendly),
+}
