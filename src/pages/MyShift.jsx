@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, sortTasks } from '../lib/tasks'
-import { ErrorBox, Loading, Pill, Toast } from '../components/ui'
+import { ErrorBox, Loading, Pill, Toast, fmtDate } from '../components/ui'
 import Greeting from '../components/Greeting'
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -38,12 +38,30 @@ export default function MyShift() {
     wasOpen.current = openCount
   }, [openCount, list.loading])
 
-  async function set(x, status) {
+  // "Done" waits 5 s with an Undo bar before saving (mis-taps happen on phones).
+  const [undo, setUndo] = useState(null)
+  const undoRef = useRef(null)
+  useEffect(() => () => { const u = undoRef.current; if (u) { clearTimeout(u.timer); api.updateTask(u.x.task_id, 'Completed').catch(() => {}) } }, [])
+  function finish(x) {
+    if (undoRef.current) { const p = undoRef.current; clearTimeout(p.timer); save(p.x, 'Completed') }
+    const u = { x }
+    u.timer = setTimeout(() => { undoRef.current = null; setUndo(null); save(x, 'Completed') }, 5000)
+    undoRef.current = u; setUndo(u)
+    list.setData(d => (d || []).map(y => y.task_id === x.task_id ? { ...y, status: 'Completed', _prev: y.status } : y))
+  }
+  function undoDone() {
+    const u = undoRef.current; if (!u) return
+    clearTimeout(u.timer); undoRef.current = null; setUndo(null)
+    list.setData(d => (d || []).map(y => y.task_id === u.x.task_id ? { ...y, status: y._prev || 'Pending' } : y))
+  }
+  const set = (x, status) => (status === 'Completed' ? finish(x) : save(x, status))
+
+  async function save(x, status) {
     setBusy(x.task_id); setErr(null)
     try {
       await api.updateTask(x.task_id, status)
-      list.setData((list.data || []).map(y => y.task_id === x.task_id ? { ...y, status } : y))
-      setToast(t('taskUpdated')); setTimeout(() => setToast(''), 2500)
+      list.setData(d => (d || []).map(y => y.task_id === x.task_id ? { ...y, status } : y))
+      if (status !== 'Completed') { setToast(t('taskUpdated')); setTimeout(() => setToast(''), 2500) }
     } catch (e) { setErr(e) } finally { setBusy('') }
   }
 
@@ -104,14 +122,21 @@ export default function MyShift() {
             {upcoming.map(x => (
               <li key={x.task_id} className="check-item">
                 <span className="tick ghost" />
-                <div className="check-body"><b>{x.task_title || x.task_id}</b><small>{x.due_date} {x.due_time?.slice(0, 5)} · {who(x.resident_id)}</small></div>
+                <div className="check-body"><b>{x.task_title || x.task_id}</b><small>{fmtDate(x.due_date)} {x.due_time?.slice(0, 5)} · {who(x.resident_id)}</small></div>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <Link to="/app/incidents" className="report-fab">△ {t('reportIncident')}</Link>
+      {undo && (
+        <div className="undo-bar" role="status">
+          <span>✓ <b>{undo.x.task_title || undo.x.task_id}</b> {t('tk_markedDone')}</span>
+          <button className="btn btn-sm" onClick={undoDone}>↶ {t('tk_undo')}</button>
+          <i key={undo.x.task_id} className="undo-timer" />
+        </div>
+      )}
+      <Link to="/app/incidents" state={{ open: true }} className="report-fab">△ {t('reportIncident')}</Link>
     </div>
   )
 }

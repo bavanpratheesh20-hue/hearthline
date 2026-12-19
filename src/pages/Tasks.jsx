@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
-import { ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today } from '../components/ui'
+import { ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today, localIso, fmtDate } from '../components/ui'
 
 export function StatusPill({ status }) {
   const { t } = useLang()
@@ -28,7 +28,7 @@ export const TEMPLATES = [
 const MED = /medic|insulin|tablet|dose|pill|drug|injection|மருந்து/i
 const noAllergy = v => !v || /^(none|nil|no|na|n\/a|-)$/i.test(String(v).trim())
 const dueAt = x => new Date(`${x.due_date}T${(x.due_time || '23:59').slice(0, 5)}`)
-const iso = d => d.toISOString().slice(0, 10)
+const iso = d => localIso(d)
 
 // "in 40 min", "2 h late", "tomorrow 11:00"
 function countdown(x, now, t) {
@@ -56,7 +56,7 @@ export default function Tasks() {
   const [worker, setWorker] = useState('')
   const list = useLoad(() => loadTasks(user, isAdmin, worker), [user?.worker_id, isAdmin, worker])
   const residents = useLoad(() => api.residents().catch(() => []), [])
-  const [creating, setCreating] = useState(null)
+  const [creating, setCreating] = useState(() => (isAdmin && (window.history.state?.usr?.open || window.history.state?.usr?.resident_id) ? {} : null))
   const [moving, setMoving] = useState(null)
   const [busyId, setBusyId] = useState('')
   const [toast, setToast] = useState('')
@@ -128,14 +128,14 @@ export default function Tasks() {
       <article key={x.task_id} className={`tcard pr-${pr} ${done ? 'done' : ''} ${late ? 'late' : ''} ${cd?.kind === 'soon' ? 'soon' : ''} ${x._undo ? 'just-done' : ''}`}>
         <div className="tc-time">
           <b>{(x.due_time || '').slice(0, 5) || '—'}</b>
-          <small>{x.due_date === todayIso ? t('tk_today') : x.due_date}</small>
+          <small>{x.due_date === todayIso ? t('tk_today') : fmtDate(x.due_date)}</small>
         </div>
         <div className="tc-body">
           <div className="tc-top">
             <Link to={`/app/residents/${x.resident_id}`} className={`avatar risk-${risk}`} title={r?.full_name || x.resident_id}>{initials(r?.full_name || x.resident_id)}</Link>
             <div className="tc-head">
               <h3>{x.task_title || x.task_description || x.task_id}</h3>
-              <span className="tc-who">{r?.full_name || x.resident_id} · 👤 {staffName(x.assigned_worker_id)}</span>
+              <span className="tc-who">{r?.full_name || x.resident_id} · {staffName(x.assigned_worker_id)}</span>
             </div>
             {cd && <span className={`tc-cd cd-${cd.kind}`}>{cd.kind === 'late' ? '⏰' : '⏱'} {cd.txt}</span>}
             {done && <span className="tc-cd cd-done">✓ {t('completed')}</span>}

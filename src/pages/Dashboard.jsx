@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { api, clearData } from '../lib/api'
+import { Link, useNavigate } from 'react-router-dom'
+import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { useCountUp } from '../lib/useCountUp'
 import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
-import { ErrorBox, Loading, Modal, Pill, Toast } from '../components/ui'
-import { TaskRing, WeekBars } from '../components/Charts'
+import { ErrorBox, Loading, Modal, Pill, Toast, fmtDate } from '../components/ui'
 import { Reassign } from './Tasks'
 import { STAFF } from '../lib/config'
 import { riskOf, initials } from '../lib/risk'
 import { readLog } from '../lib/localLog'
 import MyShift from './MyShift'
 import Greeting from '../components/Greeting'
-import { currentShift } from './Shifts'
+import { currentShift, SHIFTS } from './Shifts'
 
 function useClock() {
   const [d, setD] = useState(() => new Date())
@@ -54,6 +53,7 @@ const ago = (d, lang) => {
 function AdminHome() {
   const { user } = useAuth()
   const { t, lang } = useLang()
+  const go = useNavigate()
   const [aiLang, setAiLang] = useState(lang)
   useEffect(() => { setAiLang(lang) }, [lang])
 
@@ -90,16 +90,16 @@ function AdminHome() {
     { k: 'incidentsLogged', v: num(s.total_incidents), to: 'incidents', icon: '△', tone: 'sky', loading: stats.loading && s.total_incidents == null,
       hint: incs.data ? `${incs.data.filter(x => (x.created_at || x.incident_date || '').slice(0, 10) === iso(new Date())).length} ${t('hintToday')}` : num(s.total_reimbursements) != null ? `${num(s.total_reimbursements)} ${t('hintClaims')}` : '' },
     { k: 'alerts', v: alertCount, to: 'compliance', icon: '!', tone: alertCount ? 'red' : 'green', loading: alertCount == null,
-      hint: compList.length ? `${compList.length} ${t('hintCompliance')}` : t('hintAllGood') },
+      hint: compList.length ? `${compList.length} ${t('hintCompliance')}` : overdueList.length ? `${overdueList.length} ${t('hintOverdue')}` : t('hintAllGood') },
   ]
   const summary = stats.data && typeof stats.data === 'object' ? stats.data.ai_summary : typeof stats.data === 'string' ? stats.data : ''
 
   // One list for everything that needs a person now.
   const overdueIds = new Set(overdueList.map(x => x.task_id))
   const attention = [
-    ...overdueList.map(x => ({ key: x.task_id, tone: 'bad', icon: '⏰', title: x.task_title || x.task_id, sub: `${t('overdueBy')} · ${x.due_date} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x })),
-    ...compList.filter(c => !overdueIds.has(c.task_id)).map((c, i) => ({ key: `c${i}`, tone: 'bad', icon: '!', title: c.task_title || c.title || t('compItem'), sub: `${t('compItem')}${c.due_date ? ` · ${c.due_date}` : ''}`, to: '/app/compliance' })),
-    ...highRes.map(r => ({ key: r.resident_id, tone: 'warn', icon: '♥', title: r.full_name, sub: `${t('highAttentionRes')} · ${r.medical_conditions || r.resident_id}`, to: '/app/residents' })),
+    ...overdueList.map(x => ({ key: x.task_id, tone: 'bad', icon: '⏰', title: x.task_title || x.task_id, sub: `${t('overdueBy')} · ${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x })),
+    ...compList.filter(c => !overdueIds.has(c.task_id)).map((c, i) => ({ key: `c${i}`, tone: 'bad', icon: '!', title: c.task_title || c.title || t('compItem'), sub: `${t('compItem')}${c.due_date ? ` · ${fmtDate(c.due_date)}` : ''}`, to: '/app/compliance' })),
+    ...highRes.map(r => ({ key: r.resident_id, tone: 'warn', icon: '♥', title: r.full_name, sub: `${t('highAttentionRes')} · ${r.medical_conditions || r.resident_id}`, to: `/app/residents/${r.resident_id}` })),
   ]
 
   // Staff on shift: today's tasks per person.
@@ -131,13 +131,9 @@ function AdminHome() {
   const [filter, setFilter] = useState('all')
   const [drawer, setDrawer] = useState(null)
   const now = useClock()
-  const hr = now.getHours()
-  const shift = hr >= 6 && hr < 14 ? t('shiftMorning') : hr >= 14 && hr < 22 ? t('shiftEvening') : t('shiftNight')
+  const shift = t('sh' + currentShift(now).k)
   const feedShown = feed.filter(f => filter === 'all' || f.kind === filter)
 
-  // Spotlight: who needs a check today (high risk first, then most open tasks).
-  const spot = residents.map(r => ({ r, risk: riskOf(r, all), open: all.filter(x => x.resident_id === r.resident_id && !isDone(x)).length }))
-    .sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.risk] ?? 3) - ({ high: 0, medium: 1, low: 2 }[b.risk] ?? 3) || b.open - a.open).slice(0, 3)
   const latestInc = (incs.data || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 3)
   const latestClm = (clms.data || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 3)
 
@@ -151,8 +147,8 @@ function AdminHome() {
   ].filter(Boolean)
 
   const drawers = {
-    overdue: { title: t('hintOverdue'), items: overdueList.map(x => ({ key: x.task_id, title: x.task_title || x.task_id, sub: `${x.due_date} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)}`, task: x })) },
-    open: { title: t('openTasksTile'), items: sortTasks(openList).map(x => ({ key: x.task_id, title: x.task_title || x.task_id, sub: `${x.due_date} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x })) },
+    overdue: { title: t('hintOverdue'), items: overdueList.map(x => ({ key: x.task_id, title: x.task_title || x.task_id, sub: `${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)}`, task: x })) },
+    open: { title: t('openTasksTile'), items: sortTasks(openList).map(x => ({ key: x.task_id, title: x.task_title || x.task_id, sub: `${fmtDate(x.due_date)} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x })) },
     high: { title: t('highAttentionRes'), items: highRes.map(r => ({ key: r.resident_id, title: r.full_name, sub: r.medical_conditions || r.resident_id })) },
     inc: { title: t('incidentsLogged'), items: latestInc.concat((incs.data || []).filter(x => !latestInc.includes(x))).map(x => ({ key: x.incident_id, title: `${x.category} · ${resName(x.resident_id)}`, sub: `${x.incident_id} · ${(x.created_at || '').slice(0, 16).replace('T', ' ')}` })) },
   }
@@ -162,23 +158,20 @@ function AdminHome() {
     <div className="stack">
       <Toast msg={toast} />
       <div className="day-bar rise no-print-hide">
-        <span>📅 <b>{now.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</b></span>
-        <span className="shift-chip">◐ {shift}</span>
-        <span>🕒 <b>{now.toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</b></span>
-        <button className="btn btn-ghost btn-sm no-print" onClick={() => { clearData(); [tasks, comp, res, incs, clms, onNow].forEach(x => x.reload()) }}>↻ {t('refresh')}</button>
-        <button className="btn btn-soft btn-sm no-print" onClick={() => window.print()}>🖨 {t('printToday')}</button>
+        <span className="shift-chip">{shift} · {SHIFTS.find(x => x.k === currentShift(now).k)?.time}</span>
+        <span><b>{now.toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</b></span>
+        <button className="btn btn-soft btn-sm no-print" onClick={() => window.print()}>{t('printToday')}</button>
       </div>
       <section className="hero-card rise">
         <Greeting name={user?.full_name?.split(' ')[0]} sub={t('homeAtGlance')} />
-        <span className="live"><i />{t('liveNow')}</span>
         <div className="tiles">
-          {tiles.map((c, i) => <Tile key={c.k} i={i} label={t(c.k)} value={c.v} to={c.to} tone={c.tone} icon={c.icon} loading={c.loading} hint={c.hint} onOpen={() => setDrawer(tileDrawer[i])} />)}
+          {tiles.map((c, i) => <Tile key={c.k} i={i} label={t(c.k)} value={c.v} to={c.to} tone={c.tone} icon={c.icon} loading={c.loading} hint={c.hint} onOpen={() => (i === 0 ? go('/app/residents') : setDrawer(tileDrawer[i]))} />)}
         </div>
         <div className="quick-bar no-print">
-          <Link to="/app/incidents" className="qb red">△ {t('reportIncident')}</Link>
-          <Link to="/app/tasks" className="qb">+ {t('addTask')}</Link>
-          <Link to="/app/claims" className="qb">₹ {t('fileClaim')}</Link>
-          <Link to="/app/residents" className="qb">⌂ {t('addResident')}</Link>
+          <Link to="/app/incidents" state={{ open: true }} className="qb red">△ {t('reportIncident')}</Link>
+          <Link to="/app/tasks" state={{ open: true }} className="qb">+ {t('addTask')}</Link>
+          <Link to="/app/claims" state={{ open: true }} className="qb">₹ {t('fileClaim')}</Link>
+          <Link to="/app/residents" state={{ open: true }} className="qb">⌂ {t('addResident')}</Link>
         </div>
       </section>
 
@@ -223,34 +216,6 @@ function AdminHome() {
               </ul>
             )}
           </section>
-
-          <section className="panel rise" style={{ '--i': 5 }}>
-            <div className="panel-head"><h2>{t('spotlight')}</h2><Link className="no-print" to="/app/residents">{t('viewAll')} →</Link></div>
-            {res.loading ? <Loading /> : spot.length === 0 ? <p className="empty">—</p> : (
-              <div className="spot-grid">
-                {spot.map(({ r, risk, open }) => (
-                  <Link key={r.resident_id} to="/app/residents" className={`spot risk-${risk}`}>
-                    <span className="avatar">{initials(r.full_name)}</span>
-                    <b>{r.full_name}</b>
-                    <small>{r.medical_conditions || r.resident_id}</small>
-                    <em>{open} {t('tasksLeft')}</em>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <div className="grid-2 even">
-            <section className="panel rise" style={{ '--i': 7 }}>
-              <div className="panel-head"><h2>{t('taskProgress')}</h2></div>
-              {tasks.loading ? <Loading /> : tasks.error ? null : <TaskRing tasks={all} />}
-            </section>
-            <section className="panel rise" style={{ '--i': 8 }}>
-              <div className="panel-head"><h2>{t('tasksThisWeek')}</h2></div>
-              {tasks.loading ? <Loading /> : tasks.error ? null : <WeekBars tasks={all} />}
-              <p className="muted small chart-note">{t('chartHint')}</p>
-            </section>
-          </div>
         </div>
 
         <div className="dash-col">
@@ -267,9 +232,9 @@ function AdminHome() {
           </section>
 
           <section className="panel handover rise" style={{ '--i': 4 }}>
-            <div className="panel-head"><h2>🤝 {t('handover')}</h2><small className="muted">{t('handoverFor')}</small></div>
+            <div className="panel-head"><h2>{t('handover')}</h2><small className="muted">{t('handoverFor')}</small></div>
             {tasks.loading ? <Loading /> : <ul className="ho-list">{handover.map((h, i) => <li key={i}>{h}</li>)}</ul>}
-            <button className="btn btn-ghost btn-sm no-print" onClick={() => { navigator.clipboard?.writeText(handover.join('\n')); flash(t('copied')) }}>⧉ {t('copyNote')}</button>
+            <button className="btn btn-ghost btn-sm no-print" onClick={() => { (navigator.clipboard ? navigator.clipboard.writeText(handover.join('\n')) : Promise.reject()).then(() => flash(t('copied')), () => {}) }}>{t('copyNote')}</button>
           </section>
 
           <section className="panel rise" style={{ '--i': 6 }}>
@@ -286,17 +251,6 @@ function AdminHome() {
                   </li>
                 ))}
               </ol>
-            )}
-          </section>
-
-          <section className="panel rise" style={{ '--i': 8 }}>
-            <div className="panel-head"><h2>{t('latestIncClm')}</h2></div>
-            {incs.loading || clms.loading ? <Loading /> : (
-              <ul className="mini-list">
-                {latestInc.map(x => <li key={x.incident_id}><span className="feed-ic tone-warn">△</span><div><b>{x.category} · {resName(x.resident_id)}</b><small>{x.incident_id} · {ago(x.created_at, lang)}</small></div></li>)}
-                {latestClm.map(x => <li key={x.claim_id}><span className="feed-ic">₹</span><div><b>{x.claim_category} ₹{x.claim_amount} · {resName(x.resident_id)}</b><small>{x.claim_id} · {ago(x.created_at, lang)}</small></div></li>)}
-                {!latestInc.length && !latestClm.length && <li className="empty">—</li>}
-              </ul>
             )}
           </section>
         </div>

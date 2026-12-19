@@ -24,7 +24,7 @@ export default function Residents() {
   const [chip, setChip] = useState('all')
   const [sort, setSort] = useState('risk')
   const [who, setWho] = useState('')
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(() => !!(isAdmin && window.history.state?.usr?.open))
   const [toast, setToast] = useState('')
 
   const allTasks = tasks.data || []
@@ -56,7 +56,7 @@ export default function Residents() {
         <label className="sort-by">{t('sortBy')} <select value={sort} onChange={e => setSort(e.target.value)}><option value="risk">{t('sortRisk')}</option><option value="name">{t('sortName')}</option><option value="new">{t('sortNew')}</option></select></label>
       </div>
       <Toast msg={toast} />
-      {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : rows.length === 0 ? <p className="empty panel">{t('noResidents')}</p> : (
+      {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : rows.length === 0 ? ((list.data || []).length && (q || chip !== 'all' || who) ? <p className="empty panel">{t('noMatchList')} <button className="btn btn-ghost btn-sm" onClick={() => { setQ(''); setChip('all'); setWho('') }}>{t('clearFilters')}</button></p> : <p className="empty panel">{t('noResidents')}</p>) : (
         <div className="panel table-wrap">
           <p className="res-count muted small">{t('showingN').replace('{n}', rows.length).replace('{total}', (list.data || []).length)}</p>
           <table className="res-table">

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useLang } from '../lib/i18n'
 
 export function errText(e, t) {
@@ -21,9 +22,9 @@ export function ErrorBox({ error, onRetry }) {
   )
 }
 
-export function Toast({ msg }) {
+export function Toast({ msg, bad }) {
   if (!msg) return null
-  return <div className="toast" role="status">✓ {msg}</div>
+  return <div className={`toast ${bad ? 'bad' : ''}`} role={bad ? 'alert' : 'status'}>{bad ? '⚠' : '✓'} {msg}</div>
 }
 
 export function Field({ label, children, wide, hint, req }) {
@@ -45,9 +46,13 @@ export function PageHead({ title, sub, children }) {
 }
 
 export function Modal({ title, onClose, children }) {
+  useEffect(() => {
+    const esc = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc)
+  }, [onClose])
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={e => e.stopPropagation()}>
+      <div className="modal" role="dialog" tabIndex="-1" ref={el => el && !el.contains(document.activeElement) && el.focus()} aria-modal="true" aria-labelledby="modal-title" onClick={e => e.stopPropagation()}>
         <div className="modal-head"><h2 id="modal-title">{title}</h2><button className="x" onClick={onClose} aria-label="Close">×</button></div>
         {children}
       </div>
@@ -112,5 +117,13 @@ export function AiResult({ data, receipt }) {
   )
 }
 
-export const today = () => new Date().toISOString().slice(0, 10)
+export const localIso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const today = () => localIso()
+// One date style everywhere: "18 Dec" (adds the year only if not this year).
+export const fmtDate = v => {
+  if (!v) return ''
+  const d = new Date(String(v).length === 10 ? `${v}T00:00` : v)
+  if (Number.isNaN(d.getTime())) return String(v)
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })
+}
 export const nowTime = () => new Date().toTimeString().slice(0, 5)

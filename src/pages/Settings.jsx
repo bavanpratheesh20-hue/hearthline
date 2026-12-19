@@ -9,7 +9,7 @@ import { getSound, setSound, testSound } from '../lib/siren'
 
 export default function Settings() {
   const { t, lang, setLang } = useLang()
-  const { user, signIn, signOut, accounts, forget, isAdmin } = useAuth()
+  const { user, signOut, accounts, forget, isAdmin } = useAuth()
   const { theme, setTheme } = useOutletContext()
   const nav = useNavigate()
   const [snd, setSnd] = useState(getSound)
@@ -18,7 +18,8 @@ export default function Settings() {
   // Accounts used on this device. In sample mode both sample accounts are always offered.
   const others = [...accounts]
     .filter((a, i, l) => a.worker_id !== user?.worker_id && l.findIndex(b => b.worker_id === a.worker_id) === i)
-  const switchTo = a => { signIn(a); nav('/app/dashboard') }
+  // Switching always asks for that account's password.
+  const switchTo = a => { signOut(); nav('/login', { state: { email: a.email || '' } }) }
   const addAccount = () => { signOut(); nav('/login') }
   const logout = () => { signOut(); nav('/') }
 
