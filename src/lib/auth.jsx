@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { clearCache } from './api'
+import { clearSession } from './supa'
 
 const AuthCtx = createContext(null)
 const KEY = 'hearthline.user'
@@ -17,7 +18,7 @@ export function AuthProvider({ children }) {
     const list = [u, ...readAccounts().filter(a => a.worker_id !== u.worker_id)].slice(0, 5)
     localStorage.setItem(ACC, JSON.stringify(list)); setAccounts(list)
   }
-  const signOut = () => { localStorage.removeItem(KEY); clearCache(); setUser(null) }
+  const signOut = () => { localStorage.removeItem(KEY); clearSession(); clearCache(); setUser(null) }
   const forget = id => { const list = readAccounts().filter(a => a.worker_id !== id); localStorage.setItem(ACC, JSON.stringify(list)); setAccounts(list) }
   const isAdmin = (user?.role || '').toLowerCase() === 'admin'
   return <AuthCtx.Provider value={{ user, isAdmin, signIn, signOut, accounts, forget }}>{children}</AuthCtx.Provider>

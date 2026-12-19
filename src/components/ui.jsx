@@ -1,6 +1,7 @@
 import { useLang } from '../lib/i18n'
 
 export function errText(e, t) {
+  if (['notInvited', 'alreadyUser', 'notConfirmed', 'signInAgain'].includes(e?.message)) return t(e.message)
   return e?.message === 'network' ? t('networkError') : t('error')
 }
 

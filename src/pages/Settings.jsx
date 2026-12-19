@@ -4,12 +4,13 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { initials } from '../lib/risk'
 import { PageHead } from '../components/ui'
+import StaffAccess from '../components/StaffAccess'
 import { getSound, setSound, testSound } from '../lib/siren'
 import { isDemo, setDemo, DEMO_USERS } from '../lib/demo' // DEMO
 
 export default function Settings() {
   const { t, lang, setLang } = useLang()
-  const { user, signIn, signOut, accounts, forget } = useAuth()
+  const { user, signIn, signOut, accounts, forget, isAdmin } = useAuth()
   const { theme, setTheme } = useOutletContext()
   const nav = useNavigate()
   const [snd, setSnd] = useState(getSound)
@@ -61,6 +62,8 @@ export default function Settings() {
           <button className="btn btn-danger" onClick={logout}>⎋ {t('logout')}</button>
         </div>
       </section>
+
+      {isAdmin && !isDemo() && <StaffAccess />}
 
       <section className="panel set-card">
         <h2>{t('setLook')}</h2>
