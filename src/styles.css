@@ -664,6 +664,9 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .sos-count { position: absolute; top: -4px; right: -4px; z-index: 2; min-width: 22px; height: 22px; border-radius: 11px; background: #fff; color: #C62A1C; font: 800 12px/22px inherit; font-style: normal }
 .alarm { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(150,10,10,.92); animation: alarmFlash 1s infinite }
 @keyframes alarmFlash { 0%,100% { background: rgba(150,10,10,.94) } 50% { background: rgba(220,30,30,.94) } }
+.alarm.alarm-soft { background: rgba(28,58,65,.94); animation: none }
+.alarm-soft .alarm-ic { animation: none }
+.alarm-soft .alarm-go { color: #1C3A41 }
 .alarm-card { max-width: 560px; width: 100%; text-align: center; color: #fff }
 .alarm-card h1 { color: #fff; font-size: clamp(32px, 6vw, 54px); margin: 8px 0 }
 .alarm-ic { font-size: 72px; display: block; animation: alarmPulse .7s infinite alternate }
@@ -814,3 +817,19 @@ button.tile { width: 100%; text-align: left; font: inherit; color: inherit; curs
   .tc-top { flex-wrap: wrap } .tc-acts { margin-left: 0 } .tp-stat { padding-left: 12px }
 }
 @media (prefers-reduced-motion: reduce) { .tp-beat path, .cd-soon, .undo-timer { animation: none } .tp-beat path { stroke-dashoffset: 0 } }
+
+/* Settings page */
+a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.side-user:hover, a.side-user.on { background: rgba(255,255,255,.08) }
+.settings { max-width: 760px }
+.set-card h2 { margin: 0 0 12px; font-size: 18px }
+.set-profile { display: flex; gap: 16px; align-items: center }
+.set-profile dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 }
+.set-profile dt { color: var(--muted, #6b7c80); font-size: 13px } .set-profile dd { margin: 0; font-weight: 600 }
+.acct-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px }
+.acct-list li { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid rgba(127,127,127,.25); border-radius: 12px }
+.acct-list li > div { flex: 1 } .acct-list small { display: block; opacity: .7; font-size: 12px }
+.set-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px }
+.set-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(127,127,127,.15); flex-wrap: wrap }
+.set-line:last-of-type { border-bottom: 0 }
+.set-line input[type=range] { width: 200px; accent-color: #3B8C9F }
+.set-line .seg { margin-bottom: 0 }

@@ -145,7 +145,7 @@ Object.assign(en, {
   sosMedical: 'Medical emergency', sosFall: 'Serious fall', sosFire: 'Fire or smoke', sosMissing: 'Resident missing',
   sosWhere: 'Where?', sosSend: 'Send alert to all staff', sosSentTitle: 'Alert ready',
   sosSentSub: 'In the full version this will ring every staff phone on shift. The emergency alerts feature is coming next.',
-  themeDark: 'Deep Sea', themeLight: 'Aqua Mist', themeLabel: 'Theme',
+  themeDark: 'Dark', themeLight: 'Light', themeLabel: 'Theme',
   requiredNote: 'Fields marked * are required.', recordSaved: 'Saved', recordId: 'Record ID',
   receiptFor: 'Report for', amountTooBig: 'Please check the amount.',
   phoneHint: '10-digit mobile number', minChars: 'Please write at least a short sentence (15 characters).',
@@ -169,7 +169,7 @@ Object.assign(ta, {
   sosMedical: 'மருத்துவ அவசரம்', sosFall: 'கடுமையான விழுதல்', sosFire: 'தீ அல்லது புகை', sosMissing: 'குடியிருப்பாளர் காணவில்லை',
   sosWhere: 'எங்கே?', sosSend: 'அனைத்து ஊழியர்களுக்கும் அனுப்பு', sosSentTitle: 'எச்சரிக்கை தயார்',
   sosSentSub: 'முழு பதிப்பில் இது பணியில் உள்ள அனைவரின் கைப்பேசியிலும் ஒலிக்கும். அவசர எச்சரிக்கை வசதி அடுத்து வருகிறது.',
-  themeDark: 'Deep Sea', themeLight: 'Aqua Mist', themeLabel: 'தோற்றம்',
+  themeDark: 'இருள்', themeLight: 'வெளிச்சம்', themeLabel: 'தோற்றம்',
   requiredNote: '* குறியிட்டவை கட்டாயம்.', recordSaved: 'சேமிக்கப்பட்டது', recordId: 'பதிவு எண்',
   receiptFor: 'யாருக்கான பதிவு', amountTooBig: 'தொகையைச் சரிபார்க்கவும்.',
   phoneHint: '10 இலக்க கைப்பேசி எண்', minChars: 'குறைந்தது ஒரு சிறு வாக்கியம் எழுதவும் (15 எழுத்துகள்).',
@@ -302,3 +302,21 @@ Object.assign(ta, { tk_today: 'இன்று', tk_min: 'நிமி', tk_h: '
   slot_overdue: 'தாமதம்', slot_morning: 'காலை', slot_afternoon: 'மதியம்', slot_evening: 'மாலை', slot_later: 'வரும் நாட்கள்', slot_done: 'முடிந்தவை',
   tpl_med: 'மருந்து', tpl_bp: 'BP சோதனை', tpl_sugar: 'சர்க்கரை சோதனை', tpl_walk: 'நடை',
   tpl_med_title: 'மருந்து வழங்கல்', tpl_bp_title: 'இரத்த அழுத்த சோதனை', tpl_sugar_title: 'சர்க்கரை சோதனை', tpl_walk_title: 'உதவியுடன் நடை' })
+
+// Settings, roles, reassign reasons (19 Dec)
+Object.assign(en, { settings: 'Settings', setProfile: 'My profile', setRole: 'Role', setSwitch: 'Switch account', setSwitchHint: 'Move between accounts used on this device without signing in again.',
+  setSwitchBtn: 'Switch', setForget: 'Remove from this device', setNoOthers: 'No other accounts on this device yet.', setAddAccount: 'Sign in to another account',
+  setLook: 'Language and look', setLanguage: 'Language', setSounds: 'Alert sounds', setSoundOn: 'Sounds', setOn: 'On', setOff: 'Off', setVolume: 'Volume',
+  setTestEmergency: 'Test emergency siren', setTestAnnounce: 'Test announcement chime', setSoundHint: 'Emergencies play a loud siren. Announcements play a soft chime.',
+  setAbout: 'About Hearthline', setPrototype: 'prototype', setAboutText: 'Care home operations in one place: residents, tasks, shifts, incidents, claims and SOS alerts, in English and Tamil.',
+  rr_leave: 'Caregiver on leave or sick', rr_shift: 'Shift ended', rr_load: 'Workload too high', rr_skill: 'Needs a nurse or a specific skill', rr_request: "Resident's request", rr_emergency: 'Caregiver busy with an emergency', rr_other: 'Other', rr_note: 'Short note',
+  assignedCaregiver: 'Assigned caregiver', assignedHint: 'Only this caregiver will see this resident.', myResidentsNote: 'You can see the residents assigned to you. Only the admin can make changes.',
+  notYourResident: 'This resident is not assigned to you.', viewOnly: 'View only' })
+Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'என் சுயவிவரம்', setRole: 'பங்கு', setSwitch: 'கணக்கை மாற்று', setSwitchHint: 'மீண்டும் உள்நுழையாமல் இந்த சாதனத்தில் பயன்படுத்திய கணக்குகளுக்கு மாறலாம்.',
+  setSwitchBtn: 'மாறு', setForget: 'இந்த சாதனத்திலிருந்து நீக்கு', setNoOthers: 'இந்த சாதனத்தில் வேறு கணக்குகள் இல்லை.', setAddAccount: 'வேறு கணக்கில் உள்நுழை',
+  setLook: 'மொழி மற்றும் தோற்றம்', setLanguage: 'மொழி', setSounds: 'எச்சரிக்கை ஒலிகள்', setSoundOn: 'ஒலிகள்', setOn: 'ஆன்', setOff: 'ஆஃப்', setVolume: 'ஒலி அளவு',
+  setTestEmergency: 'அவசர சைரனைச் சோதி', setTestAnnounce: 'அறிவிப்பு மணியைச் சோதி', setSoundHint: 'அவசரத்திற்கு உரத்த சைரன். அறிவிப்புக்கு மென்மையான மணி ஒலி.',
+  setAbout: 'Hearthline பற்றி', setPrototype: 'முன்மாதிரி', setAboutText: 'குடியிருப்பாளர்கள், பணிகள், ஷிஃப்ட்கள், சம்பவங்கள், கோரிக்கைகள், SOS: அனைத்தும் ஒரே இடத்தில், ஆங்கிலம் மற்றும் தமிழில்.',
+  rr_leave: 'பராமரிப்பாளர் விடுப்பில் / உடல்நலமில்லை', rr_shift: 'ஷிஃப்ட் முடிந்தது', rr_load: 'வேலைப்பளு அதிகம்', rr_skill: 'செவிலியர் / சிறப்புத் திறன் தேவை', rr_request: 'குடியிருப்பாளரின் கோரிக்கை', rr_emergency: 'பராமரிப்பாளர் அவசரத்தில் உள்ளார்', rr_other: 'மற்றவை', rr_note: 'சிறு குறிப்பு',
+  assignedCaregiver: 'ஒதுக்கப்பட்ட பராமரிப்பாளர்', assignedHint: 'இந்தப் பராமரிப்பாளர் மட்டுமே இவரைப் பார்க்க முடியும்.', myResidentsNote: 'உங்களுக்கு ஒதுக்கப்பட்ட குடியிருப்பாளர்களை மட்டும் பார்க்கலாம். மாற்றங்களை நிர்வாகி மட்டுமே செய்ய முடியும்.',
+  notYourResident: 'இந்தக் குடியிருப்பாளர் உங்களுக்கு ஒதுக்கப்படவில்லை.', viewOnly: 'பார்வை மட்டும்' })

@@ -3,11 +3,13 @@ import { useLang } from '../lib/i18n'
 import { useAuth } from '../lib/auth'
 import { api } from '../lib/api'
 import { STAFF, SOS_POLL_MS, SOS_FAST_MS, SAVER_MODE } from '../lib/config'
-import { startSiren, stopSiren, unlockAudio } from '../lib/siren'
+import { startAlarm, stopSiren, unlockAudio } from '../lib/siren'
 import { Modal } from './ui'
 
 const TYPES = [['Medical', 'sosMedical', '✚'], ['Fall', 'sosFall', '⬇'], ['Breathing', 'sosBreathing', '≋'], ['Fire', 'sosFire', '🔥'], ['Missing', 'sosMissing', '?'], ['Other', 'sosOther', '•']]
-const BTYPES = [['Emergency', 'bEmergency', '🚨'], ['Meeting', 'bMeeting', '👥'], ['Announcement', 'bAnnounce', '📢']]
+const BTYPES = [['Emergency', 'bEmergency', '🚨'], ['Announcement', 'bAnnounce', '📢']]
+// Emergencies get the siren; announcements get a soft chime so staff can tell them apart.
+const isEmergency = a => a.kind === 'sos' || a.type === 'Emergency'
 
 const hhmm = d => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 const secs = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000))
@@ -55,9 +57,10 @@ export default function Sos() {
 
   useEffect(() => {
     if (!ring) { stopSiren(); document.title = title.current; return }
-    startSiren()
+    const emergency = isEmergency(ring)
+    startAlarm(emergency)
     let on = false
-    const id = setInterval(() => { on = !on; document.title = on ? '🚨 SOS 🚨' : title.current }, 700)
+    const id = setInterval(() => { on = !on; document.title = on ? (emergency ? '🚨 SOS 🚨' : '📢 ' + ring.type) : title.current }, 700)
     return () => { clearInterval(id); document.title = title.current }
   }, [ring?.alert_id])
   useEffect(() => () => stopSiren(), [])
@@ -106,7 +109,7 @@ export default function Sos() {
 function AlarmScreen({ a, isAdmin, t, onRespond, onOpen }) {
   const sos = a.kind === 'sos'
   return (
-    <div className="alarm" role="alertdialog" aria-live="assertive">
+    <div className={`alarm ${isEmergency(a) ? '' : 'alarm-soft'}`} role="alertdialog" aria-live="assertive">
       <div className="alarm-card">
         <span className="alarm-ic">{sos ? '🚨' : a.type === 'Meeting' ? '👥' : '📢'}</span>
         <h1>{sos ? `SOS · ${a.type}` : a.type}</h1>

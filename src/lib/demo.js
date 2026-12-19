@@ -14,10 +14,13 @@ const day = n => { const x = new Date(); x.setDate(x.getDate() + n); return iso(
 const ago = h => new Date(Date.now() - h * 36e5).toISOString()
 const mk = (id, title, res, who, due, time, status, priority = 'Medium') => ({ task_id: id, task_title: title, resident_id: res, assigned_worker_id: who, due_date: due, due_time: time, status, priority, description: '' })
 
+// Which caregiver looks after which resident (sample data).
+const CARER = { 'RES-101': 'WRK-001', 'RES-102': 'WRK-001', 'RES-103': 'WRK-001', 'RES-104': 'WRK-003', 'RES-105': 'WRK-004' }
+
 function seed() {
   const staff = [['WRK-001', 'Anita Sharma', 'Nurse'], ['WRK-002', 'Rahul Verma', 'Nurse'], ['WRK-003', 'Meena Iyer', 'Caregiver'], ['WRK-004', 'Priya Nair', 'Caregiver'], ['WRK-005', 'Suresh Kumar', 'Caregiver'], ['WRK-006', 'Kavitha Raj', 'Nurse']]
     .map(([worker_id, full_name, role]) => ({ worker_id, full_name, role, is_available: true }))
-  const R = (id, n, a, g, adm, cond, all, med, care, ph) => ({ resident_id: id, full_name: n, age: a, gender: g, admission_date: adm, medical_conditions: cond, known_allergies: all, medication_details: med, care_requirements: care, emergency_contact: ph, additional_notes: '' })
+  const R = (id, n, a, g, adm, cond, all, med, care, ph) => ({ assigned_caregiver: CARER[id], resident_id: id, full_name: n, age: a, gender: g, admission_date: adm, medical_conditions: cond, known_allergies: all, medication_details: med, care_requirements: care, emergency_contact: ph, additional_notes: '' })
   const residents = [
     R('RES-101', 'Lakshmi Raman', 88, 'Female', '2025-03-14', 'Diabetes, hypertension, history of falls', 'Penicillin', 'Metformin 500mg, Amlodipine 5mg', 'Walker support, fall watch at night', '9876543210'),
     R('RES-102', 'Rajan Pillai', 79, 'Male', '2025-08-02', 'Mild arthritis', 'None', 'Calcium, Vitamin D', 'Daily walk, physio twice a week', '9876500000'),
@@ -53,7 +56,7 @@ function seed() {
 }
 
 let db = null
-const load = () => { if (!db) { try { db = JSON.parse(localStorage.getItem(KEY + '.db')) } catch { db = null } if (!db) db = seed() } return db }
+const load = () => { if (!db) { try { db = JSON.parse(localStorage.getItem(KEY + '.db')) } catch { db = null } if (!db) db = seed(); db.residents.forEach(r => { if (!r.assigned_caregiver) r.assigned_caregiver = CARER[r.resident_id] || 'WRK-001' }) } return db }
 const save = () => localStorage.setItem(KEY + '.db', JSON.stringify(db))
 const nid = p => `${p}-${String(++load().n).padStart(3, '0')}`
 const ai = obj => ({ content: { parts: [{ text: JSON.stringify(obj) }] } })

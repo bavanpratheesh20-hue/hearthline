@@ -12,6 +12,7 @@ import Compliance from './pages/Compliance'
 import Reports from './pages/Reports'
 import Shifts from './pages/Shifts'
 import ResidentProfile from './pages/ResidentProfile'
+import Settings from './pages/Settings'
 
 function Private({ children }) {
   const { user } = useAuth()
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="compliance" element={<Compliance />} />
         <Route path="shifts" element={<Shifts />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

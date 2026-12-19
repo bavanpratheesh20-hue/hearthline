@@ -7,9 +7,11 @@ import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
 import { readLog } from '../lib/localLog'
+import { STAFF } from '../lib/config'
+import { staffName } from '../lib/tasks'
 import { ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today } from '../components/ui'
 
-const empty = { full_name: '', age: '', gender: 'Female', emergency_contact: '', admission_date: today(), medical_conditions: '', known_allergies: '', medication_details: '', care_requirements: '', additional_notes: '' }
+const empty = { assigned_caregiver: '', full_name: '', age: '', gender: 'Female', emergency_contact: '', admission_date: today(), medical_conditions: '', known_allergies: '', medication_details: '', care_requirements: '', additional_notes: '' }
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
 
 export default function Residents() {
@@ -37,8 +39,9 @@ export default function Residents() {
     <div className="stack">
       <PageHead title={t('residents')}>
         <input className="search" placeholder={t('search')} value={q} onChange={e => setQ(e.target.value)} />
-        <button className="btn btn-primary" onClick={() => setAdding(true)}>+ {t('addResident')}</button>
+        {isAdmin && <button className="btn btn-primary" onClick={() => setAdding(true)}>+ {t('addResident')}</button>}
       </PageHead>
+      {!isAdmin && <p className="muted small">🔒 {t('myResidentsNote')}</p>}
       <div className="risk-guide">
         <span className="muted small">{t('riskGuide')}:</span>
         {Object.entries(RISK).map(([k, [kind, l]]) => <Pill key={k} kind={kind}>{t(l)}</Pill>)}
@@ -59,7 +62,7 @@ export default function Residents() {
                 <span className="avatar big">{initials(r.full_name)}</span>
                 <div className="res-body">
                   <div className="res-top"><b>{r.full_name}</b><Pill kind={kind}>{t(label)}</Pill></div>
-                  <small>{r.age} {t('years')} · {r.gender} · {r.resident_id}</small>
+                  <small>{r.age} {t('years')} · {r.gender} · {r.resident_id}{isAdmin && r.assigned_caregiver ? ` · 👤 ${staffName(r.assigned_caregiver)}` : ''}</small>
                   {r.medical_conditions && <p>{r.medical_conditions}</p>}
                   <div className="res-tags">
                     {r.known_allergies && !/^(none|nil|no)$/i.test(r.known_allergies.trim()) && <span className="pill pill-bad">⚠ {r.known_allergies}</span>}
@@ -131,6 +134,7 @@ function AddResident({ onClose, onDone }) {
         <Field label={t('fullName')} wide req><input required minLength="2" value={f.full_name} onChange={set('full_name')} /></Field>
         <Field label={t('age')} req><input type="number" min="40" max="120" required value={f.age} onChange={set('age')} /></Field>
         <Field label={t('gender')} req><select required value={f.gender} onChange={set('gender')}><option value="Female">{t('female')}</option><option value="Male">{t('male')}</option><option value="Other">{t('other')}</option></select></Field>
+        <Field label={t('assignedCaregiver')} req hint={t('assignedHint')}><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
         <Field label={t('emergencyContact')} req hint={t('phoneHint')}><input type="tel" inputMode="numeric" required pattern="[+]?[0-9 ]{10,15}" title={t('phoneHint')} value={f.emergency_contact} onChange={set('emergency_contact')} /></Field>
         <Field label={t('admissionDate')} req><input type="date" required max={today()} value={f.admission_date} onChange={set('admission_date')} /></Field>
         <Field label={t('medicalConditions')} wide req hint={t('noneIfNone')}><textarea rows="2" required value={f.medical_conditions} onChange={set('medical_conditions')} /></Field>

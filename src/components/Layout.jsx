@@ -20,6 +20,7 @@ const I = {
   compliance: 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4',
   shifts: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 18h3',
   reports: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 }
 const Icon = ({ d }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -34,7 +35,7 @@ export default function Layout() {
   const [theme, setTheme] = useTheme()
   const [, setStaffReady] = useState(0)
   useEffect(() => { loadStaff().then(() => setStaffReady(n => n + 1)).catch(() => {}) }, [])
-  const items = ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : [])]
+  const items = ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : []), 'settings']
   const initials = toInitials(user?.full_name)
   const page = loc.pathname.split('/')[2] || 'dashboard'
   const idx = Math.max(0, items.indexOf(page))
@@ -53,10 +54,10 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="side-user">
+        <NavLink to="/app/settings" className="side-user" onClick={() => setOpen(false)} title={t('settings')}>
           <span className="avatar">{initials}</span>
           <div><b>{user?.full_name}</b><small>{user?.role} · {user?.worker_id}</small></div>
-        </div>
+        </NavLink>
         <button className="side-logout" onClick={() => { setDemo(false); signOut(); nav('/') }}>{t('logout')}</button>
       </aside>
       <div className="main">
@@ -71,7 +72,7 @@ export default function Layout() {
           </div>
         </header>
         {isDemo() && <div className="demo-banner">🧪 {t('sampleBanner')}</div>}{/* DEMO */}
-        <main className="content" key={page}><Outlet /></main>
+        <main className="content" key={page}><Outlet context={{ theme, setTheme }} /></main>
         <Sos />
       </div>
     </div>

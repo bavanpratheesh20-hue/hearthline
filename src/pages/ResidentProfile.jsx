@@ -29,7 +29,7 @@ export default function ResidentProfile() {
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
   const r = (list.data || []).find(x => x.resident_id === id)
-  if (!r) return <div className="stack"><Link to="/app/residents">← {t('residents')}</Link><p className="empty panel">{t('noResidents')}</p></div>
+  if (!r) return <div className="stack"><Link to="/app/residents">← {t('residents')}</Link><p className="empty panel">{isAdmin ? t('noResidents') : `🔒 ${t('notYourResident')}`}</p></div>
 
   const all = tasks.data || []
   const mine = all.filter(x => x.resident_id === id)
@@ -68,6 +68,7 @@ export default function ResidentProfile() {
         <div className="prof-id">
           <h1>{r.full_name}</h1>
           <p>{r.age} {t('years')} · {r.gender} · {r.resident_id}</p>
+          {r.assigned_caregiver && <p>👤 {t('assignedCaregiver')}: <b>{staffName(r.assigned_caregiver)}</b>{!isAdmin && <span className="pill pill-info" style={{ marginLeft: 8 }}>🔒 {t('viewOnly')}</span>}</p>}
           <div className="prof-tags"><Pill kind={kind}>{t(label)}</Pill>{!none(r.known_allergies) && <span className="pill pill-bad">⚠ {r.known_allergies}</span>}</div>
         </div>
         <div className="prof-stats">
@@ -78,7 +79,7 @@ export default function ResidentProfile() {
       </section>
 
       <div className="prof-actions">
-        <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>
+        {isAdmin && <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>}
         <button className="qb red" onClick={() => go('/app/incidents')}>△ {t('reportIncident')}</button>
         <button className="qb" onClick={() => go('/app/claims')}>₹ {t('fileClaim')}</button>
       </div>

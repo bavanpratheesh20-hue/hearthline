@@ -150,7 +150,7 @@ export default function Tasks() {
             {!done && (
               <div className="tc-acts">
                 {(x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>▶ {t('start')}</button>}
-                <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>↪ {t('reassign')}</button>
+                {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>↪ {t('reassign')}</button>}
               </div>
             )}
           </div>
@@ -170,7 +170,7 @@ export default function Tasks() {
             {STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}
           </select>
         )}
-        <button className="btn btn-primary" onClick={() => setCreating({})}>+ {t('addTask')}</button>
+        {isAdmin && <button className="btn btn-primary" onClick={() => setCreating({})}>+ {t('addTask')}</button>}
       </PageHead>
 
       <section className="tpulse">
@@ -184,10 +184,10 @@ export default function Tasks() {
         <svg className="tp-beat" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 H110 L122 22 L130 6 L140 36 L150 14 L158 22 H300" /></svg>
       </section>
 
-      <div className="tq">
+      {isAdmin && <div className="tq">
         <span className="tq-label">{t('tk_quick')}</span>
         {TEMPLATES.map(x => <button key={x.k} className="tq-btn" onClick={() => setCreating({ tpl: x.k })}><span>{x.icon}</span>{t('tpl_' + x.k)}</button>)}
-      </div>
+      </div>}
 
       <div className="tfilters">
         <div className="seg">{['today', 'overdue', 'week', 'high', 'all'].map(k => <button key={k} className={chip === k ? 'on' : ''} onClick={() => setChip(k)}>{t('tf_' + k)} <em>{counts[k]}</em></button>)}</div>
@@ -265,22 +265,29 @@ function CreateTask({ tpl, onClose, onDone }) {
   )
 }
 
+const REASON_EN = { leave: 'Caregiver on leave or sick', shift: 'Shift ended', load: 'Workload too high', skill: 'Needs a nurse or a specific skill', request: "Resident's request", emergency: 'Caregiver busy with an emergency' }
+const REASONS = [...Object.keys(REASON_EN), 'other']
+
 export function Reassign({ task, onClose, onDone }) {
   const { t } = useLang()
   const others = STAFF.filter(s => s.id !== task.assigned_worker_id)
   const [to, setTo] = useState(others[0]?.id || '')
-  const [reason, setReason] = useState('')
+  const [reason, setReason] = useState(REASONS[0])
+  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('')
-    try { await api.reassignTask(task.task_id, to, reason); onDone() } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
+    // Saved in English so the record reads the same for everyone.
+    const text = reason === 'other' ? (note.trim() ? `Other: ${note.trim()}` : 'Other') : REASON_EN[reason]
+    try { await api.reassignTask(task.task_id, to, text); onDone() } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
   }
   return (
     <Modal title={`${t('reassign')}: ${task.task_title || task.task_id}`} onClose={onClose}>
       <form className="form" onSubmit={submit}>
         <Field label={t('newWorker')} wide req><select required value={to} onChange={e => setTo(e.target.value)}>{others.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
-        <Field label={t('reason')} wide req><input required minLength="3" value={reason} onChange={e => setReason(e.target.value)} /></Field>
+        <Field label={t('reason')} wide req><select required value={reason} onChange={e => setReason(e.target.value)}>{REASONS.map(k => <option key={k} value={k}>{t('rr_' + k)}</option>)}</select></Field>
+        {reason === 'other' && <Field label={t('rr_note')} wide hint={t('optional')}><input value={note} maxLength="80" onChange={e => setNote(e.target.value)} /></Field>}
         {err && <div className="alert alert-bad wide">{err}</div>}
         <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('reassign')}</button></div>
       </form>

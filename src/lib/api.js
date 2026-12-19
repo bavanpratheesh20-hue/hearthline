@@ -58,6 +58,13 @@ async function read(url, body) {
   return val
 }
 
+function onlyMine(rows) {
+  let u = null
+  try { u = JSON.parse(localStorage.getItem('hearthline.user')) } catch { /* signed out */ }
+  if (!u || (u.role || '').toLowerCase() === 'admin') return rows
+  return rows.filter(r => r.assigned_caregiver === u.worker_id)
+}
+
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
@@ -72,11 +79,12 @@ export const api = {
     const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
     return rows[0] || null
   },
+  // Caregivers only see the residents assigned to them (admins see everyone).
   async residents() {
-    return asList(unwrap(await read(MAIN_URL, { action: 'resident_list' })))
+    return onlyMine(asList(unwrap(await read(MAIN_URL, { action: 'resident_list' }))))
   },
   async resident(resident_id) {
-    return asList(unwrap(await read(MAIN_URL, { action: 'resident_list', data: { resident_id } })))[0] || null
+    return onlyMine(asList(unwrap(await read(MAIN_URL, { action: 'resident_list', data: { resident_id } }))))[0] || null
   },
   async addResident(data) {
     return unwrap(await post(MAIN_URL, { action: 'resident', data }))
