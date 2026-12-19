@@ -1,4 +1,4 @@
-import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
+import { MAIN_URL, LOGIN_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS, SUPABASE_URL, SUPABASE_ANON_KEY } from './config'
 
 import { isDemo, demoPost } from './demo' // DEMO
 
@@ -65,6 +65,25 @@ function onlyMine(rows) {
   return rows.filter(r => r.assigned_caregiver === u.worker_id)
 }
 
+// Supabase Auth: check email + password, then read this user's own row in "profiles"
+// (role + worker_id). Row Level Security lets a user read only their own profile.
+async function supabaseLogin(email, password) {
+  const h = { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }
+  let res
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, { method: 'POST', headers: h, body: JSON.stringify({ email, password }) })
+  } catch { throw new Error('network') }
+  if (res.status === 400 || res.status === 401) return null // wrong email or password
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const s = await res.json()
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${s.user.id}&select=full_name,role,worker_id,email`, { headers: { ...h, Authorization: `Bearer ${s.access_token}` } })
+  } catch { throw new Error('network') }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const p = (await res.json())[0]
+  return p ? { ...p, email: p.email || s.user.email } : null
+}
+
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
@@ -76,6 +95,7 @@ export const api = {
   async alertReply(alert_id, by, by_id, text) { return unwrap(await post(SOS_URL, { action: 'reply', data: { alert_id, by, by_id, text } })) },
   async alertStatus(alert_id, status, by) { return unwrap(await post(SOS_URL, { action: 'status', data: { alert_id, status, by } })) },
   async login(email, password) {
+    if (SUPABASE_ANON_KEY && !isDemo()) return supabaseLogin(email, password)
     const rows = asList(unwrap(await post(LOGIN_URL, { email, password })))
     return rows[0] || null
   },

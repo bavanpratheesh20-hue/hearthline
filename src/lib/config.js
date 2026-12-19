@@ -1,6 +1,11 @@
 // Backend webhooks (SNS Agent Workbench). These are public endpoints.
 // Never put the Supabase key in this app.
 export const MAIN_URL = import.meta.env.VITE_MAIN_URL || 'https://api.agents.snsihub.ai/webhook/careflow-main'
+// Sign-in now goes straight to Supabase Auth (no SNS workflow).
+// The anon / publishable key is PUBLIC and safe in the browser. Never put the service_role key here.
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://bzndvcbywxykgoyhsiiv.supabase.co'
+export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+// Old SNS login workflow, only used while SUPABASE_ANON_KEY is empty. Remove once Supabase login works.
 export const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'https://api.agents.snsihub.ai/webhook/3a13b72b-0a8f-4656-adbc-01a60324fd2b'
 
 export const LISTS_URL = import.meta.env.VITE_LISTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-lists'

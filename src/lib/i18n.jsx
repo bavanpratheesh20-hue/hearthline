@@ -364,3 +364,6 @@ Object.assign(ta, { myReports: 'என் அறிக்கைகள்', myRep
   byCaregiver: 'பராமரிப்பாளர் வாரியாக', byResident: 'குடியிருப்பாளர் வாரியாக', whyMatters: 'ஏன் முக்கியம்',
   ik_med: 'மருந்து தவறியது', ik_check: 'பரிசோதனை தவறியது', ik_care: 'பராமரிப்புப் பணி தவறியது',
   ik_med_why: 'தாமதமான மருந்து உடல்நலத்தைப் பாதிக்கும். இப்போதே கொடுக்கவும் அல்லது செவிலியரை அழைக்கவும்.', ik_check_why: 'தவறிய பரிசோதனைகள் BP, சர்க்கரை போன்ற எச்சரிக்கைகளை மறைக்கும்.', ik_care_why: 'தாமதமான பணிகள் இல்லத்தின் பராமரிப்புத் தரத்தைக் குறைக்கும்.' })
+
+Object.assign(en, { showingN: 'Showing {n} of {total} residents · tap a row to open the full profile', room: 'Room', risk: 'Risk' })
+Object.assign(ta, { showingN: '{total} இல் {n} குடியிருப்பாளர்கள் · முழு விவரத்திற்கு வரிசையைத் தொடவும்', room: 'அறை', risk: 'ஆபத்து' })
