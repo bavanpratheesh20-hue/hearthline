@@ -114,6 +114,7 @@ export const api = {
   async staff() { return asList(unwrap(await read(LISTS_URL, { action: 'staff_list' }))) },
   async allTasks() { return asList(unwrap(await read(LISTS_URL, { action: 'task_list' }))) },
   async incidents() { return asList(unwrap(await read(LISTS_URL, { action: 'incident_list' }))) },
+  async updateResident(data) { return unwrap(await post(LISTS_URL, { action: 'resident_update', data })) },
   async claims() { return asList(unwrap(await read(LISTS_URL, { action: 'claim_list' }))) },
   async report(language) {
     return unwrap(await read(MAIN_URL, { action: 'report', language }))

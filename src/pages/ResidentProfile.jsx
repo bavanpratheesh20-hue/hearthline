@@ -6,7 +6,8 @@ import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
-import { ErrorBox, Loading, Pill } from '../components/ui'
+import { ErrorBox, Field, Loading, Modal, Pill, errText } from '../components/ui'
+import { STAFF } from '../lib/config'
 import { Timeline } from './Residents'
 
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
@@ -25,6 +26,7 @@ export default function ResidentProfile() {
   const clms = useLoad(() => api.claims().catch(() => null), [])
   const [tab, setTab] = useState('overview')
   const [showSum, setShowSum] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
@@ -79,6 +81,7 @@ export default function ResidentProfile() {
       </section>
 
       <div className="prof-actions">
+        {isAdmin && <button className="qb" onClick={() => setEditing(true)}>✎ {t('editResident')}</button>}
         {isAdmin && <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>}
         <button className="qb red" onClick={() => go('/app/incidents')}>△ {t('reportIncident')}</button>
         <button className="qb" onClick={() => go('/app/claims')}>₹ {t('fileClaim')}</button>
@@ -131,6 +134,38 @@ export default function ResidentProfile() {
           </section>
         </aside>
       </div>
+      {editing && <EditResident r={r} onClose={() => setEditing(false)} onDone={() => { setEditing(false); list.reload() }} />}
     </div>
+  )
+}
+
+const EDIT_FIELDS = [['medical_conditions', 'medicalConditions', 1], ['known_allergies', 'allergies'], ['medication_details', 'medication'], ['care_requirements', 'careNeeds', 1], ['emergency_contact', 'emergencyContact'], ['additional_notes', 'notes', 1]]
+
+// Admin only: edit a resident's care details (saved through the Hearthline Lists workflow).
+function EditResident({ r, onClose, onDone }) {
+  const { t } = useLang()
+  const [f, setF] = useState(() => Object.fromEntries([...EDIT_FIELDS.map(([k]) => [k, r[k] || '']), ['assigned_caregiver', r.assigned_caregiver || '']]))
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const set = k => e => setF({ ...f, [k]: e.target.value })
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setErr('')
+    const data = { resident_id: r.resident_id, ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])) }
+    try { await api.updateResident(data); onDone() } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
+  }
+  return (
+    <Modal title={`${t('editResident')}: ${r.full_name}`} onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        {EDIT_FIELDS.map(([k, l, big]) => (
+          <Field key={k} label={t(l)} wide={!!big} req={k !== 'additional_notes'}>
+            {big ? <textarea rows="2" required={k !== 'additional_notes'} value={f[k]} onChange={set(k)} />
+              : <input required value={f[k]} onChange={set(k)} {...(k === 'emergency_contact' ? { type: 'tel', pattern: '[+]?[0-9 ]{10,15}' } : {})} />}
+          </Field>
+        ))}
+        <Field label={t('assignedCaregiver')} req><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
+        {err && <div className="alert alert-bad wide">{err}</div>}
+        <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('save')}</button></div>
+      </form>
+    </Modal>
   )
 }

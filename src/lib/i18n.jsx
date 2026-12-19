@@ -311,7 +311,7 @@ Object.assign(en, { settings: 'Settings', setProfile: 'My profile', setRole: 'Ro
   setAbout: 'About Hearthline', setPrototype: 'prototype', setAboutText: 'Care home operations in one place: residents, tasks, shifts, incidents, claims and SOS alerts, in English and Tamil.',
   rr_leave: 'Caregiver on leave or sick', rr_shift: 'Shift ended', rr_load: 'Workload too high', rr_skill: 'Needs a nurse or a specific skill', rr_request: "Resident's request", rr_emergency: 'Caregiver busy with an emergency', rr_other: 'Other', rr_note: 'Short note',
   assignedCaregiver: 'Assigned caregiver', assignedHint: 'Only this caregiver will see this resident.', myResidentsNote: 'You can see the residents assigned to you. Only the admin can make changes.',
-  notYourResident: 'This resident is not assigned to you.', viewOnly: 'View only' })
+  notYourResident: 'This resident is not assigned to you.', editResident: 'Edit details', viewOnly: 'View only' })
 Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'என் சுயவிவரம்', setRole: 'பங்கு', setSwitch: 'கணக்கை மாற்று', setSwitchHint: 'மீண்டும் உள்நுழையாமல் இந்த சாதனத்தில் பயன்படுத்திய கணக்குகளுக்கு மாறலாம்.',
   setSwitchBtn: 'மாறு', setForget: 'இந்த சாதனத்திலிருந்து நீக்கு', setNoOthers: 'இந்த சாதனத்தில் வேறு கணக்குகள் இல்லை.', setAddAccount: 'வேறு கணக்கில் உள்நுழை',
   setLook: 'மொழி மற்றும் தோற்றம்', setLanguage: 'மொழி', setSounds: 'எச்சரிக்கை ஒலிகள்', setSoundOn: 'ஒலிகள்', setOn: 'ஆன்', setOff: 'ஆஃப்', setVolume: 'ஒலி அளவு',
@@ -319,4 +319,4 @@ Object.assign(ta, { settings: 'அமைப்புகள்', setProfile: 'எ
   setAbout: 'Hearthline பற்றி', setPrototype: 'முன்மாதிரி', setAboutText: 'குடியிருப்பாளர்கள், பணிகள், ஷிஃப்ட்கள், சம்பவங்கள், கோரிக்கைகள், SOS: அனைத்தும் ஒரே இடத்தில், ஆங்கிலம் மற்றும் தமிழில்.',
   rr_leave: 'பராமரிப்பாளர் விடுப்பில் / உடல்நலமில்லை', rr_shift: 'ஷிஃப்ட் முடிந்தது', rr_load: 'வேலைப்பளு அதிகம்', rr_skill: 'செவிலியர் / சிறப்புத் திறன் தேவை', rr_request: 'குடியிருப்பாளரின் கோரிக்கை', rr_emergency: 'பராமரிப்பாளர் அவசரத்தில் உள்ளார்', rr_other: 'மற்றவை', rr_note: 'சிறு குறிப்பு',
   assignedCaregiver: 'ஒதுக்கப்பட்ட பராமரிப்பாளர்', assignedHint: 'இந்தப் பராமரிப்பாளர் மட்டுமே இவரைப் பார்க்க முடியும்.', myResidentsNote: 'உங்களுக்கு ஒதுக்கப்பட்ட குடியிருப்பாளர்களை மட்டும் பார்க்கலாம். மாற்றங்களை நிர்வாகி மட்டுமே செய்ய முடியும்.',
-  notYourResident: 'இந்தக் குடியிருப்பாளர் உங்களுக்கு ஒதுக்கப்படவில்லை.', viewOnly: 'பார்வை மட்டும்' })
+  notYourResident: 'இந்தக் குடியிருப்பாளர் உங்களுக்கு ஒதுக்கப்படவில்லை.', editResident: 'விவரங்களைத் திருத்து', viewOnly: 'பார்வை மட்டும்' })

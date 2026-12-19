@@ -90,6 +90,7 @@ export async function demoPost(body) {
   else if (a === 'task_list') out = d.tasks
   else if (a === 'incident_list') out = d.incidents
   else if (a === 'claim_list') out = d.claims
+  else if (a === 'resident_update') { d.residents = d.residents.map(r => r.resident_id === x.resident_id ? { ...r, ...x } : r); out = d.residents.find(r => r.resident_id === x.resident_id) }
   else if (a === 'list' && 'from' in x) out = d.shifts.filter(s => s.work_date >= x.from && s.work_date <= x.to && (!x.worker_id || s.worker_id === x.worker_id))
   else if (a === 'assign') { d.shifts = d.shifts.filter(s => !(s.work_date === x.work_date && s.shift === x.shift && s.worker_id === x.worker_id)); out = { ...x, shift_id: nid('SH') }; d.shifts.push(out) }
   else if (a === 'remove') { d.shifts = d.shifts.filter(s => s.shift_id !== x.shift_id); out = {} }
