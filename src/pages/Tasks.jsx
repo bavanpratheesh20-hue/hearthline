@@ -118,7 +118,7 @@ function CreateTask({ onClose, onDone }) {
   )
 }
 
-function Reassign({ task, onClose, onDone }) {
+export function Reassign({ task, onClose, onDone }) {
   const { t } = useLang()
   const others = STAFF.filter(s => s.id !== task.assigned_worker_id)
   const [to, setTo] = useState(others[0]?.id || '')

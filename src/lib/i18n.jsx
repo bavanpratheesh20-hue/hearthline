@@ -219,6 +219,20 @@ Object.assign(ta, {
   sc_fall: 'இரவில் விழுதல்', sc_med: 'தவறிய மருந்து', sc_mood: 'மனநிலை மாற்றம்',
   aiThinking: 'AI ஆய்வு செய்கிறது…', aiWaiting: 'பதிவுக்காகக் காத்திருக்கிறது…', replay: 'மீண்டும் இயக்கு', seeDemo: 'AI செயல்படுவதைப் பாருங்கள்',
 })
+Object.assign(en, {
+  needsAttention: 'Needs attention now', allCalm: 'Nothing needs you right now. Everything is on track.',
+  overdueBy: 'overdue', highAttentionRes: 'High-attention resident', compItem: 'Compliance check overdue', open: 'Open', view: 'View',
+  hintNeedWatch: 'need close attention', hintOverdue: 'overdue', hintClaims: 'claims filed', hintCompliance: 'compliance items', hintAllGood: 'all on track',
+  staffOnShift: 'Staff on shift today', tasksLeft: 'left today', overloaded: 'Busy', free: 'All done', noShiftTasks: 'No tasks today',
+  activity: 'Recent activity', activityEmpty: 'No activity yet today.', actCompleted: 'completed', actStarted: 'started', actDue: 'has due', actIncident: 'Incident reported', actClaim: 'Claim filed', actNote: 'From today\'s tasks and reports filed in this browser.',
+})
+Object.assign(ta, {
+  needsAttention: 'இப்போது கவனம் தேவை', allCalm: 'இப்போது எதுவும் உங்களுக்காகக் காத்திருக்கவில்லை. அனைத்தும் சரியாக நடக்கிறது.',
+  overdueBy: 'தாமதம்', highAttentionRes: 'அதிக கவனம் தேவைப்படும் குடியிருப்பாளர்', compItem: 'இணக்கச் சரிபார்ப்பு தாமதம்', open: 'திற', view: 'பார்',
+  hintNeedWatch: 'பேருக்கு அதிக கவனம்', hintOverdue: 'தாமதம்', hintClaims: 'கோரிக்கைகள்', hintCompliance: 'இணக்க உருப்படிகள்', hintAllGood: 'அனைத்தும் சரி',
+  staffOnShift: 'இன்று பணியில் உள்ளவர்கள்', tasksLeft: 'இன்று மீதம்', overloaded: 'பணிச்சுமை', free: 'முடிந்தது', noShiftTasks: 'இன்று பணிகள் இல்லை',
+  activity: 'சமீபத்திய செயல்பாடு', activityEmpty: 'இன்று இன்னும் செயல்பாடு இல்லை.', actCompleted: 'முடித்தார்', actStarted: 'தொடங்கினார்', actDue: 'கெடு', actIncident: 'சம்பவம் பதிவு', actClaim: 'கோரிக்கை பதிவு', actNote: 'இன்றைய பணிகள் மற்றும் இந்த உலாவியில் பதிவானவை.',
+})
 const dict = { en, ta }
 const LangCtx = createContext(null)
 
