@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import LangToggle from '../components/LangToggle'
 import { api } from '../lib/api'
@@ -12,7 +12,8 @@ export default function Login() {
   const { t } = useLang()
   const { user, signIn } = useAuth()
   const nav = useNavigate()
-  const [email, setEmail] = useState('')
+  const loc = useLocation()
+  const [email, setEmail] = useState(loc.state?.email || '')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')

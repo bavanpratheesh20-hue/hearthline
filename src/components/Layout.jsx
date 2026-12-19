@@ -1,4 +1,4 @@
-import { clearData } from '../lib/api'
+import { clearData, dataAt } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { loadStaff } from '../lib/tasks'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -29,7 +29,7 @@ const Icon = ({ d }) => (
 
 export default function Layout() {
   const { user, isAdmin, signOut } = useAuth()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const nav = useNavigate()
   const loc = useLocation()
   const [open, setOpen] = useState(false)
@@ -40,6 +40,9 @@ export default function Layout() {
   const initials = toInitials(user?.full_name)
   const page = loc.pathname.split('/')[2] || 'dashboard'
   const idx = Math.max(0, items.indexOf(page))
+  const title = page === 'shifts' && !isAdmin ? t('myShifts') : t(page)
+  useEffect(() => { document.title = `${title} · Hearthline` }, [title])
+  const at = dataAt()
 
   return (
     <div className={`shell ${isAdmin ? '' : 'is-carer'}`} data-theme={theme}>
@@ -63,8 +66,9 @@ export default function Layout() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <HearthLine index={idx} count={items.length} routeKey={page} />
+          <div className="topbar-left"><h2 className="page-title">{title}</h2><HearthLine index={idx} count={items.length} routeKey={page} /></div>
           <div className="topbar-right">
+            {at && <span className="updated hide-sm">{t('updatedAt')} {new Date(at).toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</span>}
             <button className="btn btn-ghost btn-sm" title={t('refreshHint')} onClick={() => { clearData(); window.location.reload() }}>↻ {t('refresh')}</button>
             <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>
               <span className={theme === 'dark' ? 'on' : ''}>☾ {t('themeDark')}</span>

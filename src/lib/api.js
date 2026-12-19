@@ -69,6 +69,7 @@ let data = null
 try { data = JSON.parse(localStorage.getItem(DKEY)) } catch { data = null }
 let pending = null
 const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify(data)) } catch { /* storage full */ } }
+export const dataAt = () => data?.at || data?._at || null
 export function clearData() { data = null; pending = null; localStorage.removeItem(DKEY); cache.clear() }
 export async function appData(force) {
   if (data && !force) return data
@@ -76,6 +77,7 @@ export async function appData(force) {
     let d = unwrap(j)
     if (Array.isArray(d)) d = d[0]
     if (!d || typeof d !== 'object' || !('residents' in d)) throw new Error('bad data')
+    if (!d.at) d._at = new Date().toISOString()
     data = d; keep(); return d
   }).finally(() => { pending = null })
   return pending
@@ -89,6 +91,12 @@ function add(list, row) { if (!data?.[list]) return; data[list] = [row, ...data[
 function drop(list, match) { if (!data?.[list]) return; data[list] = data[list].filter(x => !match(x)); keep() }
 const row = (r, fallback) => { const v = Array.isArray(r) ? r[0] : r; return v && typeof v === 'object' && !('statusCode' in v) ? { ...fallback, ...v } : fallback }
 
+// Find the record ID the backend sent back (e.g. INC-012), else a temporary one.
+function realId(r, re, prefix) {
+  const v = Array.isArray(r) ? r[0] : r
+  if (v && typeof v === 'object') { const k = Object.keys(v).find(x => re.test(x.trim())); if (k && v[k]) return String(v[k]).trim() }
+  return `${prefix}-${Date.now()}`
+}
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
@@ -136,12 +144,12 @@ export const api = {
   // These two run Gemini (AI review) inside SNS.
   async incident(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: x }))
-    add('incidents', { incident_id: `INC-${Date.now()}`, created_at: new Date().toISOString(), review_status: 'Open', ...x })
+    add('incidents', { incident_id: realId(r, /^incident_?id$/i, 'INC'), created_at: new Date().toISOString(), review_status: 'Open', ...x })
     return r
   },
   async claim(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: x }))
-    add('claims', { claim_id: `CLM-${Date.now()}`, created_at: new Date().toISOString(), review_status: 'Pending', ...x })
+    add('claims', { claim_id: realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), created_at: new Date().toISOString(), review_status: 'Pending', ...x })
     return r
   },
   async compliance() { return (await appData()).overdue || [] },

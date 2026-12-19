@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
-import { ErrorBox, Loading, PageHead, Pill, Toast } from '../components/ui'
+import { ErrorBox, Loading, PageHead, Pill, Toast, fmtDate } from '../components/ui'
 import { Reassign } from './Tasks'
 import { issueKind } from './Details'
 
@@ -25,7 +25,8 @@ export default function Compliance() {
   const [group, setGroup] = useState('')
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState('')
-  const flash = m => { setToast(m); setTimeout(() => setToast(''), 2500) }
+  const [bad, setBad] = useState(false)
+  const flash = (m, b = false) => { setBad(b); setToast(m); setTimeout(() => setToast(''), 2500) }
   const [tasks, residents] = data.data || [[], []]
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
   const now = iso(new Date())
@@ -37,15 +38,14 @@ export default function Compliance() {
 
   async function markDone(x) {
     setBusy(x.task_id)
-    try { await api.updateTask(x.task_id, 'Completed'); flash(t('taskUpdated')); data.reload() } catch { flash(t('error')) } finally { setBusy('') }
+    try { await api.updateTask(x.task_id, 'Completed'); flash(t('taskUpdated')); data.reload() } catch { flash(t('error'), true) } finally { setBusy('') }
   }
 
   return (
     <div className="stack">
       <PageHead title={t('complianceTitle')} sub={isAdmin ? t('complianceSub') : t('complianceMine')}>
-        <button className="btn btn-ghost" onClick={data.reload}>{t('refresh')}</button>
       </PageHead>
-      <Toast msg={toast} />
+      <Toast msg={toast} bad={bad} />
       {data.loading ? <Loading /> : data.error ? <ErrorBox error={data.error} onRetry={data.reload} /> : (
         <>
           <section className={`panel comp-score ${kind}`}>
@@ -76,7 +76,7 @@ export default function Compliance() {
                   <li key={x.task_id} className="rec panel rise sev-edge-bad" style={{ '--i': Math.min(i, 10) }}>
                     <div className="rec-main">
                       <div className="rec-top"><Link to={`/app/compliance/${x.task_id}`} className="rid">{x.task_id}</Link><Link to={`/app/compliance/${x.task_id}`}><b>{x.task_title || x.task_id}</b></Link><Pill kind="bad">{lateBy(x, t)}</Pill><Pill kind="warn">{t(issueKind(x))}</Pill>{x.priority && <Pill kind={/high/i.test(x.priority) ? 'warn' : 'info'}>{x.priority}</Pill>}</div>
-                      <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {t('due')} {x.due_date} {String(x.due_time || '').slice(0, 5)}{isAdmin ? ` · ${staffName(x.assigned_worker_id)}` : ''}</small>
+                      <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {t('due')} {fmtDate(x.due_date)} {String(x.due_time || '').slice(0, 5)}{isAdmin ? ` · ${staffName(x.assigned_worker_id)}` : ''}</small>
                     </div>
                     <div className="rec-acts">
                       <Link className="btn btn-ghost btn-sm" to={`/app/compliance/${x.task_id}`}>{t('viewDetails')} →</Link>
