@@ -130,7 +130,10 @@ export const api = {
   async tasks(assigned_worker_id) { return ((await appData()).tasks || []).filter(x => x.assigned_worker_id === assigned_worker_id) },
   async addTask(x) {
     const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'create', data: x }))
-    add('tasks', row(r, { task_id: `TSK-${Date.now()}`, status: 'Pending', ...x }))
+    const id = realId(r, /^task_?id$/i, 'TSK')
+    add('tasks', row(r, { task_id: id, status: 'Pending', ...x }))
+    // No real ID came back: reload the data on the next screen, so Done/Reassign use the real ID.
+    if (/^TSK-\d{10,}$/.test(id)) clearData()
     return r
   },
   async updateTask(task_id, status) {
