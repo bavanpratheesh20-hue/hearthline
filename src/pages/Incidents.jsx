@@ -7,7 +7,7 @@ import { useLoad } from '../lib/useLoad'
 import { ErrorBox, Field, Loading, PageHead, Pill, Required, errText, nowTime, today } from '../components/ui'
 import Triage from '../components/Triage'
 import { addLog } from '../lib/localLog'
-import { SEVERITY, getReview, saveReview, sevOf } from '../lib/reviews'
+import { SEVERITY, getReview, saveReview, sevOf, isMine } from '../lib/reviews'
 
 const CATS = [['Fall', 'fall'], ['Medication', 'medicationErr'], ['Behaviour', 'behaviour'], ['Injury', 'injury'], ['Illness', 'illness'], ['Other', 'otherCat']]
 const catKey = v => CATS.find(c => c[0] === v)?.[1] || 'otherCat'
@@ -17,17 +17,16 @@ const STATUS = [['Open', 'stOpen', 'warn'], ['Reviewed', 'stReviewed', 'info'], 
 export default function Incidents() {
   const { t } = useLang()
   const { isAdmin } = useAuth()
-  const [tab, setTab] = useState('report')
+  const [tab, setTab] = useState(isAdmin ? 'list' : 'report')
+  const listName = isAdmin ? t('allIncidents') : t('myReports')
   return (
     <div className="stack">
-      <PageHead title={isAdmin && tab === 'list' ? t('allIncidents') : t('reportIncident')} sub={isAdmin && tab === 'list' ? t('allIncidentsSub') : t('incidentSub')} />
-      {isAdmin && (
-        <div className="tabs">
-          <button className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>＋ {t('reportIncident')}</button>
-          <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>☰ {t('allIncidents')}</button>
-        </div>
-      )}
-      {isAdmin && tab === 'list' ? <AllIncidents /> : <ReportForm />}
+      <PageHead title={tab === 'list' ? listName : t('reportIncident')} sub={tab === 'list' ? (isAdmin ? t('allIncidentsSub') : t('myReportsSub')) : t('incidentSub')} />
+      <div className="tabs">
+        <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>☰ {listName}</button>
+        <button className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>＋ {t('reportIncident')}</button>
+      </div>
+      {tab === 'list' ? <AllIncidents /> : <ReportForm />}
     </div>
   )
 }
@@ -98,11 +97,12 @@ function ReportForm() {
 
 function AllIncidents() {
   const { t } = useLang()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const list = useLoad(() => Promise.all([api.incidents(), api.residents()]), [])
-  const [fc, setFc] = useState(''), [fs, setFs] = useState(''), [fr, setFr] = useState(''), [fst, setFst] = useState('')
+  const [fc, setFc] = useState(''), [fs, setFs] = useState(''), [fr, setFr] = useState(''), [fst, setFst] = useState(isAdmin ? 'Open' : '')
   const [, bump] = useState(0)
-  const [rows, residents] = list.data || [[], []]
+  const [all, residents] = list.data || [[], []]
+  const rows = isAdmin ? all : all.filter(x => isMine(x, user))
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
   const status = x => getReview(x.incident_id, x)?.status || 'Open'
   const sorted = useMemo(() => [...rows].sort((a, b) => String(b.created_at || b.incident_date).localeCompare(String(a.created_at || a.incident_date))), [rows])
@@ -122,7 +122,7 @@ function AllIncidents() {
       <div className="list-filters panel">
         <select value={fc} onChange={e => setFc(e.target.value)} aria-label={t('category')}><option value="">{t('category')}: {t('tf_all')}</option>{CATS.map(([v, k]) => <option key={v} value={v}>{t(k)}</option>)}</select>
         <select value={fs} onChange={e => setFs(e.target.value)} aria-label={t('severity')}><option value="">{t('severity')}: {t('tf_all')}</option>{SEVERITY.map(s => <option key={s.v} value={s.v}>{t(s.k)}</option>)}</select>
-        <select value={fr} onChange={e => setFr(e.target.value)} aria-label={t('resident')}><option value="">{t('resident')}: {t('tf_all')}</option>{residents.map(r => <option key={r.resident_id} value={r.resident_id}>{r.full_name}</option>)}</select>
+        <select value={fr} onChange={e => setFr(e.target.value)} aria-label={t('resident')}><option value="">{t('resident')}: {t('tf_all')}</option>{residents.filter(r => rows.some(x => x.resident_id === r.resident_id)).map(r => <option key={r.resident_id} value={r.resident_id}>{r.full_name}</option>)}</select>
         <select value={fst} onChange={e => setFst(e.target.value)} aria-label={t('status')}><option value="">{t('status')}: {t('tf_all')}</option>{STATUS.map(([s, k]) => <option key={s} value={s}>{t(k)}</option>)}</select>
         <button className="btn btn-ghost btn-sm" onClick={list.reload}>{t('refresh')}</button>
       </div>
@@ -134,8 +134,8 @@ function AllIncidents() {
               <li key={x.incident_id || i} className={`rec panel rise sev-edge-${sev?.kind || 'none'}`} style={{ '--i': Math.min(i, 10) }}>
                 <div className="rec-main">
                   <div className="rec-top">
-                    <span className="rid">{x.incident_id}</span>
-                    <b>{t(catKey(x.category))}</b>
+                    <Link to={`/app/incidents/${x.incident_id}`} className="rid">{x.incident_id}</Link>
+                    <Link to={`/app/incidents/${x.incident_id}`}><b>{t(catKey(x.category))}</b></Link>
                     {sev && <Pill kind={sev.kind}>{t(sev.k)}</Pill>}
                     <Pill kind={S[2]}>{t(S[1])}</Pill>
                   </div>
@@ -143,9 +143,10 @@ function AllIncidents() {
                   <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {x.location || '—'} · {x.incident_date} {String(x.incident_time || '').slice(0, 5)}{x.reported_by ? ` · ${t('reportedBy')}: ${x.reported_by}` : ''}</small>
                 </div>
                 <div className="rec-acts">
-                  {st !== 'Reviewed' && st !== 'Closed' && <button className="btn btn-soft btn-sm" onClick={() => mark(x, 'Reviewed')}>✓ {t('markReviewed')}</button>}
+                  <Link className="btn btn-ghost btn-sm" to={`/app/incidents/${x.incident_id}`}>{t('viewDetails')} →</Link>
+                  {isAdmin && <>{st !== 'Reviewed' && st !== 'Closed' && <button className="btn btn-soft btn-sm" onClick={() => mark(x, 'Reviewed')}>✓ {t('markReviewed')}</button>}
                   {st !== 'Closed' ? <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Closed')}>{t('closeIt')}</button>
-                    : <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Open')}>{t('reopen')}</button>}
+                    : <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Open')}>{t('reopen')}</button>}</>}
                 </div>
               </li>
             )

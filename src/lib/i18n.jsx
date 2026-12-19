@@ -348,3 +348,19 @@ Object.assign(ta, { allIncidents: 'அனைத்து சம்பவங்�
   compExplain: 'இதுவரை உள்ள {b} பணிகளில் {a} நேரத்தில் முடிந்தன.', overdueItems: 'தாமதமானவை', fixIt: 'சரிசெய்',
   downloadPdf: 'PDF பதிவிறக்கு', regenerate: 'அறிக்கையைப் புதுப்பி', reportEmpty: 'வரைபடங்கள் மற்றும் AI சுருக்கத்துடன் ஒரு பக்க அறிக்கைக்கு "அறிக்கை உருவாக்கு" அழுத்தவும்.', generatedOn: 'உருவாக்கப்பட்டது', incidentsByType: 'வகைவாரியாகச் சம்பவங்கள்', spendByCategory: 'வகைவாரியாகக் கோரிக்கைகள்',
   loginArtTitle: 'ஒவ்வொரு குடியிருப்பாளரும், ஒவ்வொரு பராமரிப்பாளரும், ஒரே அமைதியான இடத்தில்.', home: 'முகப்பு', menu: 'மெனு' })
+
+// Detail pages, my reports, reject reasons (19 Dec)
+Object.assign(en, { myReports: 'My reports', myReportsSub: 'Incidents you reported and their status.', myClaims: 'My claims', myClaimsSub: 'Claims you filed and their status.',
+  viewDetails: 'View', historyTitle: 'History', submittedWord: 'Submitted', reasonWord: 'Reason', notFoundOrNotYours: 'This record was not found, or it is not one of yours.',
+  noAiSaved: 'No AI review saved for this record.', aiCheck: 'check', flagged: 'Problems flagged', missingInfo: 'Missing', note: 'Note',
+  rejectWhy: 'Why are you rejecting it?', confirmReject: 'Reject claim', rj_receipt: 'No receipt attached', rj_amount: 'Amount too high', rj_cover: 'Not covered by policy', rj_dup: 'Duplicate claim', rj_details: 'Details missing or wrong', rj_other: 'Other',
+  byCaregiver: 'By caregiver', byResident: 'By resident', whyMatters: 'Why it matters',
+  ik_med: 'Missed medicine', ik_check: 'Missed check', ik_care: 'Missed care task',
+  ik_med_why: 'A late or missed dose can make the resident unwell. Give it now or call the nurse.', ik_check_why: 'Missed checks hide early warning signs like high BP or sugar.', ik_care_why: 'Late care tasks add up and lower the home’s care quality score.' })
+Object.assign(ta, { myReports: 'என் அறிக்கைகள்', myReportsSub: 'நீங்கள் பதிவு செய்த சம்பவங்களும் அவற்றின் நிலையும்.', myClaims: 'என் கோரிக்கைகள்', myClaimsSub: 'நீங்கள் தாக்கல் செய்த கோரிக்கைகளும் நிலையும்.',
+  viewDetails: 'பார்', historyTitle: 'வரலாறு', submittedWord: 'சமர்ப்பிக்கப்பட்டது', reasonWord: 'காரணம்', notFoundOrNotYours: 'இந்தப் பதிவு இல்லை அல்லது உங்களுடையது அல்ல.',
+  noAiSaved: 'இதற்கு AI மதிப்பீடு இல்லை.', aiCheck: 'சோதனை', flagged: 'கண்டறிந்த சிக்கல்கள்', missingInfo: 'விடுபட்டவை', note: 'குறிப்பு',
+  rejectWhy: 'ஏன் நிராகரிக்கிறீர்கள்?', confirmReject: 'கோரிக்கையை நிராகரி', rj_receipt: 'ரசீது இல்லை', rj_amount: 'தொகை அதிகம்', rj_cover: 'கொள்கையில் அடங்காது', rj_dup: 'இரட்டைக் கோரிக்கை', rj_details: 'விவரங்கள் இல்லை / தவறு', rj_other: 'மற்றவை',
+  byCaregiver: 'பராமரிப்பாளர் வாரியாக', byResident: 'குடியிருப்பாளர் வாரியாக', whyMatters: 'ஏன் முக்கியம்',
+  ik_med: 'மருந்து தவறியது', ik_check: 'பரிசோதனை தவறியது', ik_care: 'பராமரிப்புப் பணி தவறியது',
+  ik_med_why: 'தாமதமான மருந்து உடல்நலத்தைப் பாதிக்கும். இப்போதே கொடுக்கவும் அல்லது செவிலியரை அழைக்கவும்.', ik_check_why: 'தவறிய பரிசோதனைகள் BP, சர்க்கரை போன்ற எச்சரிக்கைகளை மறைக்கும்.', ik_care_why: 'தாமதமான பணிகள் இல்லத்தின் பராமரிப்புத் தரத்தைக் குறைக்கும்.' })

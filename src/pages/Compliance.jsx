@@ -7,6 +7,7 @@ import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
 import { ErrorBox, Loading, PageHead, Pill, Toast } from '../components/ui'
 import { Reassign } from './Tasks'
+import { issueKind } from './Details'
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const lateBy = (x, t) => {
@@ -21,6 +22,7 @@ export default function Compliance() {
   const { user, isAdmin } = useAuth()
   const data = useLoad(() => Promise.all([loadTasks(user, isAdmin), api.residents()]), [user?.worker_id, isAdmin])
   const [fixing, setFixing] = useState(null)
+  const [group, setGroup] = useState('')
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState('')
   const flash = m => { setToast(m); setTimeout(() => setToast(''), 2500) }
@@ -64,15 +66,20 @@ export default function Compliance() {
             <div className="panel all-good"><span className="big-check">✓</span><p>{t('noCompliance')}</p></div>
           ) : (
             <section className="stack">
-              <h2 className="sec-title">{t('overdueItems')}</h2>
+              <div className="rec-top"><h2 className="sec-title">{t('overdueItems')}</h2>
+                <div className="tabs">{[['', 'tf_all'], ['worker', 'byCaregiver'], ['resident', 'byResident']].filter(([g]) => isAdmin || g !== 'worker').map(([g, k]) => <button key={g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>{t(k)}</button>)}</div></div>
+              {Object.entries(late.reduce((m, x) => { const k = group === 'worker' ? staffName(x.assigned_worker_id) : group === 'resident' ? name(x.resident_id) : ''; (m[k] = m[k] || []).push(x); return m }, {})).map(([g, items]) => (
+              <div key={g} className="stack">
+              {g && <h3 className="sec-title">{g} · {items.length}</h3>}
               <ul className="rec-list">
-                {late.map((x, i) => (
+                {items.map((x, i) => (
                   <li key={x.task_id} className="rec panel rise sev-edge-bad" style={{ '--i': Math.min(i, 10) }}>
                     <div className="rec-main">
-                      <div className="rec-top"><span className="rid">{x.task_id}</span><b>{x.task_title || x.task_id}</b><Pill kind="bad">{lateBy(x, t)}</Pill>{x.priority && <Pill kind={/high/i.test(x.priority) ? 'warn' : 'info'}>{x.priority}</Pill>}</div>
+                      <div className="rec-top"><Link to={`/app/compliance/${x.task_id}`} className="rid">{x.task_id}</Link><Link to={`/app/compliance/${x.task_id}`}><b>{x.task_title || x.task_id}</b></Link><Pill kind="bad">{lateBy(x, t)}</Pill><Pill kind="warn">{t(issueKind(x))}</Pill>{x.priority && <Pill kind={/high/i.test(x.priority) ? 'warn' : 'info'}>{x.priority}</Pill>}</div>
                       <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {t('due')} {x.due_date} {String(x.due_time || '').slice(0, 5)}{isAdmin ? ` · ${staffName(x.assigned_worker_id)}` : ''}</small>
                     </div>
                     <div className="rec-acts">
+                      <Link className="btn btn-ghost btn-sm" to={`/app/compliance/${x.task_id}`}>{t('viewDetails')} →</Link>
                       {isAdmin
                         ? <button className="btn btn-primary btn-sm" onClick={() => setFixing(x)}>🔧 {t('fixIt')}</button>
                         : <button className="btn btn-primary btn-sm" disabled={busy === x.task_id} onClick={() => markDone(x)}>✓ {t('markDone')}</button>}
@@ -80,6 +87,7 @@ export default function Compliance() {
                   </li>
                 ))}
               </ul>
+              </div>))}
             </section>
           )}
         </>

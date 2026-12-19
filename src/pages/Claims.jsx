@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { AiResult, ErrorBox, Field, Loading, PageHead, Pill, Required, errText, today } from '../components/ui'
 import { addLog } from '../lib/localLog'
-import { getReview, saveReview } from '../lib/reviews'
+import { getReview, saveReview, isMine } from '../lib/reviews'
 
 const CATS = [['Medicine', 'medicine'], ['Doctor visit', 'doctor'], ['Hospital', 'hospital'], ['Equipment', 'equipment'], ['Transport', 'transport'], ['Other', 'otherCat']]
 
@@ -18,17 +18,16 @@ const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 export default function Claims() {
   const { t } = useLang()
   const { isAdmin } = useAuth()
-  const [tab, setTab] = useState('file')
-  const list = isAdmin && tab === 'list'
+  const [tab, setTab] = useState(isAdmin ? 'list' : 'file')
+  const list = tab === 'list'
+  const listName = isAdmin ? t('allClaims') : t('myClaims')
   return (
     <div className="stack">
-      <PageHead title={list ? t('allClaims') : t('fileClaim')} sub={list ? t('allClaimsSub') : t('claimSub')} />
-      {isAdmin && (
-        <div className="tabs">
-          <button className={tab === 'file' ? 'on' : ''} onClick={() => setTab('file')}>＋ {t('fileClaim')}</button>
-          <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>☰ {t('allClaims')}</button>
-        </div>
-      )}
+      <PageHead title={list ? listName : t('fileClaim')} sub={list ? (isAdmin ? t('allClaimsSub') : t('myClaimsSub')) : t('claimSub')} />
+      <div className="tabs">
+        <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>☰ {listName}</button>
+        <button className={tab === 'file' ? 'on' : ''} onClick={() => setTab('file')}>＋ {t('fileClaim')}</button>
+      </div>
       {list ? <AllClaims /> : <ClaimForm />}
     </div>
   )
@@ -84,18 +83,20 @@ function ClaimForm() {
 
 function AllClaims() {
   const { t } = useLang()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
+  const nav = useNavigate()
   const list = useLoad(() => Promise.all([api.claims(), api.residents()]), [])
-  const [fst, setFst] = useState('Pending')
+  const [fst, setFst] = useState(isAdmin ? 'Pending' : '')
   const [, bump] = useState(0)
-  const [rows, residents] = list.data || [[], []]
+  const [all, residents] = list.data || [[], []]
+  const rows = isAdmin ? all : all.filter(x => isMine(x, user))
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
   const status = x => getReview(x.claim_id, x)?.status || 'Pending'
   const sorted = useMemo(() => [...rows].sort((a, b) => String(b.created_at || b.claim_date).localeCompare(String(a.created_at || a.claim_date))), [rows])
   const shown = sorted.filter(x => !fst || status(x) === fst)
   const sum = s => rows.filter(x => status(x) === s).reduce((a, x) => a + Number(x.claim_amount || 0), 0)
   const [err, setErr] = useState(null)
-  const mark = async (x, s) => { setErr(null); try { await saveReview('claim', x.claim_id, s, user?.full_name); bump(n => n + 1) } catch (e) { setErr(e) } }
+  const mark = async (x, s) => { setErr(null); try { await saveReview('claim', x.claim_id, s, user?.full_name, '', x); bump(n => n + 1) } catch (e) { setErr(e) } }
 
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
@@ -118,15 +119,16 @@ function AllClaims() {
               <li key={x.claim_id || i} className="rec panel rise" style={{ '--i': Math.min(i, 10) }}>
                 <div className="rec-amt">{rupee(x.claim_amount)}</div>
                 <div className="rec-main">
-                  <div className="rec-top"><span className="rid">{x.claim_id}</span><b>{t(catKey(x.claim_category))}</b><Pill kind={S[2]}>{t(S[1])}</Pill></div>
+                  <div className="rec-top"><Link to={`/app/claims/${x.claim_id}`} className="rid">{x.claim_id}</Link><Link to={`/app/claims/${x.claim_id}`}><b>{t(catKey(x.claim_category))}</b></Link><Pill kind={S[2]}>{t(S[1])}</Pill>{st === 'Rejected' && rv?.reason && <small className="muted">{rv.reason}</small>}</div>
                   <p>{x.description}</p>
                   <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {x.claim_date}{x.submitted_by ? ` · ${t('submittedBy')}: ${x.submitted_by}` : ''}{rv && st !== 'Pending' ? ` · ${t(S[1])} ${t('byWord')} ${rv.by}` : ''}</small>
                 </div>
                 <div className="rec-acts">
-                  {st === 'Pending' ? <>
+                  <Link className="btn btn-ghost btn-sm" to={`/app/claims/${x.claim_id}`}>{t('viewDetails')} →</Link>
+                  {isAdmin && (st === 'Pending' ? <>
                     <button className="btn btn-ok btn-sm" onClick={() => mark(x, 'Approved')}>✓ {t('approve')}</button>
-                    <button className="btn btn-bad btn-sm" onClick={() => mark(x, 'Rejected')}>✕ {t('reject')}</button>
-                  </> : <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Pending')}>↺ {t('undoDecision')}</button>}
+                    <button className="btn btn-bad btn-sm" onClick={() => nav(`/app/claims/${x.claim_id}`, { state: { reject: true } })}>✕ {t('reject')}</button>
+                  </> : <button className="btn btn-ghost btn-sm" onClick={() => mark(x, 'Pending')}>↺ {t('undoDecision')}</button>)}
                 </div>
               </li>
             )

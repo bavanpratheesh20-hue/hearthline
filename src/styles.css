@@ -931,3 +931,11 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 
 @keyframes hlPulse { 50% { opacity: .65 } }
 @media (prefers-reduced-motion: reduce) { .la-house { stroke-dashoffset: 0 } .la-heart { opacity: 1 } }
+
+/* Detail pages (19 Dec) */
+.detail .dt-head { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-left: 5px solid var(--accent) }
+.detail .dt-head h1 { margin: 4px 0 8px; font-size: 22px }
+.dt-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127,127,127,.15)) }
+.dt-row span { color: var(--muted, #888) }
+.dt-hist { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px }
+.rec-top .tabs { margin: 0 0 0 auto }

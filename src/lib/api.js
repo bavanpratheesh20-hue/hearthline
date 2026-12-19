@@ -116,7 +116,7 @@ export const api = {
   async incidents() { return asList(unwrap(await read(LISTS_URL, { action: 'incident_list' }))) },
   async updateResident(data) { return unwrap(await post(LISTS_URL, { action: 'resident_update', data })) },
   // Admin review status: kind = 'incident' | 'claim'.
-  async review(kind, id, status, by) { return unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at: new Date().toISOString() } })) },
+  async review(kind, id, status, by, reason) { return unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at: new Date().toISOString(), ...(reason ? { reason } : {}) } })) },
   async claims() { return asList(unwrap(await read(LISTS_URL, { action: 'claim_list' }))) },
   async report(language) {
     return unwrap(await read(MAIN_URL, { action: 'report', language }))
