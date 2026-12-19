@@ -209,6 +209,16 @@ Object.assign(ta, {
   endTitle: 'உங்கள் இல்லத்துக்கு அன்பைக் கொண்டு வாருங்கள்', endSub: 'உங்கள் இல்லம் வழங்கிய ஊழியர் கணக்கில் உள்நுழையவும்.',
 })
 
+Object.assign(en, {
+  demoKick: 'See it think', demoTitle: 'Report an incident. Watch the AI review it.', demoSub: 'Pick a situation. The report fills itself in, and Hearthline\'s AI checks it in seconds: how urgent it is, what is missing, and what to do next.',
+  sc_fall: 'A fall at night', sc_med: 'A missed medicine', sc_mood: 'A change in mood',
+  aiThinking: 'AI is reviewing…', aiWaiting: 'Waiting for the report…', replay: 'Play again', seeDemo: 'Watch the AI at work',
+})
+Object.assign(ta, {
+  demoKick: 'செயலில் பாருங்கள்', demoTitle: 'சம்பவத்தைப் பதிவு செய்யுங்கள். AI ஆய்வைப் பாருங்கள்.', demoSub: 'ஒரு சூழ்நிலையைத் தேர்ந்தெடுங்கள். பதிவு தானாக நிரம்பும்; AI நொடிகளில் அவசரம், விடுபட்டவை, அடுத்த படிகளைச் சொல்லும்.',
+  sc_fall: 'இரவில் விழுதல்', sc_med: 'தவறிய மருந்து', sc_mood: 'மனநிலை மாற்றம்',
+  aiThinking: 'AI ஆய்வு செய்கிறது…', aiWaiting: 'பதிவுக்காகக் காத்திருக்கிறது…', replay: 'மீண்டும் இயக்கு', seeDemo: 'AI செயல்படுவதைப் பாருங்கள்',
+})
 const dict = { en, ta }
 const LangCtx = createContext(null)
 

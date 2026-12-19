@@ -568,3 +568,42 @@ td { padding: 11px 14px; border-bottom: 1px solid var(--line) }
 }
 .word { margin-right: .26em } .lp-side .logo span { letter-spacing: 0 }
 @media (max-width: 820px) { .lp-head .w > .btn { display: none } .lp-head .w { flex-wrap: nowrap; min-height: 60px } }
+
+/* live AI demo */
+.aid { margin-top: 34px; display: flex; flex-direction: column; gap: 18px }
+.aid-chips { display: flex; gap: 10px; flex-wrap: wrap }
+.aid-chips button { display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(127,208,224,.25); background: rgba(255,255,255,.05); color: #DDEDF1; font-weight: 700; cursor: pointer; transition: .25s }
+.aid-chips button span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(127,208,224,.15); color: #7FD0E0 }
+.aid-chips button:hover { border-color: rgba(127,208,224,.6) }
+.aid-chips button.on { background: linear-gradient(135deg, #3B8C9F, #1F5868); border-color: transparent; color: #fff; box-shadow: 0 10px 24px -10px rgba(59,140,159,.9) }
+.aid-chips button.on span { background: rgba(255,255,255,.2); color: #fff }
+.aid-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: stretch; perspective: 1200px }
+.aid-form, .aid-ai { border-radius: 22px; padding: 22px; background: rgba(255,255,255,.05); border: 1px solid rgba(127,208,224,.2); backdrop-filter: blur(12px); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8) }
+.aid-form { display: flex; flex-direction: column; gap: 12px; animation: wordIn .5s both }
+.aid-top { display: flex; gap: 8px; align-items: center; font-weight: 800; color: #F2FAFC; margin-bottom: 4px }
+.aid-dot { width: 9px; height: 9px; border-radius: 50%; background: #EE6455; box-shadow: 0 0 0 4px rgba(238,100,85,.2) }
+.aid-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: #A9C2CA }
+.aid-in { padding: 10px 12px; border-radius: 10px; background: rgba(6,16,30,.5); border: 1px solid rgba(255,255,255,.14); color: #E6F1F4; font-size: 14.5px; font-weight: 500; min-height: 42px }
+.aid-in.tall { min-height: 74px }
+.caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: #7FD0E0; animation: blink 1s steps(1) infinite }
+@keyframes blink { 50% { opacity: 0 } }
+.aid-submit { margin-top: 4px; align-self: flex-end; display: inline-flex; gap: 8px; align-items: center; padding: 10px 20px; border-radius: 11px; font-weight: 800; background: linear-gradient(135deg, #3B8C9F, #1F5868); color: #fff; transition: transform .15s, box-shadow .3s }
+.aid-submit.pressed { transform: scale(.97); box-shadow: 0 0 0 8px rgba(127,208,224,.18), 0 0 30px rgba(127,208,224,.5) }
+.aid-submit .spinner { width: 16px; height: 16px; border-width: 2px }
+.aid-ai { position: relative; overflow: hidden; transition: transform .7s cubic-bezier(.2,.7,.2,1), background .5s, border-color .5s }
+.aid-ai.show { background: linear-gradient(160deg, #FFFDF6, #F1EEDF); border-color: rgba(255,255,255,.6); color: #2D2A22; transform: rotateY(0) }
+.aid-ai.show::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(127,208,224,.35) 50%, transparent 70%); background-size: 250% 100%; animation: scan 1.2s ease-out both; pointer-events: none }
+@keyframes scan { from { background-position: 120% 0 } to { background-position: -120% 0 } }
+.aid-ai-head { display: flex; gap: 10px; align-items: center; margin-bottom: 12px } .aid-ai-head b { color: #1C3A41; font-size: 16px }
+.aid-lang { margin-left: auto; border: 1px solid rgba(31,88,104,.3); background: #fff; color: #1F5868; font-weight: 800; border-radius: 999px; padding: 4px 12px; cursor: pointer }
+.aid-sev { font-size: 13px; padding: 4px 12px; animation: pop .5s .2s both }
+.aid-ai.show .pill-bad { color: #B42318; background: #FCECEA } .aid-ai.show .pill-warn { color: #9A5800; background: #FBF0E0 } .aid-ai.show .pill-ok { color: #2E7D32; background: #E7F3E8 }
+.aid-ai h4 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #1F5868 }
+.aid-ai ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px }
+.aid-ai li { padding-left: 22px; position: relative; opacity: 0; animation: wordIn .45s forwards; animation-delay: calc(.35s + var(--i) * .18s) }
+.aid-ai li::before { content: '?'; position: absolute; left: 0; top: 1px; width: 16px; height: 16px; border-radius: 50%; background: #FBF0E0; color: #9A5800; font-size: 11px; font-weight: 900; display: grid; place-items: center }
+.aid-ai .steps-ok li::before { content: '✓'; background: #E7F3E8; color: #2E7D32 }
+.aid-wait { height: 100%; display: flex; flex-direction: column; gap: 12px; color: #A9C2CA } .aid-wait p { margin: 0; font-weight: 700 }
+.aid-skel { display: flex; flex-direction: column; gap: 10px } .aid-skel i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(127,208,224,.18), rgba(255,255,255,.06)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite } .aid-skel i:nth-child(2) { width: 80% } .aid-skel i:nth-child(3) { width: 60% }
+.aid-replay { align-self: flex-start; color: #7FD0E0; font-size: 14px }
+@media (max-width: 820px) { .aid-stage { grid-template-columns: 1fr } }

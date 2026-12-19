@@ -4,7 +4,6 @@ import Logo from '../components/Logo'
 import LangToggle from '../components/LangToggle'
 import { useLang } from '../lib/i18n'
 import { useAuth } from '../lib/auth'
-import { useCountUp } from '../lib/useCountUp'
 
 const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const small = () => window.matchMedia?.('(max-width: 820px)').matches
@@ -93,24 +92,91 @@ const FEATS = [
   ['f5t', 'f5d', 'M4 20V10M10 20V4M16 20v-7M21 20H3'],
 ]
 
-function DayPhone({ step }) {
-  const { t } = useLang()
-  if (step === 1) return (
-    <div className="mini-phone"><small>7:00</small><div className="ph-item done pop"><i>✓</i>{t('pInsulin')}</div><div className="ph-item"><i />{t('pBp')}</div><div className="ph-item"><i />{t('pWalk')}</div></div>
-  )
-  if (step === 2) return (
-    <div className="mini-phone"><small>14:00</small><div className="ph-card red">△ {t('pFall')}</div>
-      <div className="ph-ai"><span className="ai-badge">✦ AI</span><p>{t('pAiMissing')}</p><p>{t('pAiNext')}</p></div></div>
-  )
-  return (
-    <div className="mini-phone"><small>21:00</small><div className="ph-done">♥</div><b className="ph-done-t">{t('pAllDone')}</b><div className="ph-ai"><span className="ai-badge">✦ AI</span><p>{t('pSummary')}</p></div></div>
-  )
+const SCEN = {
+  fall: { icon: '⬇', who: 'Lakshmi Raman · RES-101', cat: { en: 'Fall', ta: 'விழுதல்' },
+    text: { en: 'Found on the floor next to her bed at 6 AM. Says her hip hurts.', ta: 'காலை 6 மணிக்கு படுக்கை அருகே தரையில் இருந்தார். இடுப்பு வலிக்கிறது என்கிறார்.' },
+    sev: 'high', missing: { en: ['Who found her', 'Was a doctor called?'], ta: ['யார் கண்டது', 'மருத்துவர் அழைக்கப்பட்டாரா?'] },
+    next: { en: ['Doctor review within 2 hours', 'Hip X-ray', 'Night fall-watch for 7 days'], ta: ['2 மணிக்குள் மருத்துவர் ஆய்வு', 'இடுப்பு எக்ஸ்-ரே', '7 நாள் இரவுக் கண்காணிப்பு'] } },
+  med: { icon: '✚', who: 'Rajan Pillai · RES-102', cat: { en: 'Medication', ta: 'மருந்து' },
+    text: { en: 'Evening BP tablet was not given. Noticed at 10 PM.', ta: 'மாலை இரத்த அழுத்த மாத்திரை கொடுக்கப்படவில்லை. இரவு 10 மணிக்குக் கவனிக்கப்பட்டது.' },
+    sev: 'med', missing: { en: ['Current BP reading'], ta: ['தற்போதைய இரத்த அழுத்த அளவு'] },
+    next: { en: ['Check BP now', 'Ask doctor before giving late dose', 'Add a 7 PM medicine reminder'], ta: ['இப்போது இரத்த அழுத்தம் பார்க்கவும்', 'தாமத மருந்துக்கு முன் மருத்துவரிடம் கேட்கவும்', 'மாலை 7 மணி நினைவூட்டல் சேர்க்கவும்'] } },
+  mood: { icon: '☁', who: 'Meena Sundaram · RES-103', cat: { en: 'Behaviour', ta: 'நடத்தை' },
+    text: { en: 'Refused lunch and seemed upset after a phone call from family.', ta: 'குடும்பத்தினரின் தொலைபேசி அழைப்புக்குப் பின் மதிய உணவை மறுத்து வருத்தமாக இருந்தார்.' },
+    sev: 'low', missing: { en: ['Did she eat later?'], ta: ['பின்னர் சாப்பிட்டாரா?'] },
+    next: { en: ['Offer a snack and a chat at 4 PM', 'Note mood at dinner', 'Tell the family contact'], ta: ['மாலை 4 மணிக்கு சிற்றுண்டியும் பேச்சும்', 'இரவு உணவில் மனநிலையைக் குறிக்கவும்', 'குடும்பத் தொடர்புக்குத் தெரிவிக்கவும்'] } },
+}
+const SEV = { high: ['bad', { en: 'High priority', ta: 'அதிக முன்னுரிமை' }], med: ['warn', { en: 'Medium priority', ta: 'நடுத்தர முன்னுரிமை' }], low: ['ok', { en: 'Low priority', ta: 'குறைந்த முன்னுரிமை' }] }
+
+function useTyped(text, run, speed = 28, nonce = 0) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!run) { setN(0); return }
+    if (still()) { setN(text.length); return }
+    setN(0)
+    const id = setInterval(() => setN(x => { if (x >= text.length) { clearInterval(id); return x } return x + 1 }), speed)
+    return () => clearInterval(id)
+  }, [text, run, speed, nonce])
+  return text.slice(0, n)
 }
 
-function Count({ to, label, suffix = '' }) {
-  const [ref, on] = useReveal()
-  const n = useCountUp(on ? to : 0, 1400)
-  return <div ref={ref} className="num"><b>{n}{suffix}</b><span>{label}</span></div>
+// A live, self-playing incident report: the form fills itself, then the AI replies.
+function AiDemo() {
+  const { t } = useLang()
+  const [ref, seen] = useReveal()
+  const [key, setKey] = useState('fall')
+  const [lang, setLang] = useState('en')
+  const [stage, setStage] = useState(0) // 0 typing, 1 reviewing, 2 result
+  const [runId, setRunId] = useState(0)
+  const sc = SCEN[key]
+  const typed = useTyped(sc.text.en, seen, 26, runId)
+  const doneTyping = seen && typed.length === sc.text.en.length
+  useEffect(() => { setStage(0) }, [key, runId])
+  useEffect(() => {
+    if (!doneTyping || stage !== 0) return
+    const a = setTimeout(() => setStage(1), 500)
+    return () => clearTimeout(a)
+  }, [doneTyping, stage])
+  useEffect(() => {
+    if (stage !== 1) return
+    const b = setTimeout(() => setStage(2), still() ? 0 : 1600)
+    return () => clearTimeout(b)
+  }, [stage])
+  const pick = k => { setKey(k); setLang('en'); setRunId(r => r + 1) }
+  const [kind, sevLabel] = SEV[sc.sev]
+  return (
+    <div ref={ref} className="aid">
+      <div className="aid-chips" role="tablist">
+        {Object.entries(SCEN).map(([k, v]) => (
+          <button key={k} role="tab" aria-selected={k === key} className={k === key ? 'on' : ''} onClick={() => pick(k)}><span>{v.icon}</span>{t(`sc_${k}`)}</button>
+        ))}
+      </div>
+      <div className="aid-stage">
+        <div className="aid-form" key={`f${key}${runId}`}>
+          <div className="aid-top"><span className="aid-dot" />{t('reportIncident')}</div>
+          <label>{t('resident')}<div className="aid-in">{sc.who}</div></label>
+          <label>{t('category')}<div className="aid-in">{sc.cat.en}</div></label>
+          <label>{t('whatHappened')}<div className="aid-in tall">{typed}{stage === 0 && <i className="caret" />}</div></label>
+          <div className={`aid-submit ${stage >= 1 ? 'pressed' : ''}`}>{stage === 1 ? <><span className="spinner" /> {t('aiThinking')}</> : stage === 2 ? `✓ ${t('recordSaved')}` : t('submit')}</div>
+        </div>
+        <div className={`aid-ai ${stage === 2 ? 'show' : ''}`} aria-live="polite">
+          {stage === 2 && (
+            <div className={lang === 'ta' ? 'ta' : ''} key={`r${key}${runId}${lang}`}>
+              <div className="aid-ai-head"><span className="ai-badge">✦ AI</span><b>{t('aiReview')}</b>
+                <button className="aid-lang" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}>{lang === 'en' ? 'தமிழ்' : 'EN'}</button></div>
+              <span className={`pill pill-${kind} aid-sev`}>{sevLabel[lang]}</span>
+              <h4>{t('aiMissing')}</h4>
+              <ul>{sc.missing[lang].map((x, i) => <li key={i} style={{ '--i': i }}>{x}</li>)}</ul>
+              <h4>{t('aiTasks')}</h4>
+              <ul className="steps-ok">{sc.next[lang].map((x, i) => <li key={i} style={{ '--i': i + 2 }}>{x}</li>)}</ul>
+            </div>
+          )}
+          {stage < 2 && <div className="aid-wait"><span className="ai-badge">✦ AI</span><p>{stage === 1 ? t('aiThinking') : t('aiWaiting')}</p><div className="aid-skel"><i /><i /><i /></div></div>}
+        </div>
+      </div>
+      <button className="linkish aid-replay" onClick={() => setRunId(r => r + 1)}>↻ {t('replay')}</button>
+    </div>
+  )
 }
 
 const DEMO = {
@@ -162,7 +228,7 @@ export default function Landing() {
     <div className="lp">
       <header className={`lp-head ${scrolled ? 'solid' : ''}`}><div className="w">
         <Link to="/"><Logo light /></Link>
-        <nav className="l-nav"><a href="#features">{t('features')}</a><a href="#day">{t('dayKick')}</a></nav>
+        <nav className="l-nav"><a href="#features">{t('features')}</a><a href="#day">{t('demoKick')}</a></nav>
         <LangToggle dark />
         <Link className="btn btn-primary" to={loginTo}>{t('staffLogin')} →</Link>
       </div></header>
@@ -177,7 +243,7 @@ export default function Landing() {
             <p className="sub fade" style={{ '--i': words.length }}>{t('lpSub')}</p>
             <div className="cta fade" style={{ '--i': words.length + 1 }}>
               <Link className="btn btn-primary btn-lg glow" to={loginTo}>{t('getStarted')} →</Link>
-              <a className="btn btn-outline-light btn-lg" href="#day">{t('seeDay')}</a>
+              <a className="btn btn-outline-light btn-lg" href="#day">{t('seeDemo')}</a>
             </div>
             <div className="trust fade" style={{ '--i': words.length + 2 }}><span><i />{t('trust1')}</span><span><i />{t('trust2')}</span><span><i />{t('trust3')}</span></div>
           </div>
@@ -204,26 +270,9 @@ export default function Landing() {
           </div>
         </div></section>
 
-        <section className="lp-sec day" id="day"><div className="w">
-          <Reveal><span className="kicker">{t('dayKick')}</span><h2>{t('dayTitle')}</h2></Reveal>
-          <ol className="day-list">
-            {[1, 2, 3].map(n => (
-              <Reveal as="li" key={n} className={`day-step ${n === 2 ? 'flip' : ''}`}>
-                <div className="day-text"><span className="day-num">{n}</span><h3>{t(`d${n}t`)}</h3><p>{t(`d${n}d`)}</p></div>
-                <DayPhone step={n} />
-              </Reveal>
-            ))}
-          </ol>
-        </div></section>
-
-        <section className="lp-sec"><div className="w">
-          <Reveal><span className="kicker">{t('numKick')}</span></Reveal>
-          <div className="nums">
-            <Count to={128} label={t('n1')} />
-            <Count to={1} label={t('n2')} />
-            <Count to={2} label={t('n3')} />
-            <Count to={1} label={t('n4')} />
-          </div>
+        <section className="lp-sec" id="day"><div className="w">
+          <Reveal><span className="kicker">{t('demoKick')}</span><h2>{t('demoTitle')}</h2><p className="lead">{t('demoSub')}</p></Reveal>
+          <Reveal><AiDemo /></Reveal>
         </div></section>
 
         <section className="lp-sec"><div className="w tamil-grid">
