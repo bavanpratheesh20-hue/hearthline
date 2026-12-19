@@ -1,4 +1,4 @@
-import { MAIN_URL, LOGIN_URL } from './config'
+import { MAIN_URL, LOGIN_URL, LISTS_URL } from './config'
 
 async function post(url, body) {
   let res
@@ -83,6 +83,11 @@ export const api = {
   async compliance() {
     return asList(unwrap(await read(MAIN_URL, { action: 'compliance' })))
   },
+  // From the "Hearthline Lists" workflow.
+  async staff() { return asList(unwrap(await read(LISTS_URL, { action: 'staff_list' }))) },
+  async allTasks() { return asList(unwrap(await read(LISTS_URL, { action: 'task_list' }))) },
+  async incidents() { return asList(unwrap(await read(LISTS_URL, { action: 'incident_list' }))) },
+  async claims() { return asList(unwrap(await read(LISTS_URL, { action: 'claim_list' }))) },
   async report(language) {
     return unwrap(await read(MAIN_URL, { action: 'report', language }))
   },

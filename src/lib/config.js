@@ -3,7 +3,10 @@
 export const MAIN_URL = import.meta.env.VITE_MAIN_URL || 'https://api.agents.snsihub.ai/webhook/careflow-main'
 export const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'https://api.agents.snsihub.ai/webhook/3a13b72b-0a8f-4656-adbc-01a60324fd2b'
 
-// The backend has no "list staff" route yet, so staff are listed here.
+export const LISTS_URL = import.meta.env.VITE_LISTS_URL || 'https://api.agents.snsihub.ai/webhook/hearthline-lists'
+
+// Fallback list, replaced at sign-in by the real staff list from the backend.
+// The backend had no "list staff" route yet, so staff are listed here.
 export const STAFF = [
   { id: 'WRK-001', name: 'Anita' },
   { id: 'WRK-002', name: 'Staff WRK-002' },

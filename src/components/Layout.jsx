@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loadStaff } from '../lib/tasks'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import LangToggle from './LangToggle'
@@ -29,6 +30,8 @@ export default function Layout() {
   const loc = useLocation()
   const [open, setOpen] = useState(false)
   const [theme, setTheme] = useTheme()
+  const [, setStaffReady] = useState(0)
+  useEffect(() => { loadStaff().then(() => setStaffReady(n => n + 1)).catch(() => {}) }, [])
   const items = ['dashboard', 'residents', 'tasks', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : [])]
   const initials = toInitials(user?.full_name)
   const page = loc.pathname.split('/')[2] || 'dashboard'

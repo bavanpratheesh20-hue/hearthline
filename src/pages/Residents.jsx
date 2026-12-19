@@ -16,6 +16,8 @@ export default function Residents() {
   const { user, isAdmin } = useAuth()
   const list = useLoad(() => api.residents(), [])
   const tasks = useLoad(() => loadTasks(user, isAdmin), [user?.worker_id, isAdmin])
+  const incs = useLoad(() => api.incidents().catch(() => null), [])
+  const clms = useLoad(() => api.claims().catch(() => null), [])
   const [q, setQ] = useState('')
   const [view, setView] = useState(null)
   const [adding, setAdding] = useState(false)
@@ -58,13 +60,13 @@ export default function Residents() {
           })}
         </div>
       )}
-      {view && <ResidentModal r={view} tasks={allTasks} onClose={() => setView(null)} />}
+      {view && <ResidentModal r={view} tasks={allTasks} incs={incs.data} clms={clms.data} onClose={() => setView(null)} />}
       {adding && <AddResident onClose={() => setAdding(false)} onDone={() => { setAdding(false); setToast(t('residentAdded')); setTimeout(() => setToast(''), 3000); list.reload() }} />}
     </div>
   )
 }
 
-function ResidentModal({ r, tasks, onClose }) {
+function ResidentModal({ r, tasks, incs, clms, onClose }) {
   const { t } = useLang()
   const [tab, setTab] = useState('timeline')
   const risk = riskOf(r, tasks)
@@ -81,12 +83,12 @@ function ResidentModal({ r, tasks, onClose }) {
       </div>
       {tab === 'profile'
         ? <dl className="detail">{rows.map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{v || '—'}</dd></div>)}</dl>
-        : <Timeline r={r} tasks={tasks} />}
+        : <Timeline r={r} tasks={tasks} incs={incs} clms={clms} />}
     </Modal>
   )
 }
 
-function Timeline({ r, tasks }) {
+function Timeline({ r, tasks, incs, clms }) {
   const { t, lang } = useLang()
   const items = []
   if (r.admission_date) items.push({ date: r.admission_date, kind: 'admit', title: t('admitted'), icon: '⌂' })
@@ -95,7 +97,13 @@ function Timeline({ r, tasks }) {
     items.push({ date: `${x.due_date}T${x.due_time || '00:00'}`, kind: d ? 'done' : isOverdue(x) ? 'late' : 'task', icon: d ? '✓' : '○',
       title: `${d ? t('taskDone') : t('taskDue')}: ${x.task_title || x.task_id}`, sub: `${x.task_id}${isOverdue(x) ? ` · ${t('overdue')}` : ''}` })
   })
-  readLog().filter(e => e.resident_id === r.resident_id).forEach(e => {
+  ;(incs || []).filter(x => x.resident_id === r.resident_id).forEach(x => {
+    items.push({ date: `${x.incident_date}T${x.incident_time || '00:00'}`, kind: 'incident', icon: '△', title: `${t('incidentLogged')}: ${x.category}`, sub: [x.incident_id, x.location].filter(Boolean).join(' · ') })
+  })
+  ;(clms || []).filter(x => x.resident_id === r.resident_id).forEach(x => {
+    items.push({ date: x.claim_date, kind: 'claim', icon: '₹', title: `${t('claimLogged')}: ${x.claim_category} ₹${x.claim_amount}`, sub: x.claim_id })
+  })
+  if (!incs || !clms) readLog().filter(e => e.resident_id === r.resident_id).forEach(e => {
     items.push({ date: e.date || e.at, kind: e.type, icon: e.type === 'incident' ? '△' : '₹',
       title: `${e.type === 'incident' ? t('incidentLogged') : t('claimLogged')}: ${e.title}`, sub: t('fromThisDevice') })
   })
@@ -112,7 +120,7 @@ function Timeline({ r, tasks }) {
           </li>
         ))}
       </ol>
-      <p className="muted small">{t('timelineNote')}</p>
+      {(!incs || !clms) && <p className="muted small">{t('timelineNote')}</p>}
     </>
   )
 }

@@ -54,6 +54,8 @@ function AdminHome() {
   const tasks = useLoad(() => loadTasks(user, true), [user?.worker_id])
   const comp = useLoad(() => api.compliance(), [])
   const res = useLoad(() => api.residents(), [])
+  const incs = useLoad(() => api.incidents().catch(() => null), [])
+  const clms = useLoad(() => api.claims().catch(() => null), [])
   const [last, setLast] = useState({})
   const [moving, setMoving] = useState(null)
   const [toast, setToast] = useState('')
@@ -76,7 +78,7 @@ function AdminHome() {
     { k: 'openTasksTile', v: tasks.loading ? null : openList.length, to: 'tasks', icon: '✓', tone: 'amber', loading: tasks.loading,
       hint: overdueList.length ? `${overdueList.length} ${t('hintOverdue')}` : t('hintAllGood') },
     { k: 'incidentsLogged', v: num(s.total_incidents), to: 'incidents', icon: '△', tone: 'sky', loading: stats.loading && s.total_incidents == null,
-      hint: num(s.total_reimbursements) != null ? `${num(s.total_reimbursements)} ${t('hintClaims')}` : '' },
+      hint: incs.data ? `${incs.data.filter(x => (x.created_at || x.incident_date || '').slice(0, 10) === iso(new Date())).length} ${t('hintToday')}` : num(s.total_reimbursements) != null ? `${num(s.total_reimbursements)} ${t('hintClaims')}` : '' },
     { k: 'alerts', v: alertCount, to: 'compliance', icon: '!', tone: alertCount ? 'red' : 'green', loading: alertCount == null,
       hint: compList.length ? `${compList.length} ${t('hintCompliance')}` : t('hintAllGood') },
   ]
@@ -101,11 +103,17 @@ function AdminHome() {
   // Activity feed from today's tasks plus reports filed here.
   const feed = [
     ...all.filter(x => x.due_date === today && ((x.status || '').toLowerCase() !== 'pending' || isDone(x))).map(x => ({
-      at: x.updated_at || `${x.due_date}T${x.due_time || '00:00'}`, icon: isDone(x) ? '✓' : '▶', tone: isDone(x) ? 'ok' : 'info',
+      at: x.completed_at || x.updated_at || `${x.due_date}T${x.due_time || '00:00'}`, icon: isDone(x) ? '✓' : '▶', tone: isDone(x) ? 'ok' : 'info',
       text: <><b>{staffName(x.assigned_worker_id)}</b> {isDone(x) ? t('actCompleted') : t('actStarted')} <b>{x.task_title || x.task_id}</b></> })),
-    ...readLog().filter(e => (e.at || '').slice(0, 10) === today).map(e => ({
+    ...(incs.data || []).filter(x => (x.created_at || '').slice(0, 10) === today).map(x => ({
+      at: x.created_at, icon: '△', tone: 'warn',
+      text: <><b>{t('actIncident')}</b>: {x.category}{x.location ? ` · ${x.location}` : ''} · {resName(x.resident_id)}</> })),
+    ...(clms.data || []).filter(x => (x.created_at || '').slice(0, 10) === today).map(x => ({
+      at: x.created_at, icon: '₹', tone: 'info',
+      text: <><b>{t('actClaim')}</b>: {x.claim_category} ₹{x.claim_amount} · {resName(x.resident_id)}</> })),
+    ...(incs.data && clms.data ? [] : readLog().filter(e => (e.at || '').slice(0, 10) === today).map(e => ({
       at: e.at, icon: e.type === 'incident' ? '△' : '₹', tone: e.type === 'incident' ? 'warn' : 'info',
-      text: <><b>{e.type === 'incident' ? t('actIncident') : t('actClaim')}</b>: {e.title} · {resName(e.resident_id)}</> })),
+      text: <><b>{e.type === 'incident' ? t('actIncident') : t('actClaim')}</b>: {e.title} · {resName(e.resident_id)}</> }))),
   ].filter(f => new Date(f.at) <= new Date()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8)
 
   const flash = m => { setToast(m); setTimeout(() => setToast(''), 3000) }
