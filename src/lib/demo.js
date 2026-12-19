@@ -42,12 +42,12 @@ function seed() {
     mk('TSK-011', 'Memory activity', 'RES-104', 'WRK-005', day(2), '15:00:00', 'Pending', 'Low'),
   ]
   const incidents = [
-    { incident_id: 'INC-001', resident_id: 'RES-101', category: 'Fall', location: 'Bathroom', incident_date: day(0), incident_time: '06:40:00', description: 'Slipped near the sink, no injury.', created_at: ago(3) },
-    { incident_id: 'INC-002', resident_id: 'RES-104', category: 'Behaviour', location: 'Corridor', incident_date: day(-2), incident_time: '21:10:00', description: 'Confused at night, walked to the gate.', created_at: ago(50) },
+    { incident_id: 'INC-001', resident_id: 'RES-101', category: 'Fall', location: 'Bathroom', incident_date: day(0), incident_time: '06:40:00', severity: 'Medium', reported_by: 'Anita Sharma', description: 'Slipped near the sink, no injury.', created_at: ago(3) },
+    { incident_id: 'INC-002', resident_id: 'RES-104', category: 'Behaviour', location: 'Corridor', incident_date: day(-2), incident_time: '21:10:00', severity: 'High', reported_by: 'Meena Iyer', description: 'Confused at night, walked to the gate.', created_at: ago(50) },
   ]
   const claims = [
-    { claim_id: 'CLM-001', resident_id: 'RES-102', claim_category: 'Medicine', claim_amount: 1250, claim_date: day(-1), description: 'Calcium tablets', created_at: ago(26) },
-    { claim_id: 'CLM-002', resident_id: 'RES-105', claim_category: 'Doctor visit', claim_amount: 800, claim_date: day(0), description: 'Diabetes review', created_at: ago(2) },
+    { claim_id: 'CLM-001', resident_id: 'RES-102', claim_category: 'Medicine', claim_amount: 1250, claim_date: day(-1), submitted_by: 'Anita Sharma', description: 'Calcium tablets', created_at: ago(26) },
+    { claim_id: 'CLM-002', resident_id: 'RES-105', claim_category: 'Doctor visit', claim_amount: 800, claim_date: day(0), submitted_by: 'Priya Nair', description: 'Diabetes review', created_at: ago(2) },
   ]
   const shifts = []
   for (let i = -3; i < 10; i++) [['Morning', 'WRK-001'], ['Morning', 'WRK-004'], ['Evening', 'WRK-002'], ['Evening', 'WRK-005'], ['Night', 'WRK-003'], ['Night', 'WRK-006']]
@@ -81,7 +81,7 @@ export async function demoPost(body) {
       : { ai_summary: `Sample AI review: ${x.category || 'Incident'} recorded${x.location ? ` in ${x.location}` : ''}. Staff responded and the resident is stable.`, missing_information: 'Whether a doctor was informed, Exact time found', potential_issues: 'Risk of it happening again', suggested_tasks: 'Doctor review within 24 hours, Extra checks tonight', review_recommendation: 'Ready for review' })
   } else if (a === 'reimbursement') {
     d.claims.unshift({ ...x, claim_id: nid('CLM'), created_at: new Date().toISOString() })
-    out = ai({ ai_summary: `Sample AI review: ₹${x.claim_amount || 0} for ${x.claim_category || 'expense'}. Looks reasonable.`, missing_information: 'Receipt photo', potential_issues: 'None found', review_recommendation: 'Approve after receipt check' })
+    out = ai({ ai_summary: `Sample AI review: ₹${x.claim_amount || 0} for ${x.claim_category || 'expense'}. Looks reasonable.`, missing_information: 'Pharmacy or doctor name', potential_issues: 'None found', review_recommendation: 'Approve after receipt check' })
   } else if (a === 'report') {
     const open = d.tasks.filter(t => !isDone(t)).length
     out = { total_residents: d.residents.length, total_incidents: d.incidents.length, total_reimbursements: d.claims.length, pending_tasks: open, overdue_tasks: d.tasks.filter(t => !isDone(t) && t.due_date < day(0)).length, compliance_issues: 1,
