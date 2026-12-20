@@ -7,6 +7,8 @@ import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, sortTasks } from '../lib/tasks'
 import { ErrorBox, Loading, Pill, Toast, fmtDate } from '../components/ui'
 import Greeting from '../components/Greeting'
+import { currentShift } from './Shifts'
+import { riskOf } from '../lib/risk'
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -79,6 +81,7 @@ export default function MyShift() {
         )}
       </section>
       {!list.loading && next && <NextTask x={next} who={who(next.resident_id)} busy={busy === next.task_id} onDone={() => set(next, 'Completed')} onStart={() => set(next, 'In Progress')} t={t} />}
+      <Handover residents={residents.data || []} me={user?.worker_id} t={t} flash={m => { setToast(m); setTimeout(() => setToast(''), 2500) }} />
       <Toast msg={toast} />
       <ErrorBox error={err} />
 
@@ -160,6 +163,43 @@ function NextTask({ x, who, busy, onDone, onStart, t }) {
         <button className="btn nc-done" disabled={busy} onClick={onDone}>{busy ? '…' : `✓ ${t('markDone')}`}</button>
         {!prog && <button className="btn nc-start" disabled={busy} onClick={onStart}>{t('start')}</button>}
       </div>
+    </section>
+  )
+}
+
+// Shift handover for the caregiver: built from data already loaded (no SNS call, 0 credits).
+const PREV = { Morning: ['Night', -1], Evening: ['Morning', 0], Night: ['Evening', 0] }
+function Handover({ residents, me, t, flash }) {
+  const cur = currentShift()
+  const [pk, back] = PREV[cur.k]
+  const d = new Date(`${cur.date}T12:00`); d.setDate(d.getDate() + back)
+  const pDate = iso(d)
+  const extra = useLoad(async () => {
+    const [tasks, incs, staff, shifts] = await Promise.all([api.allTasks(), api.incidents(), api.staff(), api.shifts(pDate, pDate).catch(() => [])])
+    return { tasks, incs, staff, shifts }
+  }, [pDate])
+  if (extra.loading || extra.error || !residents.length) return null
+  const today = iso(new Date())
+  const mine = new Set(residents.map(r => r.resident_id))
+  const name = id => residents.find(r => r.resident_id === id)?.full_name || id
+  const tasks = (extra.data.tasks || []).filter(x => mine.has(x.resident_id))
+  const carry = tasks.filter(x => !isDone(x) && x.due_date <= today)
+  const late = carry.filter(isOverdue).length
+  const incs = (extra.data.incs || []).filter(x => mine.has(x.resident_id) && (x.created_at || '').slice(0, 10) === today)
+  const high = residents.filter(r => riskOf(r, tasks) === 'high')
+  const staffName = id => (extra.data.staff || []).find(s => s.worker_id === id)?.full_name || id
+  const before = [...new Set((extra.data.shifts || []).filter(s => s.shift === pk && s.worker_id !== me).map(s => staffName(s.worker_id)))]
+  const lines = [
+    before.length ? `${t('hoLastShift')} (${t('sh' + pk)}): ${before.join(', ')}.` : '',
+    carry.length ? `${carry.length} ${t('hoCarry')}${late ? ` (${late} ${t('hintOverdue')})` : ''}.` : t('hoNoCarry'),
+    incs.length ? `${incs.length} ${t('hoInc')}: ${incs.map(x => `${x.category} · ${name(x.resident_id)}`).join('; ')}.` : t('hoNoInc'),
+    high.length ? `${t('hoWatch')}: ${high.map(r => r.full_name).join(', ')}.` : '',
+  ].filter(Boolean)
+  return (
+    <section className="panel handover rise">
+      <div className="panel-head"><h2>{t('handover')}</h2><small className="muted">{t('hoForYou')}</small></div>
+      <ul className="ho-list">{lines.map((h, i) => <li key={i}>{h}</li>)}</ul>
+      <button className="btn btn-ghost btn-sm" onClick={() => { (navigator.clipboard ? navigator.clipboard.writeText(lines.join('\n')) : Promise.reject()).then(() => flash(t('copied')), () => {}) }}>{t('copyNote')}</button>
     </section>
   )
 }
