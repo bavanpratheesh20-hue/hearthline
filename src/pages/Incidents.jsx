@@ -35,15 +35,30 @@ export default function Incidents() {
 const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
 function MicButton({ lang, onText }) {
   const [on, setOn] = useState(null)
+  const [live, setLive] = useState('')
   if (!SR) return null
+  const ta = lang === 'ta'
   const toggle = () => {
     if (on) { on.stop(); return }
-    const r = new SR(); r.lang = lang === 'ta' ? 'ta-IN' : 'en-IN'; r.interimResults = false; r.continuous = true
-    r.onresult = e => { const txt = Array.from(e.results).slice(e.resultIndex).filter(x => x.isFinal).map(x => x[0].transcript).join(' '); if (txt) onText(txt) }
-    r.onend = () => setOn(null); r.onerror = () => setOn(null)
+    const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = true
+    r.onresult = e => {
+      let fin = '', mid = ''
+      for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript + ' ') : (mid += e.results[i][0].transcript))
+      if (fin.trim()) onText(fin.trim())
+      setLive(mid)
+    }
+    r.onend = r.onerror = () => { setOn(null); setLive('') }
     r.start(); setOn(r)
   }
-  return <button type="button" className={`btn btn-sm ${on ? 'btn-danger' : 'btn-soft'}`} onClick={toggle} style={{ marginTop: 6 }}>{on ? (lang === 'ta' ? '⏹ நிறுத்து' : '⏹ Stop') : (lang === 'ta' ? '🎤 பேசுங்கள்' : '🎤 Speak')}</button>
+  return (
+    <div className="mic-wrap">
+      <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} aria-label="mic">
+        <span className="mic-ic">{on ? '⏹' : '🎤'}</span>{on ? (ta ? 'கேட்கிறது… நிறுத்த தட்டவும்' : 'Listening… tap to stop') : (ta ? 'பேசுங்கள்' : 'Speak')}
+        {on && <span className="mic-bars"><i /><i /><i /><i /><i /></span>}
+      </button>
+      {on && <p className="mic-live">{live ? <>{live.split(' ').map((w, i) => <span key={i + w} className="mic-word">{w} </span>)}</> : <em>{ta ? 'பேசத் தொடங்குங்கள்…' : 'Start speaking…'}</em>}</p>}
+    </div>
+  )
 }
 
 function ReportForm() {
