@@ -31,6 +31,21 @@ export default function Incidents() {
   )
 }
 
+// Voice input via the browser's speech recognition (Chrome/Edge). Hidden where unsupported. 0 credits.
+const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+function MicButton({ lang, onText }) {
+  const [on, setOn] = useState(null)
+  if (!SR) return null
+  const toggle = () => {
+    if (on) { on.stop(); return }
+    const r = new SR(); r.lang = lang === 'ta' ? 'ta-IN' : 'en-IN'; r.interimResults = false; r.continuous = true
+    r.onresult = e => { const txt = Array.from(e.results).slice(e.resultIndex).filter(x => x.isFinal).map(x => x[0].transcript).join(' '); if (txt) onText(txt) }
+    r.onend = () => setOn(null); r.onerror = () => setOn(null)
+    r.start(); setOn(r)
+  }
+  return <button type="button" className={`btn btn-sm ${on ? 'btn-danger' : 'btn-soft'}`} onClick={toggle} style={{ marginTop: 6 }}>{on ? (lang === 'ta' ? '⏹ நிறுத்து' : '⏹ Stop') : (lang === 'ta' ? '🎤 பேசுங்கள்' : '🎤 Speak')}</button>
+}
+
 function ReportForm() {
   const { t, lang } = useLang()
   const { user } = useAuth()
@@ -82,7 +97,7 @@ function ReportForm() {
         <Field label={t('time')} req><input type="time" required value={f.incident_time} onChange={set('incident_time')} /></Field>
         <Field label={t('category')} req><select required value={f.category} onChange={set('category')}>{CATS.map(([v, k]) => <option key={v} value={v}>{t(k)}</option>)}</select></Field>
         <Field label={t('location')} req><input required placeholder={t('locPlaceholder')} value={f.location} onChange={set('location')} /></Field>
-        <Field label={t('whatHappened')} wide req><textarea rows="4" required minLength="15" value={f.description} onChange={set('description')} /></Field>
+        <Field label={t('whatHappened')} wide req><textarea rows="4" required minLength="15" value={f.description} onChange={set('description')} /><MicButton lang={lang} onText={txt => setF(v => ({ ...v, description: (v.description ? v.description + ' ' : '') + txt }))} /></Field>
         <Field label={t('reportedBy')} req><input required value={f.reported_by} onChange={set('reported_by')} /></Field>
         <Field label={t('witnesses')} hint={t('optional')}><input value={f.witnesses} onChange={set('witnesses')} /></Field>
         <Field label={t('immediateActions')} wide req><textarea rows="2" required value={f.immediate_actions} onChange={set('immediate_actions')} /></Field>
