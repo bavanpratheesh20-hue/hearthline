@@ -36,6 +36,11 @@ export default function Sos() {
   useEffect(() => { const open = () => setCompose(true); window.addEventListener('hearthline:sos', open); return () => window.removeEventListener('hearthline:sos', open) }, [])
   const [fast, setFast] = useState(() => localStorage.getItem('hearthline.fastSos') === '1')
   useEffect(() => { localStorage.setItem('hearthline.fastSos', fast ? '1' : '0') }, [fast])
+  useEffect(() => {
+    const f = () => setFast(v => !v), c = () => setCompose(true)
+    window.addEventListener('hearthline:fastsos', f); window.addEventListener('hearthline:compose', c)
+    return () => { window.removeEventListener('hearthline:fastsos', f); window.removeEventListener('hearthline:compose', c) }
+  }, [])
   const refresh = () => api.alerts().then(setAlerts).catch(() => {})
   // Check for alerts only while this tab is visible (saves backend credits).
   useEffect(() => {
