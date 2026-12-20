@@ -33,31 +33,23 @@ export default function Incidents() {
 
 // Voice input via the browser's speech recognition (Chrome/Edge). Hidden where unsupported. 0 credits.
 const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
-function MicButton({ lang, onText }) {
+function MicButton({ lang, value, onChange }) {
   const [on, setOn] = useState(null)
-  const [live, setLive] = useState('')
   if (!SR) return null
   const ta = lang === 'ta'
   const toggle = () => {
     if (on) { on.stop(); return }
+    const base = value ? value.trimEnd() + ' ' : ''
     const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = true
-    r.onresult = e => {
-      let fin = '', mid = ''
-      for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript + ' ') : (mid += e.results[i][0].transcript))
-      if (fin.trim()) onText(fin.trim())
-      setLive(mid)
-    }
-    r.onend = r.onerror = () => { setOn(null); setLive('') }
+    r.onresult = e => onChange(base + Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trimStart())
+    r.onend = r.onerror = () => setOn(null)
     r.start(); setOn(r)
   }
   return (
-    <div className="mic-wrap">
-      <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} aria-label="mic">
-        <span className="mic-ic">{on ? '⏹' : '🎤'}</span>{on ? (ta ? 'கேட்கிறது… நிறுத்த தட்டவும்' : 'Listening… tap to stop') : (ta ? 'பேசுங்கள்' : 'Speak')}
-        {on && <span className="mic-bars"><i /><i /><i /><i /><i /></span>}
-      </button>
-      {on && <p className="mic-live">{live ? <>{live.split(' ').map((w, i) => <span key={i + w} className="mic-word">{w} </span>)}</> : <em>{ta ? 'பேசத் தொடங்குங்கள்…' : 'Start speaking…'}</em>}</p>}
-    </div>
+    <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} aria-label="mic">
+      <span className="mic-ic">{on ? '⏹' : '🎤'}</span>{on ? (ta ? 'கேட்கிறது… நிறுத்த தட்டவும்' : 'Listening… tap to stop') : (ta ? 'பேசுங்கள்' : 'Speak')}
+      {on && <span className="mic-bars"><i /><i /><i /><i /><i /></span>}
+    </button>
   )
 }
 
@@ -112,11 +104,11 @@ function ReportForm() {
         <Field label={t('time')} req><input type="time" required value={f.incident_time} onChange={set('incident_time')} /></Field>
         <Field label={t('category')} req><select required value={f.category} onChange={set('category')}>{CATS.map(([v, k]) => <option key={v} value={v}>{t(k)}</option>)}</select></Field>
         <Field label={t('location')} req><input required placeholder={t('locPlaceholder')} value={f.location} onChange={set('location')} /></Field>
-        <Field label={t('whatHappened')} wide req><textarea rows="4" required minLength="15" value={f.description} onChange={set('description')} /><MicButton lang={lang} onText={txt => setF(v => ({ ...v, description: (v.description ? v.description + ' ' : '') + txt }))} /></Field>
+        <Field label={t('whatHappened')} wide req><textarea rows="4" required minLength="15" value={f.description} onChange={set('description')} /><MicButton lang={lang} value={f.description} onChange={v => setF(x => ({ ...x, description: v }))} /></Field>
         <Field label={t('reportedBy')} req><input required value={f.reported_by} onChange={set('reported_by')} /></Field>
         <Field label={t('witnesses')} hint={t('optional')}><input value={f.witnesses} onChange={set('witnesses')} /></Field>
-        <Field label={t('immediateActions')} wide req><textarea rows="2" required value={f.immediate_actions} onChange={set('immediate_actions')} /></Field>
-        <Field label={t('impact')} wide req={needImpact} hint={needImpact ? t('impactHint') : t('optional')}><input required={needImpact} value={f.observed_impact} onChange={set('observed_impact')} /></Field>
+        <Field label={t('immediateActions')} wide req><textarea rows="2" required value={f.immediate_actions} onChange={set('immediate_actions')} /><MicButton lang={lang} value={f.immediate_actions} onChange={v => setF(x => ({ ...x, immediate_actions: v }))} /></Field>
+        <Field label={t('impact')} wide req={needImpact} hint={needImpact ? t('impactHint') : t('optional')}><input required={needImpact} value={f.observed_impact} onChange={set('observed_impact')} /><MicButton lang={lang} value={f.observed_impact} onChange={v => setF(x => ({ ...x, observed_impact: v }))} /></Field>
         {err && <div className="alert alert-bad wide">{err}</div>}
         <div className="form-actions wide"><button className="btn btn-primary btn-lg" disabled={busy}>{busy ? t('submitting') : t('submit')}</button></div>
       </form>
