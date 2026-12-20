@@ -142,8 +142,8 @@ export default function ResidentProfile() {
             <h2>{t('family')}</h2>
             <p className="muted small">{r.emergency_contact || '—'}</p>
             <div className="fam-btns">
-              <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>📞 {t('call')}</a>
-              {['en', 'ta'].map(l => <a key={l} className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waMsg(l)}` : undefined} target="_blank" rel="noreferrer">💬 WhatsApp ({l === 'ta' ? 'தமிழ்' : 'EN'})</a>)}
+              <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>{t('call')}</a>
+              {['en', 'ta'].map(l => <a key={l} className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waMsg(l)}` : undefined} target="_blank" rel="noreferrer">WhatsApp · {l === 'ta' ? 'தமிழ்' : 'EN'}</a>)}
             </div>
           </section>
         </aside>
