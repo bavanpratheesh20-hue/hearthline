@@ -1,6 +1,6 @@
 import { MAIN_URL, DATA_URL, LISTS_URL, SOS_URL, SHIFTS_URL, SAVER_MODE, CACHE_MS } from './config'
 
-import { signInEmail, admin } from './supa'
+import { signInEmail, admin, saveAiReview } from './supa'
 
 async function post(url, body) {
   let res
@@ -160,12 +160,16 @@ export const api = {
   // These two run Gemini (AI review) inside SNS.
   async incident(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: x }))
-    add('incidents', { incident_id: realId(r, /^incident_?id$/i, 'INC'), created_at: new Date().toISOString(), review_status: 'Open', ...x, ...aiOf(r) })
+    const id = realId(r, /^incident_?id$/i, 'INC'), ai = aiOf(r)
+    add('incidents', { incident_id: id, created_at: new Date().toISOString(), review_status: 'Open', ...x, ...ai })
+    if (Object.keys(ai).length) saveAiReview('incident', id, ai).catch(() => {})
     return r
   },
   async claim(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: x }))
-    add('claims', { claim_id: realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), created_at: new Date().toISOString(), review_status: 'Pending', ...x, ...aiOf(r) })
+    const id = realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), ai = aiOf(r)
+    add('claims', { claim_id: id, created_at: new Date().toISOString(), review_status: 'Pending', ...x, ...ai })
+    if (Object.keys(ai).length) saveAiReview('claim', id, ai).catch(() => {})
     return r
   },
   async compliance() { return (await appData()).overdue || [] },
