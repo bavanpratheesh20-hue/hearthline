@@ -991,7 +991,7 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 .dt-page .alert-warn { display: block; border-color: var(--c-warn); background: var(--warn-bg); color: var(--text); font-weight: 600 }
 
 /* Voice input */
-.mic-wrap{margin-top:8px}
+.mic-btn{margin-top:8px}
 .mic-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid #3B8C9F;background:transparent;color:#3B8C9F;font-weight:600;cursor:pointer;position:relative}
 .mic-btn.on{background:#d9534f;border-color:#d9534f;color:#fff;animation:micPulse 1.4s infinite}
 @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(217,83,79,.55)}70%{box-shadow:0 0 0 14px rgba(217,83,79,0)}100%{box-shadow:0 0 0 0 rgba(217,83,79,0)}}
