@@ -17,6 +17,7 @@ const I = {
   dashboard: 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',
   residents: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-4 3.6-6 7-6s6.2 2 7 6M16 3.5a4 4 0 0 1 0 7.5M19 15c1.7.9 2.7 2.8 3 6',
   tasks: 'M5 4h14v17H5zM9 11l2 2 4-4M9 17h6',
+  report: 'M12 3 2 20h20zM12 10v4M12 17v.5',
   incidents: 'M12 3 2 20h20zM12 10v4M12 17v.5',
   claims: 'M4 6h16v12H4zM4 10h16M8 15h3',
   compliance: 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4',
@@ -37,9 +38,10 @@ export default function Layout() {
   const [theme, setTheme] = useTheme()
   const [, setStaffReady] = useState(0)
   useEffect(() => { loadStaff().then(() => setStaffReady(n => n + 1)).catch(() => {}) }, [])
-  const items = ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', ...(isAdmin ? ['reports'] : []), 'settings']
+  const items = isAdmin ? ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', 'reports', 'settings'] : ['dashboard', 'tasks', 'residents', 'report', 'shifts', 'settings']
   const initials = toInitials(user?.full_name)
-  const page = loc.pathname.split('/')[2] || 'dashboard'
+  const page0 = loc.pathname.split('/')[2] || 'dashboard'
+  const page = !isAdmin && (page0 === 'incidents' || page0 === 'claims') ? 'report' : page0
   const idx = Math.max(0, items.indexOf(page))
   const title = page === 'shifts' && !isAdmin ? t('myShifts') : t(page)
   useEffect(() => { document.title = `${title} · Hearthline` }, [title])
@@ -82,13 +84,11 @@ export default function Layout() {
         <main className="content" key={page}><Outlet context={{ theme, setTheme }} /></main>
         <Sos />
         <nav className="tabbar" aria-label={t('menu')}>
-          {(isAdmin ? [['dashboard', 'home'], ['tasks', 'tasks'], ['incidents', 'incidents']] : [['dashboard', 'home'], ['tasks', 'tasks'], ['residents', 'residents']]).map(([k, l]) => (
-            <NavLink key={k} to={`/app/${k}`} onClick={() => setOpen(false)} className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I[k === 'dashboard' ? 'home' : k]} /><span>{t(l)}</span></NavLink>
+          {(isAdmin ? [['dashboard', 'home'], ['tasks', 'tasks'], ['incidents', 'incidents']] : [['dashboard', 'home'], ['tasks', 'tasks'], ['residents', 'residents'], ['report', 'report']]).map(([k, l]) => (
+            <NavLink key={k} to={`/app/${k}`} onClick={() => setOpen(false)} className={() => (page === k ? 'on' : '')}><Icon d={I[k === 'dashboard' ? 'home' : k]} /><span>{t(l)}</span></NavLink>
           ))}
           <button className="tb-sos" onClick={() => { setOpen(false); window.dispatchEvent(new Event(isAdmin ? 'hearthline:compose' : 'hearthline:sos')) }}><span>{isAdmin ? '📢' : 'SOS'}</span></button>
-          {isAdmin
-            ? <button className={open ? 'on' : ''} onClick={() => { setOpen(o => !o); window.scrollTo(0, 0) }}><span style={{ fontSize: 20, lineHeight: 1 }}>☰</span><span>{t('menu')}</span></button>
-            : <NavLink to="/app/settings" className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I.settings} /><span>{t('settings')}</span></NavLink>}
+          {<button className={open ? 'on' : ''} onClick={() => { setOpen(o => !o); window.scrollTo(0, 0) }}><span style={{ fontSize: 20, lineHeight: 1 }}>☰</span><span>{t('menu')}</span></button>}
         </nav>
       </div>
     </div>

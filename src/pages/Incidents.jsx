@@ -18,7 +18,7 @@ const STATUS = [['Open', 'stOpen', 'warn'], ['Reviewed', 'stReviewed', 'info'], 
 export default function Incidents() {
   const { t } = useLang()
   const { isAdmin } = useAuth()
-  const [tab, setTab] = useState(isAdmin && !window.history.state?.usr?.open && !window.history.state?.usr?.resident_id ? 'list' : 'report')
+  const [tab, setTab] = useState(window.history.state?.usr?.list || isAdmin && !window.history.state?.usr?.open && !window.history.state?.usr?.resident_id ? 'list' : 'report')
   const listName = isAdmin ? t('allIncidents') : t('myReports')
   return (
     <div className="stack">
