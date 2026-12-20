@@ -9,6 +9,7 @@ import { initials, riskOf } from '../lib/risk'
 import { ConfirmDelete, ErrorBox, Field, Loading, Modal, Pill, errText, fmtDate } from '../components/ui'
 import { STAFF } from '../lib/config'
 import { Timeline } from './Residents'
+import { incidentPatterns, patternText } from '../lib/pattern'
 
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
 const none = v => !v || /^(none|nil|no|-)$/i.test(String(v).trim())
@@ -58,13 +59,20 @@ export default function ResidentProfile() {
   ].filter(Boolean)
 
   const phone = phoneDigits(r.emergency_contact)
-  const waText = encodeURIComponent(`${t('waHello')} ${r.full_name}. `)
+  const pat = incidentPatterns(myInc)[0]
+  const todayIso = new Date().toLocaleDateString('en-CA')
+  const tdy = mine.filter(x => x.due_date === todayIso)
+  const lastInc = wkInc[0]
+  const waText = encodeURIComponent(lang === 'ta'
+    ? `வணக்கம், Hearthline இல்லத்திலிருந்து ${r.full_name} பற்றிய தகவல். இன்று: ${tdy.filter(isDone).length}/${tdy.length} பராமரிப்பு பணிகள் முடிந்தன. ${wkInc.length ? `இந்த வாரம் ${wkInc.length} சம்பவம் (${wkInc.map(x => x.category).join(', ')}); ஊழியர்கள் கவனித்துக்கொண்டனர்.` : 'இந்த வாரம் எந்த சம்பவமும் இல்லை.'} கேள்விகள் இருந்தால் எங்களை அழைக்கவும். நன்றி.`
+    : `Hello, this is Hearthline Care Home with an update on ${r.full_name}. Today: ${tdy.filter(isDone).length} of ${tdy.length} care tasks done. ${wkInc.length ? `${wkInc.length} incident${wkInc.length > 1 ? 's' : ''} this week (latest: ${lastInc.category} on ${fmtDate(lastInc.created_at || lastInc.incident_date)}), which our staff have handled.` : 'No incidents this week.'} Please call us if you have any questions. Thank you.`)
   const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
   const go = (path) => nav(path, { state: { resident_id: id, open: true } })
 
   return (
     <div className="stack profile">
       <Link to="/app/residents" className="back-link">← {t('residents')}</Link>
+      {pat && <div className="panel rise" style={{ borderLeft: '4px solid #d9534f', color: '#d9534f', fontWeight: 600 }}>{patternText(pat, lang)}</div>}
       <section className={`prof-hero risk-${risk} rise`}>
         <div className="prof-glow" />
         <span className="prof-avatar"><span>{initials(r.full_name)}</span></span>

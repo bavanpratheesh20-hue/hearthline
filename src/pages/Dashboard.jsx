@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
+import { incidentPatterns, patternText } from '../lib/pattern'
 import { useCountUp } from '../lib/useCountUp'
 import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
 import { ErrorBox, Loading, Modal, Pill, Toast, fmtDate } from '../components/ui'
@@ -99,6 +100,7 @@ function AdminHome() {
   const attention = [
     ...overdueList.map(x => ({ key: x.task_id, tone: 'bad', icon: '⏰', title: x.task_title || x.task_id, sub: `${t('overdueBy')} · ${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x })),
     ...compList.filter(c => !overdueIds.has(c.task_id)).map((c, i) => ({ key: `c${i}`, tone: 'bad', icon: '!', title: c.task_title || c.title || t('compItem'), sub: `${t('compItem')}${c.due_date ? ` · ${fmtDate(c.due_date)}` : ''}`, to: '/app/compliance' })),
+    ...incidentPatterns(incs.data).map(p => ({ key: `p${p.resident_id}`, tone: 'bad', icon: '⚠', title: resName(p.resident_id), sub: patternText(p, lang), to: `/app/residents/${p.resident_id}` })),
     ...highRes.map(r => ({ key: r.resident_id, tone: 'warn', icon: '♥', title: r.full_name, sub: `${t('highAttentionRes')} · ${r.medical_conditions || r.resident_id}`, to: `/app/residents/${r.resident_id}` })),
   ]
 
