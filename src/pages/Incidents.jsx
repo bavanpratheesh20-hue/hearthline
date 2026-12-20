@@ -41,21 +41,21 @@ function MicArea({ lang, value, onChange, ...props }) {
   const stop = () => { st.current.live = false; st.current.r?.stop() }
   const listen = () => {
     const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = false
-    r.onresult = e => {
-      let fin = '', mid = ''
-      for (const x of e.results) x.isFinal ? (fin += x[0].transcript) : (mid += x[0].transcript)
-      if (fin.trim()) { st.current.text = (st.current.text + ' ' + fin.trim()).trim(); mid = '' }
-      onChange((st.current.text + ' ' + mid.trim()).trim())
-    }
+    // Each phrase is its own session; Android repeats earlier words in results, so use only the latest result and commit once at the end.
+    let said = ''
+    r.onresult = e => { said = e.results[e.results.length - 1][0].transcript.trim(); onChange((st.current.text + ' ' + said).trim()) }
     r.onerror = e => { if (e.error === 'not-allowed') stop() }
-    r.onend = () => { if (st.current.live) { try { listen() } catch { stop(); setOn(false) } } else { onChange(st.current.text); setOn(false) } }
+    r.onend = () => {
+      if (said) st.current.text = (st.current.text + ' ' + said).trim()
+      if (st.current.live) { try { listen() } catch { stop(); setOn(false) } } else { onChange(st.current.text); setOn(false) }
+    }
     st.current.r = r; r.start()
   }
   const toggle = () => { if (on) return stop(); st.current = { live: true, text: (value || '').trim() }; setOn(true); listen() }
   return (
     <div className="mic-area">
       <textarea value={value} onChange={onChange} {...props} />
-      {SR && <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} title={on ? (ta ? 'நிறுத்து' : 'Stop') : (ta ? 'பேசுங்கள்' : 'Speak')} aria-label="mic">{on ? <span className="mic-bars"><i /><i /><i /></span> : '🎤'}</button>}
+      {SR && <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} title={on ? (ta ? 'நிறுத்து' : 'Stop') : (ta ? 'பேசுங்கள்' : 'Speak')} aria-label="mic">{on ? <span className="mic-bars"><i /><i /><i /></span> : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4" /></svg>}</button>}
     </div>
   )
 }
