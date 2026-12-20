@@ -991,14 +991,13 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 .dt-page .alert-warn { display: block; border-color: var(--c-warn); background: var(--warn-bg); color: var(--text); font-weight: 600 }
 
 /* Voice input */
-.mic-btn{margin-top:8px}
-.mic-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid #3B8C9F;background:transparent;color:#3B8C9F;font-weight:600;cursor:pointer;position:relative}
-.mic-btn.on{background:#d9534f;border-color:#d9534f;color:#fff;animation:micPulse 1.4s infinite}
-@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(217,83,79,.55)}70%{box-shadow:0 0 0 14px rgba(217,83,79,0)}100%{box-shadow:0 0 0 0 rgba(217,83,79,0)}}
-.mic-bars{display:inline-flex;gap:3px;align-items:center;height:16px}
+.mic-area{position:relative}
+.mic-area textarea{width:100%;padding-right:46px}
+.mic-btn{position:absolute;right:8px;bottom:10px;width:34px;height:34px;border-radius:50%;border:1px solid #3B8C9F;background:rgba(59,140,159,.12);display:grid;place-items:center;cursor:pointer;font-size:15px;padding:0}
+.mic-btn:hover{background:rgba(59,140,159,.25)}
+.mic-btn.on{background:#d9534f;border-color:#d9534f;animation:micPulse 1.4s infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(217,83,79,.55)}70%{box-shadow:0 0 0 12px rgba(217,83,79,0)}100%{box-shadow:0 0 0 0 rgba(217,83,79,0)}}
+.mic-bars{display:inline-flex;gap:2px;align-items:center;height:14px}
 .mic-bars i{width:3px;height:100%;background:#fff;border-radius:2px;animation:micBar .9s ease-in-out infinite}
-.mic-bars i:nth-child(2){animation-delay:.15s}.mic-bars i:nth-child(3){animation-delay:.3s}.mic-bars i:nth-child(4){animation-delay:.45s}.mic-bars i:nth-child(5){animation-delay:.6s}
+.mic-bars i:nth-child(2){animation-delay:.2s}.mic-bars i:nth-child(3){animation-delay:.4s}
 @keyframes micBar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-.mic-live{margin:8px 0 0;padding:8px 12px;border-left:3px solid #3B8C9F;border-radius:6px;background:rgba(59,140,159,.1);min-height:1.5em}
-.mic-word{display:inline-block;animation:micWord .25s ease-out both;white-space:pre}
-@keyframes micWord{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -33,23 +33,30 @@ export default function Incidents() {
 
 // Voice input via the browser's speech recognition (Chrome/Edge). Hidden where unsupported. 0 credits.
 const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
-function MicButton({ lang, value, onChange }) {
-  const [on, setOn] = useState(null)
-  if (!SR) return null
+// One short recognition per phrase, auto-restarted until the user taps stop, so long speech never gets cut or overwritten.
+function MicArea({ lang, value, onChange, ...props }) {
+  const [on, setOn] = useState(false)
+  const st = useRef({})
   const ta = lang === 'ta'
-  const toggle = () => {
-    if (on) { on.stop(); return }
-    const base = value ? value.trimEnd() + ' ' : ''
-    const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = true
-    r.onresult = e => onChange(base + Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trimStart())
-    r.onend = r.onerror = () => setOn(null)
-    r.start(); setOn(r)
+  const stop = () => { st.current.live = false; st.current.r?.stop() }
+  const listen = () => {
+    const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = false
+    r.onresult = e => {
+      let fin = '', mid = ''
+      for (const x of e.results) x.isFinal ? (fin += x[0].transcript) : (mid += x[0].transcript)
+      if (fin.trim()) { st.current.text = (st.current.text + ' ' + fin.trim()).trim(); mid = '' }
+      onChange((st.current.text + ' ' + mid.trim()).trim())
+    }
+    r.onerror = e => { if (e.error === 'not-allowed') stop() }
+    r.onend = () => { if (st.current.live) { try { listen() } catch { stop(); setOn(false) } } else { onChange(st.current.text); setOn(false) } }
+    st.current.r = r; r.start()
   }
+  const toggle = () => { if (on) return stop(); st.current = { live: true, text: (value || '').trim() }; setOn(true); listen() }
   return (
-    <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} aria-label="mic">
-      <span className="mic-ic">{on ? '⏹' : '🎤'}</span>{on ? (ta ? 'கேட்கிறது… நிறுத்த தட்டவும்' : 'Listening… tap to stop') : (ta ? 'பேசுங்கள்' : 'Speak')}
-      {on && <span className="mic-bars"><i /><i /><i /><i /><i /></span>}
-    </button>
+    <div className="mic-area">
+      <textarea value={value} onChange={onChange} {...props} />
+      {SR && <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} title={on ? (ta ? 'நிறுத்து' : 'Stop') : (ta ? 'பேசுங்கள்' : 'Speak')} aria-label="mic">{on ? <span className="mic-bars"><i /><i /><i /></span> : '🎤'}</button>}
+    </div>
   )
 }
 
@@ -104,11 +111,11 @@ function ReportForm() {
         <Field label={t('time')} req><input type="time" required value={f.incident_time} onChange={set('incident_time')} /></Field>
         <Field label={t('category')} req><select required value={f.category} onChange={set('category')}>{CATS.map(([v, k]) => <option key={v} value={v}>{t(k)}</option>)}</select></Field>
         <Field label={t('location')} req><input required placeholder={t('locPlaceholder')} value={f.location} onChange={set('location')} /></Field>
-        <Field label={t('whatHappened')} wide req><textarea rows="4" required minLength="15" value={f.description} onChange={set('description')} /><MicButton lang={lang} value={f.description} onChange={v => setF(x => ({ ...x, description: v }))} /></Field>
+        <Field label={t('whatHappened')} wide req><MicArea rows="4" required minLength="15" lang={lang} value={f.description} onChange={v => setF(x => ({ ...x, description: typeof v === 'string' ? v : v.target.value }))} /></Field>
         <Field label={t('reportedBy')} req><input required value={f.reported_by} onChange={set('reported_by')} /></Field>
         <Field label={t('witnesses')} hint={t('optional')}><input value={f.witnesses} onChange={set('witnesses')} /></Field>
-        <Field label={t('immediateActions')} wide req><textarea rows="2" required value={f.immediate_actions} onChange={set('immediate_actions')} /><MicButton lang={lang} value={f.immediate_actions} onChange={v => setF(x => ({ ...x, immediate_actions: v }))} /></Field>
-        <Field label={t('impact')} wide req={needImpact} hint={needImpact ? t('impactHint') : t('optional')}><input required={needImpact} value={f.observed_impact} onChange={set('observed_impact')} /><MicButton lang={lang} value={f.observed_impact} onChange={v => setF(x => ({ ...x, observed_impact: v }))} /></Field>
+        <Field label={t('immediateActions')} wide req><MicArea rows="2" required lang={lang} value={f.immediate_actions} onChange={v => setF(x => ({ ...x, immediate_actions: typeof v === 'string' ? v : v.target.value }))} /></Field>
+        <Field label={t('impact')} wide req={needImpact} hint={needImpact ? t('impactHint') : t('optional')}><MicArea required={needImpact} rows="2" lang={lang} value={f.observed_impact} onChange={v => setF(x => ({ ...x, observed_impact: typeof v === 'string' ? v : v.target.value }))} /></Field>
         {err && <div className="alert alert-bad wide">{err}</div>}
         <div className="form-actions wide"><button className="btn btn-primary btn-lg" disabled={busy}>{busy ? t('submitting') : t('submit')}</button></div>
       </form>
