@@ -60,12 +60,16 @@ export default function ResidentProfile() {
 
   const phone = phoneDigits(r.emergency_contact)
   const pat = incidentPatterns(myInc)[0]
+  // Family "today's update" from today's records (0 credits). One button per language.
   const todayIso = new Date().toLocaleDateString('en-CA')
-  const tdy = mine.filter(x => x.due_date === todayIso)
-  const lastInc = wkInc[0]
-  const waText = encodeURIComponent(lang === 'ta'
-    ? `வணக்கம், Hearthline இல்லத்திலிருந்து ${r.full_name} பற்றிய தகவல். இன்று: ${tdy.filter(isDone).length}/${tdy.length} பராமரிப்பு பணிகள் முடிந்தன. ${wkInc.length ? `இந்த வாரம் ${wkInc.length} சம்பவம் (${wkInc.map(x => x.category).join(', ')}); ஊழியர்கள் கவனித்துக்கொண்டனர்.` : 'இந்த வாரம் எந்த சம்பவமும் இல்லை.'} கேள்விகள் இருந்தால் எங்களை அழைக்கவும். நன்றி.`
-    : `Hello, this is Hearthline Care Home with an update on ${r.full_name}. Today: ${tdy.filter(isDone).length} of ${tdy.length} care tasks done. ${wkInc.length ? `${wkInc.length} incident${wkInc.length > 1 ? 's' : ''} this week (latest: ${lastInc.category} on ${fmtDate(lastInc.created_at || lastInc.incident_date)}), which our staff have handled.` : 'No incidents this week.'} Please call us if you have any questions. Thank you.`)
+  const isToday = d => (d || '').slice(0, 10) === todayIso
+  const tdy = mine.filter(x => x.due_date === todayIso), tdyDone = tdy.filter(isDone)
+  const incToday = myInc.filter(x => isToday(x.created_at || x.incident_date))
+  const dLabel = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  const names = tdyDone.slice(0, 4).map(x => x.task_title).filter(Boolean).join(', ')
+  const waMsg = l => encodeURIComponent(l === 'ta'
+    ? `இன்றைய தகவல் – ${r.full_name} (${dLabel}):\n• பராமரிப்பு பணிகள்: ${tdyDone.length}/${tdy.length} முடிந்தன${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `சம்பவம்: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)}` : ''}. எடுத்த நடவடிக்கை: ${x.immediate_actions || 'ஊழியர்கள் கவனித்தனர்'}.`).join(' ') : 'இன்று எந்த சம்பவமும் இல்லை, அமைதியான நாள்.'}\nகேள்விகள் இருந்தால் எங்களை அழைக்கவும். – Hearthline Care Home`
+    : `Today's update for ${r.full_name} (${dLabel}):\n• Care tasks: ${tdyDone.length} of ${tdy.length} done${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `Incident: ${x.category}${x.incident_time ? ` at ${x.incident_time.slice(0, 5)}` : ''}. Action taken: ${x.immediate_actions || 'handled by staff'}.`).join(' ') : 'No incidents today, a calm day.'}\nPlease call us if you have any questions. – Hearthline Care Home`)
   const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
   const go = (path) => nav(path, { state: { resident_id: id, open: true } })
 
@@ -139,7 +143,7 @@ export default function ResidentProfile() {
             <p className="muted small">{r.emergency_contact || '—'}</p>
             <div className="fam-btns">
               <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>📞 {t('call')}</a>
-              <a className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waText}` : undefined} target="_blank" rel="noreferrer">💬 WhatsApp</a>
+              {['en', 'ta'].map(l => <a key={l} className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waMsg(l)}` : undefined} target="_blank" rel="noreferrer">💬 WhatsApp ({l === 'ta' ? 'தமிழ்' : 'EN'})</a>)}
             </div>
           </section>
         </aside>

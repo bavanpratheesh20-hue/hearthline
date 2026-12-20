@@ -92,6 +92,8 @@ export const admin = {
     await authed(`/rest/v1/Tasks?resident_id=eq.${enc(id)}`, { method: 'DELETE' }).catch(friendly)
     return change('Residents', 'resident_id', id, 'DELETE').catch(friendly)
   },
+  updateIncident: (id, x) => change('Incidents', 'incident_id', id, 'PATCH', x).catch(friendly),
+  updateClaim: (id, x) => change('Reimbursements', 'claim_id', id, 'PATCH', x).catch(friendly),
   updateTask: (id, x) => change('Tasks', 'task_id', id, 'PATCH', x).catch(friendly),
   deleteTask: id => change('Tasks', 'task_id', id, 'DELETE').catch(friendly),
 }

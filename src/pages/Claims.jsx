@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
+import EditRecord, { editedNote } from '../components/EditRecord'
 import { AiResult, ErrorBox, Field, Loading, PageHead, Pill, Required, errText, today, fmtDate } from '../components/ui'
 import { addLog } from '../lib/localLog'
 import { getReview, saveReview, isMine } from '../lib/reviews'
@@ -88,6 +89,7 @@ function AllClaims() {
   const list = useLoad(() => Promise.all([api.claims(), api.residents()]), [])
   const [fst, setFst] = useState(isAdmin ? 'Pending' : '')
   const [, bump] = useState(0)
+  const [editing, setEditing] = useState(null)
   const [all, residents] = list.data || [[], []]
   const rows = isAdmin ? all : all.filter(x => isMine(x, user))
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
@@ -113,7 +115,7 @@ function AllClaims() {
         <button className={`mini-stat ${fst === '' ? 'on' : ''}`} onClick={() => setFst('')}><b>{rows.length}</b><small>{t('tf_all')}</small></button>
       </div>
       {shown.length === 0 ? <p className="panel empty">{t('noMatchList')}</p> : (
-        <ul className="rec-list">
+                <ul className="rec-list">{editing && <EditRecord kind="claim" rec={editing} onClose={() => setEditing(null)} onSaved={() => bump(n => n + 1)} />}
           {shown.map((x, i) => {
             const st = status(x), S = STATUS.find(s => s[0] === st), rv = getReview(x.claim_id, x)
             return (
@@ -126,6 +128,7 @@ function AllClaims() {
                 </div>
                 <div className="rec-acts">
                   <Link className="btn btn-ghost btn-sm" to={`/app/claims/${x.claim_id}`}>{t('viewDetails')} →</Link>
+                  {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)}>✎ Edit</button>}{editedNote(x) && <small className="muted">{editedNote(x)}</small>}
                   {isAdmin && (st === 'Pending' ? <>
                     <button className="btn btn-ok btn-sm" disabled={!!saving} onClick={() => mark(x, 'Approved')}>✓ {t('approve')}</button>
                     <button className="btn btn-bad btn-sm" onClick={() => nav(`/app/claims/${x.claim_id}`, { state: { reject: true } })}>✕ {t('reject')}</button>
