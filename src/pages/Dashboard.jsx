@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
+import { TaskRing, WeekBars, IncidentDonut } from '../components/Charts'
 import { incidentPatterns, patternText } from '../lib/pattern'
 import { useCountUp } from '../lib/useCountUp'
 import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
@@ -175,6 +176,12 @@ function AdminHome() {
           <Link to="/app/claims" state={{ open: true }} className="qb">₹ {t('fileClaim')}</Link>
           <Link to="/app/residents" state={{ open: true }} className="qb">⌂ {t('addResident')}</Link>
         </div>
+      </section>
+
+      <section className="dash-charts rise">
+        <div className="panel"><h3>Today's tasks</h3><TaskRing tasks={all.filter(x => x.due_date === today)} /></div>
+        <div className="panel"><h3>Tasks this week</h3><WeekBars tasks={all} /></div>
+        <div className="panel"><h3>Incidents by type</h3><IncidentDonut incidents={incs.data} /></div>
       </section>
 
       <div className="dash-cols">

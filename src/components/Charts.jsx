@@ -92,3 +92,24 @@ export function WeekBars({ tasks }) {
     </div>
   )
 }
+
+// Small donut: incidents by type (0 credits, from loaded data).
+const DONUT_COLORS = ['#3B8C9F', '#6FB6C6', '#E07A55', '#E3A73A', '#8E7CC3', '#BFBFBF']
+export function IncidentDonut({ incidents }) {
+  const c = {}
+  ;(incidents || []).forEach(x => { const k = x.category || 'Other'; c[k] = (c[k] || 0) + 1 })
+  const rows = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 6)
+  const total = rows.reduce((s, r) => s + r[1], 0)
+  if (!total) return <p className="muted small">No incidents yet</p>
+  let off = 0
+  return (
+    <div className="donut-wrap">
+      <svg viewBox="0 0 42 42" width="110" height="110">
+        <circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(127,127,127,.15)" strokeWidth="6" />
+        {rows.map(([k, v], i) => { const len = (v / total) * 100; const el = <circle key={k} cx="21" cy="21" r="15.9" fill="none" stroke={DONUT_COLORS[i]} strokeWidth="6" strokeDasharray={`${len} ${100 - len}`} strokeDashoffset={25 - off} />; off += len; return el })}
+        <text x="21" y="23.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="currentColor">{total}</text>
+      </svg>
+      <ul className="donut-legend">{rows.map(([k, v], i) => <li key={k}><i style={{ background: DONUT_COLORS[i] }} />{k} <b>{v}</b></li>)}</ul>
+    </div>
+  )
+}
