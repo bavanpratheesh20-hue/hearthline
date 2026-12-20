@@ -1,4 +1,5 @@
 import { clearData, dataAt } from '../lib/api'
+import { SAVER_MODE } from '../lib/config'
 import { useEffect, useState } from 'react'
 import { loadStaff } from '../lib/tasks'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -62,6 +63,7 @@ export default function Layout() {
           <span className="avatar">{initials}</span>
           <div><b>{user?.full_name}</b><small>{user?.role} · {user?.worker_id}</small></div>
         </NavLink>
+        {SAVER_MODE && <button className="side-logout side-fast" onClick={() => { setOpen(false); window.dispatchEvent(new Event('hearthline:fastsos')) }}>⚡ {t('fastSosOff')}</button>}
         <button className="side-logout" onClick={() => { signOut(); nav('/') }}>{t('logout')}</button>
       </aside>
       <div className="main">
@@ -79,15 +81,15 @@ export default function Layout() {
         </header>
         <main className="content" key={page}><Outlet context={{ theme, setTheme }} /></main>
         <Sos />
-        {!isAdmin && (
-          <nav className="tabbar" aria-label={t('menu')}>
-            {[['dashboard', 'home'], ['tasks', 'tasks'], ['residents', 'residents']].map(([k, l]) => (
-              <NavLink key={k} to={`/app/${k}`} className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I[k === 'dashboard' ? 'home' : k]} /><span>{t(l)}</span></NavLink>
-            ))}
-            <button className="tb-sos" onClick={() => window.dispatchEvent(new Event('hearthline:sos'))}><span>SOS</span></button>
-            <NavLink to="/app/settings" className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I.settings} /><span>{t('settings')}</span></NavLink>
-          </nav>
-        )}
+        <nav className="tabbar" aria-label={t('menu')}>
+          {(isAdmin ? [['dashboard', 'home'], ['tasks', 'tasks'], ['incidents', 'incidents']] : [['dashboard', 'home'], ['tasks', 'tasks'], ['residents', 'residents']]).map(([k, l]) => (
+            <NavLink key={k} to={`/app/${k}`} onClick={() => setOpen(false)} className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I[k === 'dashboard' ? 'home' : k]} /><span>{t(l)}</span></NavLink>
+          ))}
+          <button className="tb-sos" onClick={() => { setOpen(false); window.dispatchEvent(new Event(isAdmin ? 'hearthline:compose' : 'hearthline:sos')) }}><span>{isAdmin ? '📢' : 'SOS'}</span></button>
+          {isAdmin
+            ? <button className={open ? 'on' : ''} onClick={() => { setOpen(o => !o); window.scrollTo(0, 0) }}><span style={{ fontSize: 20, lineHeight: 1 }}>☰</span><span>{t('menu')}</span></button>
+            : <NavLink to="/app/settings" className={({ isActive }) => (isActive ? 'on' : '')}><Icon d={I.settings} /><span>{t('settings')}</span></NavLink>}
+        </nav>
       </div>
     </div>
   )
