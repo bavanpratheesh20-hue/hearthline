@@ -19,7 +19,7 @@ const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 export default function Claims() {
   const { t } = useLang()
   const { isAdmin } = useAuth()
-  const [tab, setTab] = useState(isAdmin && !window.history.state?.usr?.open && !window.history.state?.usr?.resident_id ? 'list' : 'file')
+  const [tab, setTab] = useState(window.history.state?.usr?.list || isAdmin && !window.history.state?.usr?.open && !window.history.state?.usr?.resident_id ? 'list' : 'file')
   const list = tab === 'list'
   const listName = isAdmin ? t('allClaims') : t('myClaims')
   return (
