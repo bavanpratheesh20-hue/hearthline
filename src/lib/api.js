@@ -176,6 +176,8 @@ export const api = {
   // From the "Hearthline Lists" workflow.
   async staff() { return (await appData()).staff || [] },
   async allTasks() { return (await appData()).tasks || [] },
+  async updateIncident(id, x) { const r = await admin.updateIncident(id, x); patch('incidents', v => v.incident_id === id, r); return r },
+  async updateClaim(id, x) { const r = await admin.updateClaim(id, x); patch('claims', v => v.claim_id === id, r); return r },
   async incidents() { return (await appData()).incidents || [] },
   // Admin edit / delete go straight to Supabase (0 SNS credits). Only admins are allowed (Supabase security rules).
   async updateResident({ resident_id, ...x }) { const r = await admin.updateResident(resident_id, x); patch('residents', v => v.resident_id === resident_id, r); return r },
