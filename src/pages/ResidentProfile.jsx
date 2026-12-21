@@ -188,8 +188,8 @@ function EditResident({ r, onClose, onDone }) {
 const split = v => String(v || '').split(/[,;\n]|\s+and\s+/i).map(x => x.trim()).filter(x => x && !none(x))
 const P = {
   drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z', heart: 'M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z',
-  bone: 'M7 17l10-10M5 15a2 2 0 1 0 2 2 2 2 0 1 0 2-2M19 9a2 2 0 1 0-2-2 2 2 0 1 0-2 2', brain: 'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-3 3V4z',
-  lung: 'M12 4v8M12 12c-2 0-3-2-5-2s-3 4-3 7 2 3 4 2 4-3 4-7zM12 12c2 0 3-2 5-2s3 4 3 7-2 3-4 2-4-3-4-7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  bone: 'M12 2v20M5 9l7-7 7 7', brain: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 10h.01M15 10h.01M9 15h6',
+  lung: 'M3 12h4l3-8 4 16 3-8h4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   steth: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2M18 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4', walk: 'M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M10 22l2-7 3 3v4M9 12l2-5 4 2 2 4M12 15l-3-3',
   food: 'M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 2c-2 0-3 3-3 7h3v13', bed: 'M3 7v13M3 14h18v6M21 14v-3a3 3 0 0 0-3-3h-8v6M7 11a1.5 1.5 0 1 0 0-.1',
   bath: 'M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3zM6 12V5a2 2 0 0 1 4 0', pill: 'M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7',
@@ -199,7 +199,7 @@ const P = {
   sunrise: 'M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4', moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', note: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6',
   cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
 }
-const Ic = ({ n, s = 16 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
+const Ic = ({ n, s = 16 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
 const COND_IC = [[/diab|sugar/i, 'drop'], [/bp|pressure|hypert|heart|cardi/i, 'heart'], [/arthr|joint|knee|hip|bone/i, 'bone'], [/dement|alzh|memory|park|stroke/i, 'brain'], [/asthma|copd|lung|breath/i, 'lung'], [/eye|vision|cataract/i, 'eye']]
 const CARE_IC = [[/walk|mobil|fall|wheel/i, 'walk'], [/diet|food|meal|eat|salt/i, 'food'], [/bed|turn|sleep/i, 'bed'], [/bath|hygien|wash/i, 'bath'], [/medic|tablet|insulin/i, 'pill'], [/check|monitor|bp|sugar|vital/i, 'steth'], [/exerc|physio/i, 'run'], [/talk|social|company|mood/i, 'chat']]
 const icon = (list, v, d) => (list.find(([re]) => re.test(v)) || [, d])[1]
