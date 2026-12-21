@@ -1,3 +1,4 @@
+import { printToken } from '../lib/printDoc'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -135,7 +136,7 @@ export default function ResidentProfile() {
               <dt>{t('medication')}</dt><dd>{r.medication_details || '—'}</dd>
               <dt>{t('emergencyContact')}</dt><dd>{r.emergency_contact || '—'}</dd>
             </dl>
-            <button className="btn btn-ghost btn-sm no-print" onClick={() => window.print()}>{t('printCard')}</button>
+            <button className="btn btn-ghost btn-sm no-print" onClick={() => printToken(r, { title: t('emergencyInfo'), name: t('fullName'), age: t('age'), allergies: t('allergies'), conditions: t('medicalConditions'), meds: t('medication'), contact: t('emergencyContact') })}>🚑 {t('printCard')}</button>
           </section>
 
           <section className="panel family">

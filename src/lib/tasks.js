@@ -21,10 +21,13 @@ export function isDone(task) {
   return (task.status || '').toLowerCase() === 'completed'
 }
 
+export const GRACE_MIN = 30
+
 export function isOverdue(task) {
   if (isDone(task) || !task.due_date) return false
+  // 30-minute grace period so a caregiver isn't flagged the minute a task's time passes.
   const due = new Date(`${task.due_date}T${task.due_time || '23:59'}`)
-  return due < new Date()
+  return due.getTime() + GRACE_MIN * 60000 < Date.now()
 }
 
 export function sortTasks(list) {
