@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { hi } from './i18n-hi'
 
 const en = {
   tagline: 'The warm heart of your care home, connected.',
@@ -236,8 +235,8 @@ Object.assign(ta, {
 })
 Object.assign(en, { hintToday: 'today', actNote2: '' })
 Object.assign(ta, { hintToday: 'இன்று' })
-const dict = { en, ta, hi }
-export const LANGS = [['en', 'English', 'EN'], ['ta', 'தமிழ்', 'தமிழ்'], ['hi', 'हिन्दी', 'हिन्दी']]
+const dict = { en, ta }
+export const LANGS = [['en', 'English', 'EN'], ['ta', 'தமிழ்', 'தமிழ்']]
 export const locale = lang => (lang === 'ta' ? 'ta-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN')
 // Pick the text for the current language from { en, ta, hi } (falls back to English).
 export const pick = (lang, o) => o[lang] ?? o.en
@@ -417,10 +416,6 @@ Object.assign(ta, { leave: 'விடுப்பு', lvSub: 'விடுப�
 Object.assign(en, { lvTapView: 'Tap to see details', lvWho: 'Staff', lvWhen: 'When', lvStatus: 'Status', lvNoteShort: 'Admin note', lvAsked: 'Requested on' })
 Object.assign(ta, { lvTapView: 'விவரம் காண தொடவும்', lvWho: 'ஊழியர்', lvWhen: 'எப்போது', lvStatus: 'நிலை', lvNoteShort: 'நிர்வாகி குறிப்பு', lvAsked: 'கேட்ட நாள்' })
 
-// Hindi added 21 Dec: name all three languages, plus labels for the Hindi AI button.
-Object.assign(en, { trust1: 'English, தமிழ், हिन्दी', readInHindi: 'Read in हिन्दी', f3d: 'Report an incident or claim and get a clear AI summary, in English, Tamil or Hindi.', setAboutText: 'Care home operations in one place: residents, tasks, shifts, incidents, claims and SOS alerts, in English, Tamil and Hindi.', n3: 'languages, switch any time',
-  textSize: 'Text size', tsSmall: 'Small', tsNormal: 'Normal', tsLarge: 'Large', tsXl: 'Extra large', textSizeHint: 'Makes all text in the app bigger or smaller. Saved on this device.' })
-Object.assign(ta, { trust1: 'English, தமிழ், हिन्दी', readInHindi: 'हिन्दी-ல் படி',
-  textSize: 'எழுத்து அளவு', tsSmall: 'சிறியது', tsNormal: 'இயல்பு', tsLarge: 'பெரியது', tsXl: 'மிகப் பெரியது', textSizeHint: 'செயலியின் எல்லா எழுத்துகளையும் பெரிதாக்கும் அல்லது சிறிதாக்கும். இந்தச் சாதனத்தில் சேமிக்கப்படும்.' })
-Object.assign(hi, { readInHindi: 'हिन्दी में पढ़ें',
-  textSize: 'अक्षर का आकार', tsSmall: 'छोटा', tsNormal: 'सामान्य', tsLarge: 'बड़ा', tsXl: 'बहुत बड़ा', textSizeHint: 'ऐप के सारे अक्षर बड़े या छोटे करता है। इसी डिवाइस पर सेव रहता है।' })
+// Text size labels (21 Dec)
+Object.assign(en, { textSize: 'Text size', tsSmall: 'Small', tsNormal: 'Normal', tsLarge: 'Large', tsXl: 'Extra large', textSizeHint: 'Makes all text in the app bigger or smaller. Saved on this device.' })
+Object.assign(ta, { textSize: 'எழுத்து அளவு', tsSmall: 'சிறியது', tsNormal: 'இயல்பு', tsLarge: 'பெரியது', tsXl: 'மிகப் பெரியது', textSizeHint: 'செயலியின் எல்லா எழுத்துகளையும் பெரிதாக்கும் அல்லது சிறிதாக்கும். இந்தச் சாதனத்தில் சேமிக்கப்படும்.' })
