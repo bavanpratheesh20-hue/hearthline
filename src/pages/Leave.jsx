@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { leave } from '../lib/supa'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
-import { ErrorBox, Field, Loading, Pill, Toast, errText, fmtDate, today } from '../components/ui'
+import { ErrorBox, Field, Loading, Modal, Pill, Toast, errText, fmtDate, today } from '../components/ui'
 
 // Leave and short permission requests. Straight to Supabase (0 SNS credits).
 // Caregivers: apply + see their own. Admins: approve / reject everyone's.
@@ -58,6 +58,7 @@ function Row({ r, i, isAdmin, onDone }) {
   const [note, setNote] = useState('')
   const [rejecting, setRejecting] = useState(false)
   const [err, setErr] = useState('')
+  const [open, setOpen] = useState(false)
   const [k, kind] = ST[r.status] || ST.Pending
   const kindKey = (KINDS.find(x => x[0] === r.kind) || KINDS[0])[1]
   const go = async (fn, m) => { setBusy(true); setErr(''); try { await fn(); onDone(m) } catch (e) { setErr(errText(e, t)); setBusy(false) } }
@@ -65,12 +66,12 @@ function Row({ r, i, isAdmin, onDone }) {
     ? `${fmtDate(r.from_date)} · ${hm(r.from_time)}–${hm(r.to_time)}`
     : r.from_date === r.to_date ? fmtDate(r.from_date) : `${fmtDate(r.from_date)} → ${fmtDate(r.to_date)} · ${days(r)} ${t('lvDays')}`
   return (
-    <li className={`rec panel rise lv-rec lv-${r.status.toLowerCase()}`} style={{ '--i': Math.min(i, 10) }}>
+    <li className={`rec panel rise lv-rec lv-click lv-${r.status.toLowerCase()}`} style={{ '--i': Math.min(i, 10) }} onClick={e => { if (!e.target.closest('button, input')) setOpen(true) }} tabIndex="0" onKeyDown={e => e.key === 'Enter' && e.target === e.currentTarget && setOpen(true)}>
       <div className="lv-date"><b>{new Date(r.from_date).getDate()}</b><small>{new Date(r.from_date).toLocaleString('en-IN', { month: 'short' })}</small></div>
       <div className="rec-main">
         <div className="rec-top">{isAdmin && <b>{r.full_name || r.worker_id}</b>}<span className="lv-kind">{t(kindKey)}</span><Pill kind={kind}>{t(k)}</Pill></div>
         <p>{when}</p>
-        <small className="muted">{r.reason}{r.decided_by && r.status !== 'Pending' ? ` · ${t(k)} ${t('byWord')} ${r.decided_by}` : ''}{r.admin_note ? ` · “${r.admin_note}”` : ''}</small>
+        <small className="muted">{r.decided_by && r.status !== 'Pending' ? `${t(k)} ${t('byWord')} ${r.decided_by} · ` : ''}{t('lvTapView')}</small>
         {rejecting && <input className="lv-note" autoFocus placeholder={t('lvNote')} value={note} onChange={e => setNote(e.target.value)} />}
         {err && <div className="alert alert-bad">{err}</div>}
       </div>
@@ -86,6 +87,19 @@ function Row({ r, i, isAdmin, onDone }) {
         {isAdmin && r.status !== 'Pending' && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => go(() => leave.decide(r.id, 'Pending'), t('saved'))}>↺ {t('undoDecision')}</button>}
         {!isAdmin && r.status === 'Pending' && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => go(() => leave.withdraw(r.id), t('lvWithdrawn'))}>{t('lvWithdraw')}</button>}
       </div>
+      {open && (
+        <Modal title={`${t(kindKey)} · ${r.full_name || r.worker_id}`} onClose={() => setOpen(false)}>
+          <dl className="lv-detail">
+            <dt>{t('lvWho')}</dt><dd>{r.full_name} ({r.worker_id})</dd>
+            <dt>{t('lvWhen')}</dt><dd>{when}</dd>
+            <dt>{t('lvReason')}</dt><dd>{r.reason}</dd>
+            <dt>{t('lvStatus')}</dt><dd><Pill kind={kind}>{t(k)}</Pill>{r.decided_by && r.status !== 'Pending' ? ` ${t('byWord')} ${r.decided_by}` : ''}</dd>
+            {r.admin_note && <><dt>{t('lvNoteShort')}</dt><dd>{r.admin_note}</dd></>}
+            <dt>{t('lvAsked')}</dt><dd>{r.created_at ? new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''}</dd>
+          </dl>
+          <div className="form-actions"><button className="btn btn-ghost" onClick={() => setOpen(false)}>{t('close')}</button></div>
+        </Modal>
+      )}
     </li>
   )
 }
