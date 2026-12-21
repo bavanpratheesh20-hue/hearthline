@@ -156,7 +156,7 @@ Object.assign(ta, {
   homeAtGlance: 'உங்கள் இல்லம் ஒரே பார்வையில்', liveNow: 'நேரலை',
   readInTamil: 'தமிழில் படிக்க', readInEnglish: 'Read in English', aiNoteCard: 'உங்கள் AI உதவியாளரின் குறிப்பு',
   taskProgress: 'பணி முன்னேற்றம்', tasksThisWeek: 'இந்த வாரப் பணிகள்', doneLabel: 'முடிந்தது', openLabel: 'நிலுவை',
-  chartTableView: 'அட்டவணையாகக் காட்டு', chartHint: 'அனைத்து ஊழியர்களின் பணிகள், கெடு தேதிப்படி.',
+  chartTableView: 'அட்டவணை', chartHint: 'அனைத்து ஊழியர்களின் பணிகள், கெடு தேதிப்படி.',
   incidentChartSoon: 'பழைய சம்பவங்களைப் பட்டியலிடும் வசதி வந்தவுடன் சம்பவப் போக்கு இங்கே தெரியும்.',
   riskHigh: 'அதிக கவனம்', riskMed: 'கவனிக்கவும்', riskLow: 'நிலையானது', riskGuide: 'வண்ண வழிகாட்டி (பதிவிலிருந்து மதிப்பீடு)',
   careTimeline: 'பராமரிப்பு காலவரிசை', admitted: 'இல்லத்தில் சேர்க்கப்பட்டார்', taskDue: 'பணி கெடு', taskDone: 'பணி முடிந்தது',
@@ -389,3 +389,9 @@ Object.assign(ta, { edit: 'திருத்து', delete: 'நீக்க�
   notAllowed: 'இதை நிர்வாகி மட்டுமே செய்ய முடியும். நீங்கள் நிர்வாகி என்றால், வெளியேறி மீண்டும் உள்நுழையவும்.', inUse: 'இந்தப் பதிவு மற்ற பதிவுகளுடன் இணைந்துள்ளதால் நீக்க முடியாது.' })
 Object.assign(en, { report: 'Report' })
 Object.assign(ta, { report: 'பதிவு' })
+
+Object.assign(en, { todaysTasks: "Today's tasks", noIncidentsYet: 'No incidents yet', overdueCap: 'Overdue', needsCover: 'Needs cover', notOnShift: 'not on shift', cardsView: 'Cards', listView: 'List' })
+Object.assign(ta, { todaysTasks: 'இன்றைய பணிகள்', noIncidentsYet: 'சம்பவங்கள் இல்லை', overdueCap: 'தாமதம்', needsCover: 'மாற்று ஆள் தேவை', notOnShift: 'ஷிப்டில் இல்லை', cardsView: 'அட்டைகள்', listView: 'பட்டியல்', tasksThisWeek: 'இந்த வாரப் பணிகள்', incidentsByType: 'வகைப்படி சம்பவங்கள்',
+  sevLowHint: 'பாதிப்பு இல்லை', sevMediumHint: 'சிறு பாதிப்பு', sevHighHint: 'இன்றே மருத்துவர்', sevCriticalHint: 'உடனே செயல்படவும்' })
+Object.assign(en, { pTask: 'Task', pAssigned: 'Assigned to', hoTitle: 'Shift handover' })
+Object.assign(ta, { pTask: 'பணி', pAssigned: 'ஒதுக்கப்பட்டவர்', hoTitle: 'ஷிப்ட் ஒப்படைப்பு' })

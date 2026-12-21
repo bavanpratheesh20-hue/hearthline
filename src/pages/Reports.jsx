@@ -7,6 +7,7 @@ import { TaskRing, WeekBars } from '../components/Charts'
 import { LogoMark } from '../components/Logo'
 import { loadTasks, isOverdue, staffName } from '../lib/tasks'
 import { getReview } from '../lib/reviews'
+import { printDoc, header, table, kpis, footer, esc } from '../lib/printDoc'
 
 const KEYS = [['total_residents', 'totalResidents'], ['pending_tasks', 'pendingTasks'], ['overdue_tasks', 'overdueTasks'], ['total_incidents', 'totalIncidents'], ['total_reimbursements', 'totalClaims'], ['compliance_issues', 'complianceIssues']]
 const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
@@ -43,10 +44,17 @@ export default function Reports() {
   const late = r ? r.tasks.filter(isOverdue) : []
   const openInc = r ? r.incidents.filter(x => (getReview(x.incident_id, x)?.status || 'Open') === 'Open').length : 0
   const pendClaims = r ? r.claims.filter(x => (getReview(x.claim_id, x)?.status || 'Pending') === 'Pending').length : 0
+  const printReport = () => printDoc(t('reportsTitle'), `<div class="doc">${header(t('reportsTitle'), `${esc(t('generatedOn'))} ${esc(r.at.toLocaleString('en-IN'))}<br>${esc(user?.full_name || '')}`)}
+${kpis(KEYS.slice(0, 4).map(([k, l]) => [String(o[k] ?? '—').trim(), t(l), k === 'overdue_tasks' && Number(o[k]) > 0]))}
+<h2>${esc(t('aiSummary'))}</h2><p>${esc(o.ai_summary || '—')}</p>
+<h2>${esc(t('incidentsByType'))} · ${openInc} ${esc(t('stOpen'))}</h2>${table([t('category'), '#'], countBy(r.incidents, x => x.category).map(([k, v]) => [esc(k), v]), '—')}
+<h2>${esc(t('spendByCategory'))} · ${pendClaims} ${esc(t('stPending'))}</h2>${table([t('category'), '₹'], spend.map(([k, v]) => [esc(k), rupee(v)]), '—')}
+<h2>${esc(t('overdueItems'))}</h2>${table(['ID', t('pTask'), t('dueDate'), t('pAssigned')], late.map(x => [esc(x.task_id), esc(x.task_title), esc(x.due_date), esc(staffName(x.assigned_worker_id))]), '—')}
+<div class="sign"><div>Prepared by</div><div>Reviewed by (Administrator)</div></div>${footer()}</div>`)
   return (
     <div className="stack">
       <PageHead title={t('reportsTitle')} sub={t('reportsSub')}>
-        {r && <button className="btn btn-ghost" onClick={() => window.print()}>⤓ {t('downloadPdf')}</button>}
+        {r && <button className="btn btn-ghost" onClick={printReport}>⤓ {t('downloadPdf')}</button>}
         <button className="btn btn-primary" onClick={run} disabled={busy}>{busy ? t('generating') : `✦ ${r ? t('regenerate') : t('generate')}`}</button>
       </PageHead>
       <ErrorBox error={err} onRetry={run} />

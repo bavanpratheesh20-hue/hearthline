@@ -40,15 +40,23 @@ function MicArea({ lang, value, onChange, ...props }) {
   const st = useRef({})
   const ta = lang === 'ta'
   const stop = () => { st.current.live = false; st.current.r?.stop() }
+  // Keep every finished piece of speech; only the piece still being heard is replaced on each update.
+  // Android repeats earlier words inside one result list, so there we keep just the newest piece per session.
+  const android = /Android/i.test(navigator.userAgent)
   const listen = () => {
-    const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = false
-    // Each phrase is its own session; Android repeats earlier words in results, so use only the latest result and commit once at the end.
+    const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = !android; r.maxAlternatives = 1
     let said = ''
-    r.onresult = e => { said = e.results[e.results.length - 1][0].transcript.trim(); onChange((st.current.text + ' ' + said).trim()) }
-    r.onerror = e => { if (e.error === 'not-allowed') stop() }
+    r.onresult = e => {
+      if (android) said = e.results[e.results.length - 1][0].transcript.trim()
+      else { let all = ''; for (let i = 0; i < e.results.length; i++) all += ' ' + e.results[i][0].transcript; said = all.replace(/\s+/g, ' ').trim() }
+      onChange((st.current.text + ' ' + said).trim())
+    }
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stop() }
     r.onend = () => {
       if (said) st.current.text = (st.current.text + ' ' + said).trim()
-      if (st.current.live) { try { listen() } catch { stop(); setOn(false) } } else { onChange(st.current.text); setOn(false) }
+      said = ''
+      if (st.current.live) setTimeout(() => { if (!st.current.live) return; try { listen() } catch { stop(); setOn(false) } }, 150)
+      else { onChange(st.current.text); setOn(false) }
     }
     st.current.r = r; r.start()
   }
