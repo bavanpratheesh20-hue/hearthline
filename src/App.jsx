@@ -14,6 +14,7 @@ import Shifts from './pages/Shifts'
 import ResidentProfile from './pages/ResidentProfile'
 import Settings from './pages/Settings'
 import Report from './pages/Report'
+import Leave from './pages/Leave'
 function AdminOnly({ children }) { const { isAdmin } = useAuth(); return isAdmin ? children : <Navigate to="/app/dashboard" replace /> }
 import { IncidentDetail, ClaimDetail, ComplianceDetail } from './pages/Details'
 
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="compliance/:id" element={<AdminOnly><ComplianceDetail /></AdminOnly>} />
         <Route path="shifts" element={<Shifts />} />
         <Route path="reports" element={<AdminOnly><Reports /></AdminOnly>} />
+        <Route path="leave" element={<Leave />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

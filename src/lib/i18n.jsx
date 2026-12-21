@@ -397,3 +397,15 @@ Object.assign(en, { pTask: 'Task', pAssigned: 'Assigned to', hoTitle: 'Shift han
 Object.assign(ta, { pTask: 'பணி', pAssigned: 'ஒதுக்கப்பட்டவர்', hoTitle: 'ஷிப்ட் ஒப்படைப்பு' })
 Object.assign(en, { cancelTask: 'Cancel task', taskCancelled: 'Task cancelled.' })
 Object.assign(ta, { cancelTask: 'பணியை ரத்து செய்', taskCancelled: 'பணி ரத்து செய்யப்பட்டது.' })
+
+// Leave and permission requests (21 Dec)
+Object.assign(en, { leave: 'Leave', lvSub: 'Ask for leave or a few hours of permission. Your admin approves it here.', lvAdminSub: 'Leave and permission requests from your staff. Approve or reject them.',
+  lvApply: 'New request', lvType: 'Type', lvLeave: 'Leave', lvSick: 'Sick leave', lvPermission: 'Permission (a few hours)', lvFrom: 'From', lvTo: 'To', lvDate: 'Date', lvFromTime: 'From time', lvToTime: 'To time',
+  lvReason: 'Reason', lvReasonPh: 'Family function, hospital visit…', lvSend: 'Send request', lvSent: 'Request sent to admin.', lvMine: 'My requests', lvNone: 'No requests yet.', lvNoneAdmin: 'No requests here.',
+  lvPending: 'Pending', lvApproved: 'Approved', lvRejected: 'Rejected', lvDays: 'days', lvNote: 'Reason for rejecting (optional)', lvApprovedMsg: 'Request approved.', lvRejectedMsg: 'Request rejected.',
+  lvWithdraw: 'Withdraw', lvWithdrawn: 'Request withdrawn.', lvBadDates: 'The "To" date must be on or after the "From" date.', lvBadTimes: 'The end time must be after the start time.' })
+Object.assign(ta, { leave: 'விடுப்பு', lvSub: 'விடுப்பு அல்லது சில மணி நேர அனுமதி கேளுங்கள். நிர்வாகி இங்கே ஒப்புதல் தருவார்.', lvAdminSub: 'ஊழியர்களின் விடுப்பு மற்றும் அனுமதி கோரிக்கைகள். ஒப்புதல் அல்லது நிராகரிக்கவும்.',
+  lvApply: 'புதிய கோரிக்கை', lvType: 'வகை', lvLeave: 'விடுப்பு', lvSick: 'மருத்துவ விடுப்பு', lvPermission: 'அனுமதி (சில மணி நேரம்)', lvFrom: 'தொடக்கம்', lvTo: 'முடிவு', lvDate: 'தேதி', lvFromTime: 'தொடக்க நேரம்', lvToTime: 'முடிவு நேரம்',
+  lvReason: 'காரணம்', lvReasonPh: 'குடும்ப நிகழ்வு, மருத்துவமனை…', lvSend: 'கோரிக்கை அனுப்பு', lvSent: 'கோரிக்கை நிர்வாகிக்கு அனுப்பப்பட்டது.', lvMine: 'என் கோரிக்கைகள்', lvNone: 'இன்னும் கோரிக்கைகள் இல்லை.', lvNoneAdmin: 'இங்கே கோரிக்கைகள் இல்லை.',
+  lvPending: 'நிலுவை', lvApproved: 'ஒப்புதல்', lvRejected: 'நிராகரிப்பு', lvDays: 'நாட்கள்', lvNote: 'நிராகரிக்கும் காரணம் (விருப்பம்)', lvApprovedMsg: 'கோரிக்கை ஒப்புதல் பெற்றது.', lvRejectedMsg: 'கோரிக்கை நிராகரிக்கப்பட்டது.',
+  lvWithdraw: 'திரும்பப் பெறு', lvWithdrawn: 'கோரிக்கை திரும்பப் பெறப்பட்டது.', lvBadDates: '"முடிவு" தேதி "தொடக்க" தேதிக்கு பின் இருக்க வேண்டும்.', lvBadTimes: 'முடிவு நேரம் தொடக்க நேரத்துக்குப் பின் இருக்க வேண்டும்.' })
