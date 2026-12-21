@@ -11,6 +11,7 @@ import { useTheme } from '../lib/theme'
 import { initials as toInitials } from '../lib/risk'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
+import { leave } from '../lib/supa'
 
 const I = {
   home: 'M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10',
@@ -22,6 +23,7 @@ const I = {
   claims: 'M4 6h16v12H4zM4 10h16M8 15h3',
   compliance: 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4',
   shifts: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 18h3',
+  leave: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4',
   reports: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
   settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 }
@@ -37,8 +39,14 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [theme, setTheme] = useTheme()
   const [, setStaffReady] = useState(0)
+  const [pend, setPend] = useState(0)
+  useEffect(() => {
+    if (!isAdmin) return
+    const get = () => leave.pending().then(r => setPend((r || []).length)).catch(() => {})
+    get(); window.addEventListener('hearthline:leave', get); return () => window.removeEventListener('hearthline:leave', get)
+  }, [isAdmin])
   useEffect(() => { loadStaff().then(() => setStaffReady(n => n + 1)).catch(() => {}) }, [])
-  const items = isAdmin ? ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', 'reports', 'settings'] : ['dashboard', 'tasks', 'residents', 'report', 'shifts', 'settings']
+  const items = isAdmin ? ['dashboard', 'residents', 'tasks', 'shifts', 'incidents', 'claims', 'compliance', 'leave', 'reports', 'settings'] : ['dashboard', 'tasks', 'residents', 'report', 'shifts', 'leave', 'settings']
   const initials = toInitials(user?.full_name)
   const page0 = loc.pathname.split('/')[2] || 'dashboard'
   const page = !isAdmin && (page0 === 'incidents' || page0 === 'claims') ? 'report' : page0
@@ -57,7 +65,7 @@ export default function Layout() {
         <nav onClick={() => setOpen(false)}>
           {items.map(k => (
             <NavLink key={k} to={`/app/${k}`} className={({ isActive }) => (isActive ? 'on' : '')}>
-              <Icon d={I[k]} /><span>{t(k)}</span>
+              <Icon d={I[k]} /><span>{t(k)}</span>{k === 'leave' && pend > 0 && <em className="nav-badge" aria-label={`${pend} ${t('lvPending')}`}>{pend}</em>}
             </NavLink>
           ))}
         </nav>

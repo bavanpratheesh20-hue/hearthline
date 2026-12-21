@@ -97,3 +97,13 @@ export const admin = {
   updateTask: (id, x) => change('Tasks', 'task_id', id, 'PATCH', x).catch(friendly),
   deleteTask: id => change('Tasks', 'task_id', id, 'DELETE').catch(friendly),
 }
+
+// ===== Leave and permission requests: straight to Supabase (table leave_requests), 0 SNS credits. =====
+// RLS (supabase-leave.sql): staff see and add their own; only admins approve or reject.
+export const leave = {
+  list: () => authed('/rest/v1/leave_requests?select=*&order=created_at.desc&limit=200'),
+  pending: () => authed('/rest/v1/leave_requests?select=id&status=eq.Pending'),
+  add: r => authed('/rest/v1/leave_requests', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(r) }).catch(friendly),
+  decide: (id, status, admin_note) => change('leave_requests', 'id', id, 'PATCH', { status, admin_note: admin_note || null }).catch(friendly),
+  withdraw: id => change('leave_requests', 'id', id, 'DELETE').catch(friendly),
+}

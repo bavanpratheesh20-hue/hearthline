@@ -1062,6 +1062,20 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 .vo-chip, .vo-pill, .vo-allergy { display: inline-flex; align-items: center; gap: 6px } .vo-allergy { display: flex }
 .row-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
 
+/* ===== Leave and permission requests ===== */
+.leave-page { display: flex; flex-direction: column; gap: 14px; max-width: 980px }
+.lv-sub { margin: 0 } .lv-h { margin: 6px 0 0; font-size: 17px }
+.lv-form h2 { margin: 0; font-size: 17px }
+.lv-kinds { display: flex; gap: 8px; flex-wrap: wrap }
+.lv-kindbtn { font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--card-border); background: transparent; color: var(--text); cursor: pointer; transition: background .2s, color .2s, border-color .2s }
+.lv-kindbtn.on { background: var(--teal); border-color: var(--teal); color: #fff }
+.lv-rec { transition: border-color .3s } .lv-pending { border-left-color: var(--c-warn) } .lv-approved { border-left-color: var(--c-ok) } .lv-rejected { border-left-color: var(--c-bad) }
+.lv-date { flex: none; width: 54px; text-align: center; border-radius: 12px; padding: 6px 0; background: var(--info-bg); color: var(--info); line-height: 1.1 }
+.lv-date b { display: block; font-size: 22px } .lv-date small { font-weight: 700; text-transform: uppercase; font-size: 11px }
+.lv-kind { font-weight: 700 }
+.lv-note { margin-top: 8px; width: 100% }
+.nav-badge { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--c-warn); color: #1C3A41; display: inline-grid; place-items: center; animation: rise .4s both }
+@media (max-width: 700px) { .lv-date { display: none } .lv-form { grid-template-columns: 1fr 1fr } }
 /* ===== Subtle motion (professional, respects reduced motion) ===== */
 @keyframes hlIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 @keyframes hlSlide { from { opacity: 0; transform: translateX(-6px) } to { opacity: 1; transform: none } }
