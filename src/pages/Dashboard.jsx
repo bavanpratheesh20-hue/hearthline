@@ -247,7 +247,7 @@ ${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident')
             </div>
             {!wantAi ? <button className="btn btn-soft" onClick={() => setWantAi(true)}>✦ {t('getAiSummary')}</button> : stats.loading ? <Loading /> : stats.error ? <ErrorBox error={stats.error} onRetry={stats.reload} /> : <p className={`note-text ${aiLang === 'en' ? '' : aiLang}`}>{summary || '—'}</p>}
             {wantAi && <div className="note-foot no-print">
-              {['en', 'ta', 'hi'].filter(k => k !== aiLang).map(k => <button key={k} className="btn btn-soft btn-sm" onClick={() => setAiLang(k)} disabled={stats.loading}>{t({ en: 'readInEnglish', ta: 'readInTamil', hi: 'readInHindi' }[k])}</button>)}
+              {['en', 'ta'].filter(k => k !== aiLang).map(k => <button key={k} className="btn btn-soft btn-sm" onClick={() => setAiLang(k)} disabled={stats.loading}>{t({ en: 'readInEnglish', ta: 'readInTamil', hi: 'readInHindi' }[k])}</button>)}
               <button className="btn btn-ghost btn-sm" onClick={stats.reload} disabled={stats.loading}>↻ {t('refresh')}</button>
             </div>}
           </section>

@@ -186,7 +186,7 @@ const DEMO = {
 }
 function TamilDemo() {
   const [l, setL] = useState('en')
-  useEffect(() => { if (still()) return; const id = setInterval(() => setL(x => (x === 'en' ? 'ta' : x === 'ta' ? 'hi' : 'en')), 2600); return () => clearInterval(id) }, [])
+  useEffect(() => { if (still()) return; const id = setInterval(() => setL(x => (x === 'en' ? 'ta' : 'en')), 2600); return () => clearInterval(id) }, [])
   const d = DEMO[l]
   return (
     <div className="tdemo">
