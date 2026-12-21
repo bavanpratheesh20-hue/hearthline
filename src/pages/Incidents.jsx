@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, locale, pick } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import EditRecord, { editedNote } from '../components/EditRecord'
 import { ErrorBox, Field, Loading, PageHead, Pill, Required, errText, nowTime, today, fmtDate } from '../components/ui'
@@ -38,13 +38,12 @@ const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.
 function MicArea({ lang, value, onChange, ...props }) {
   const [on, setOn] = useState(false)
   const st = useRef({})
-  const ta = lang === 'ta'
   const stop = () => { st.current.live = false; st.current.r?.stop() }
   // Keep every finished piece of speech; only the piece still being heard is replaced on each update.
   // Android repeats earlier words inside one result list, so there we keep just the newest piece per session.
   const android = /Android/i.test(navigator.userAgent)
   const listen = () => {
-    const r = new SR(); r.lang = ta ? 'ta-IN' : 'en-IN'; r.interimResults = true; r.continuous = !android; r.maxAlternatives = 1
+    const r = new SR(); r.lang = locale(lang); r.interimResults = true; r.continuous = !android; r.maxAlternatives = 1
     let said = ''
     r.onresult = e => {
       if (android) said = e.results[e.results.length - 1][0].transcript.trim()
@@ -64,7 +63,7 @@ function MicArea({ lang, value, onChange, ...props }) {
   return (
     <div className="mic-area">
       <textarea value={value} onChange={onChange} {...props} />
-      {SR && <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} title={on ? (ta ? 'நிறுத்து' : 'Stop') : (ta ? 'பேசுங்கள்' : 'Speak')} aria-label="mic">{on ? <span className="mic-bars"><i /><i /><i /></span> : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4" /></svg>}</button>}
+      {SR && <button type="button" className={`mic-btn ${on ? 'on' : ''}`} onClick={toggle} title={on ? pick(lang, { en: 'Stop', ta: 'நிறுத்து', hi: 'रोकें' }) : pick(lang, { en: 'Speak', ta: 'பேசுங்கள்', hi: 'बोलें' })} aria-label="mic">{on ? <span className="mic-bars"><i /><i /><i /></span> : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4" /></svg>}</button>}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLang } from '../lib/i18n'
+import { useLang, locale } from '../lib/i18n'
 import { isDone, isOverdue } from '../lib/tasks'
 
 // Status colours carry a label next to them, never colour alone.
@@ -57,7 +57,7 @@ export function WeekBars({ tasks }) {
     const key = iso(d)
     const list = tasks.filter(x => x.due_date === key)
     const done = list.filter(isDone).length
-    return { key, label: d.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'short' }), day: d.getDate(), done, open: list.length - done, today: key === iso(now) }
+    return { key, label: d.toLocaleDateString(locale(lang), { weekday: 'short' }), day: d.getDate(), done, open: list.length - done, today: key === iso(now) }
   })
   const max = Math.max(1, ...rows.map(r => r.done + r.open))
   const H = 120

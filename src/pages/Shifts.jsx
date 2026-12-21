@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, locale } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { STAFF } from '../lib/config'
 import { ErrorBox, Loading, Modal, PageHead, Pill, Toast } from '../components/ui'
@@ -41,7 +41,7 @@ function Planner() {
   const at = (w, d) => rows.filter(r => r.worker_id === w && r.work_date === d)
   const count = (d, s) => rows.filter(r => r.work_date === d && r.shift === s).length
   const now = currentShift()
-  const fmt = d => d.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'short', day: 'numeric' })
+  const fmt = d => d.toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric' })
   const flash = m => { setToast(m); setTimeout(() => setToast(''), 2500) }
   const gaps = days.filter(d => iso(d) >= iso(new Date())).flatMap(d => SHIFTS.filter(s => count(iso(d), s.k) < MIN_PER_SHIFT).map(s => `${fmt(d)} ${t('sh' + s.k)} (${count(iso(d), s.k)})`))
 
@@ -147,7 +147,7 @@ function MyShifts({ me }) {
             return (
               <li key={r.shift_id} className={`panel my-shift sh-${r.shift} ${live ? 'sh-live' : ''}`}>
                 <span className="ms-ic">{s?.ic}</span>
-                <div><b>{new Date(r.work_date).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}</b>
+                <div><b>{new Date(r.work_date).toLocaleDateString(locale(lang), { weekday: 'long', day: 'numeric', month: 'short' })}</b>
                   <small>{t('sh' + r.shift)} · {s?.time} · {r.ward}</small></div>
                 {live && <Pill kind="ok">{t('onShiftNow')}</Pill>}
               </li>

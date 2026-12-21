@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, locale } from '../lib/i18n'
 import { ErrorBox, PageHead } from '../components/ui'
 import { TaskRing, WeekBars } from '../components/Charts'
 import { LogoMark } from '../components/Logo'
@@ -64,7 +64,7 @@ ${kpis(KEYS.slice(0, 4).map(([k, l]) => [String(o[k] ?? '—').trim(), t(l), k =
         <article className="report-page panel">
           <header className="rp-head">
             <div className="rp-brand"><LogoMark size={36} /><div><b>Hearthline</b><small>{t('reportsTitle')}</small></div></div>
-            <small className="muted">{t('generatedOn')} {r.at.toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN')} · {user?.full_name}</small>
+            <small className="muted">{t('generatedOn')} {r.at.toLocaleString(locale(lang))} · {user?.full_name}</small>
           </header>
           <div className="stat-grid">{KEYS.map(([k, l]) => <div className={`stat ${k === 'overdue_tasks' && Number(o[k]) > 0 ? 'stat-bad' : ''}`} key={k}><small>{t(l)}</small><b>{String(o[k] ?? '—').trim()}</b></div>)}</div>
           <section className="ai-card rp-ai"><div className="ai-head"><span className="ai-badge">✦ AI</span><h3>{t('aiSummary')}</h3></div><p className="ai-text">{o.ai_summary || '—'}</p></section>

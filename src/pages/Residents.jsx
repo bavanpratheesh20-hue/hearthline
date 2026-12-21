@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, locale } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
@@ -112,7 +112,7 @@ export function Timeline({ r, tasks, incs, clms }) {
       title: `${e.type === 'incident' ? t('incidentLogged') : t('claimLogged')}: ${e.title}`, sub: t('fromThisDevice') })
   })
   items.sort((a, b) => String(b.date).localeCompare(String(a.date)))
-  const fmt = d => { const x = new Date(d); return Number.isNaN(x.getTime()) ? d : x.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) }
+  const fmt = d => { const x = new Date(d); return Number.isNaN(x.getTime()) ? d : x.toLocaleDateString(locale(lang), { day: 'numeric', month: 'short', year: 'numeric' }) }
   if (!items.length) return <p className="empty">{t('timelineEmpty')}</p>
   return (
     <>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, locale } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { TaskRing, WeekBars, IncidentDonut } from '../components/Charts'
 import { incidentPatterns, patternText } from '../lib/pattern'
@@ -47,7 +47,7 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 const ago = (d, lang) => {
   const m = Math.round((Date.now() - new Date(d).getTime()) / 60000)
   if (!Number.isFinite(m)) return ''
-  const rtf = new Intl.RelativeTimeFormat(lang === 'ta' ? 'ta' : 'en', { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
   if (Math.abs(m) < 60) return rtf.format(-m, 'minute')
   if (Math.abs(m) < 1440) return rtf.format(-Math.round(m / 60), 'hour')
   return rtf.format(-Math.round(m / 1440), 'day')
@@ -174,7 +174,7 @@ ${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident')
       <Toast msg={toast} />
       <div className="day-bar rise no-print-hide">
         <span className="shift-chip">{shift} · {SHIFTS.find(x => x.k === currentShift(now).k)?.time}</span>
-        <span><b>{now.toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</b></span>
+        <span><b>{now.toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit' })}</b></span>
         <button className="btn btn-soft btn-sm no-print" onClick={printSummary}>{t('printToday')}</button>
       </div>
       <section className="hero-card rise">
@@ -245,9 +245,9 @@ ${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident')
               <span className="ai-badge">✦ AI</span>
               <div><b>{t('aiNoteCard')}</b><small>{t('aiSummary')}</small></div>
             </div>
-            {!wantAi ? <button className="btn btn-soft" onClick={() => setWantAi(true)}>✦ {t('getAiSummary')}</button> : stats.loading ? <Loading /> : stats.error ? <ErrorBox error={stats.error} onRetry={stats.reload} /> : <p className={`note-text ${aiLang === 'ta' ? 'ta' : ''}`}>{summary || '—'}</p>}
+            {!wantAi ? <button className="btn btn-soft" onClick={() => setWantAi(true)}>✦ {t('getAiSummary')}</button> : stats.loading ? <Loading /> : stats.error ? <ErrorBox error={stats.error} onRetry={stats.reload} /> : <p className={`note-text ${aiLang === 'en' ? '' : aiLang}`}>{summary || '—'}</p>}
             {wantAi && <div className="note-foot no-print">
-              <button className="btn btn-soft btn-sm" onClick={() => setAiLang(aiLang === 'ta' ? 'en' : 'ta')} disabled={stats.loading}>{aiLang === 'ta' ? t('readInEnglish') : t('readInTamil')}</button>
+              {['en', 'ta', 'hi'].filter(k => k !== aiLang).map(k => <button key={k} className="btn btn-soft btn-sm" onClick={() => setAiLang(k)} disabled={stats.loading}>{t({ en: 'readInEnglish', ta: 'readInTamil', hi: 'readInHindi' }[k])}</button>)}
               <button className="btn btn-ghost btn-sm" onClick={stats.reload} disabled={stats.loading}>↻ {t('refresh')}</button>
             </div>}
           </section>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, LANGS } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
@@ -68,7 +68,9 @@ export default function ResidentProfile() {
   const incToday = myInc.filter(x => isToday(x.created_at || x.incident_date))
   const dLabel = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   const names = tdyDone.slice(0, 4).map(x => x.task_title).filter(Boolean).join(', ')
-  const waMsg = l => encodeURIComponent(l === 'ta'
+  const waMsg = l => encodeURIComponent(l === 'hi'
+    ? `आज का अपडेट – ${r.full_name} (${dLabel}):\n• देखभाल काम: ${tdy.length} में से ${tdyDone.length} पूरे${names ? ` (${names})` : ''}।\n• ${incToday.length ? incToday.map(x => `घटना: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)} बजे` : ''}। उठाया गया कदम: ${x.immediate_actions || 'स्टाफ ने संभाला'}।`).join(' ') : 'आज कोई घटना नहीं, शांत दिन।'}\nकोई सवाल हो तो हमें कॉल करें। – Hearthline Care Home`
+    : l === 'ta'
     ? `இன்றைய தகவல் – ${r.full_name} (${dLabel}):\n• பராமரிப்பு பணிகள்: ${tdyDone.length}/${tdy.length} முடிந்தன${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `சம்பவம்: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)}` : ''}. எடுத்த நடவடிக்கை: ${x.immediate_actions || 'ஊழியர்கள் கவனித்தனர்'}.`).join(' ') : 'இன்று எந்த சம்பவமும் இல்லை, அமைதியான நாள்.'}\nகேள்விகள் இருந்தால் எங்களை அழைக்கவும். – Hearthline Care Home`
     : `Today's update for ${r.full_name} (${dLabel}):\n• Care tasks: ${tdyDone.length} of ${tdy.length} done${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `Incident: ${x.category}${x.incident_time ? ` at ${x.incident_time.slice(0, 5)}` : ''}. Action taken: ${x.immediate_actions || 'handled by staff'}.`).join(' ') : 'No incidents today, a calm day.'}\nPlease call us if you have any questions. – Hearthline Care Home`)
   const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
@@ -119,7 +121,7 @@ export default function ResidentProfile() {
         <aside className="stack">
           <section className="note-card">
             <div className="note-head"><div><b>{t('weeklySummary')}</b><small>{t('last7days')}</small></div></div>
-            {showSum ? <ul className={`ho-list ${lang === 'ta' ? 'ta' : ''}`}>{summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
+            {showSum ? <ul className={`ho-list ${lang === 'en' ? '' : lang}`}>{summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
               : <button className="btn btn-soft btn-sm" onClick={() => setShowSum(true)}>{t('makeSummary')}</button>}
           </section>
 
@@ -139,7 +141,7 @@ export default function ResidentProfile() {
             <p className="muted small">{r.emergency_contact || '—'}</p>
             <div className="fam-btns">
               <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>{t('call')}</a>
-              {['en', 'ta'].map(l => <a key={l} className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waMsg(l)}` : undefined} target="_blank" rel="noreferrer">WhatsApp · {l === 'ta' ? 'தமிழ்' : 'EN'}</a>)}
+              {LANGS.map(([l, , short]) => <a key={l} className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waMsg(l)}` : undefined} target="_blank" rel="noreferrer">WhatsApp · {short}</a>)}
             </div>
           </section>
         </aside>
