@@ -34,7 +34,7 @@ export default function ResidentProfile() {
   if (list.loading) return <Loading />
   if (list.error) return <ErrorBox error={list.error} onRetry={list.reload} />
   const r = (list.data || []).find(x => x.resident_id === id)
-  if (!r) return <div className="stack"><Link to="/app/residents">← {t('residents')}</Link><p className="empty panel">{isAdmin ? t('noResidents') : `🔒 ${t('notYourResident')}`}</p></div>
+  if (!r) return <div className="stack"><Link to="/app/residents">← {t('residents')}</Link><p className="empty panel">{isAdmin ? t('noResidents') : `${t('notYourResident')}`}</p></div>
 
   const all = tasks.data || []
   const mine = all.filter(x => x.resident_id === id)
@@ -84,7 +84,7 @@ export default function ResidentProfile() {
         <div className="prof-id">
           <h1>{r.full_name}</h1>
           <p>{r.age} {t('years')} · {r.gender} · {r.resident_id}</p>
-          {r.assigned_caregiver && <p>{t('assignedCaregiver')}: <b>{staffName(r.assigned_caregiver)}</b>{!isAdmin && <span className="pill pill-info" style={{ marginLeft: 8 }}>🔒 {t('viewOnly')}</span>}</p>}
+          {r.assigned_caregiver && <p>{t('assignedCaregiver')}: <b>{staffName(r.assigned_caregiver)}</b>{!isAdmin && <span className="pill pill-info" style={{ marginLeft: 8 }}>{t('viewOnly')}</span>}</p>}
           <div className="prof-tags"><Pill kind={kind}>{t(label)}</Pill>{!none(r.known_allergies) && <span className="pill pill-bad">⚠ {r.known_allergies}</span>}</div>
         </div>
         <div className="prof-stats">
@@ -97,7 +97,7 @@ export default function ResidentProfile() {
       <div className="prof-actions">
         {isAdmin && <button className="qb" onClick={() => setEditing(true)}>✎ {t('editResident')}</button>}
         {isAdmin && <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>}
-        {isAdmin && <button className="qb qb-del" onClick={() => setDeleting(true)}>🗑 {t('deleteResident')}</button>}
+        {isAdmin && <button className="qb qb-del" onClick={() => setDeleting(true)}>{t('deleteResident')}</button>}
         <button className="qb red" onClick={() => go('/app/incidents')}>△ {t('reportIncident')}</button>
         <button className="qb" onClick={() => go('/app/claims')}>₹ {t('fileClaim')}</button>
       </div>
@@ -131,7 +131,7 @@ export default function ResidentProfile() {
               <dt>{t('medication')}</dt><dd>{r.medication_details || '—'}</dd>
               <dt>{t('emergencyContact')}</dt><dd>{r.emergency_contact || '—'}</dd>
             </dl>
-            <button className="btn btn-ghost btn-sm no-print" onClick={() => printToken(r, { title: t('emergencyInfo'), name: t('fullName'), age: t('age'), allergies: t('allergies'), conditions: t('medicalConditions'), meds: t('medication'), contact: t('emergencyContact') })}>🚑 {t('printCard')}</button>
+            <button className="btn btn-ghost btn-sm no-print" onClick={() => printToken(r, { title: t('emergencyInfo'), name: t('fullName'), age: t('age'), allergies: t('allergies'), conditions: t('medicalConditions'), meds: t('medication'), contact: t('emergencyContact') })}>{t('printCard')}</button>
           </section>
 
           <section className="panel family">
@@ -186,25 +186,39 @@ function EditResident({ r, onClose, onDone }) {
 
 // Visual overview: chips, a pill schedule and icon tiles instead of paragraphs (0 credits).
 const split = v => String(v || '').split(/[,;\n]|\s+and\s+/i).map(x => x.trim()).filter(x => x && !none(x))
-const COND_IC = [[/diab|sugar/i, '🩸'], [/bp|pressure|hypert/i, '❤️'], [/heart|cardi/i, '🫀'], [/arthr|joint|knee|hip/i, '🦴'], [/dement|alzh|memory/i, '🧠'], [/asthma|copd|lung|breath/i, '🫁'], [/kidney|renal/i, '🫘'], [/eye|vision|cataract/i, '👁'], [/hear/i, '👂'], [/park|stroke/i, '🧠']]
-const CARE_IC = [[/walk|mobil|fall|wheel/i, '🚶'], [/diet|food|meal|eat|salt|sugar/i, '🍽'], [/bed|turn|sleep/i, '🛏'], [/bath|hygien|wash/i, '🛁'], [/medic|tablet|insulin/i, '💊'], [/check|monitor|bp|sugar|vital/i, '🩺'], [/exerc|physio/i, '🏃'], [/talk|social|company|mood/i, '💬'], [/toilet|contin/i, '🚻']]
+const P = {
+  drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z', heart: 'M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z',
+  bone: 'M7 17l10-10M5 15a2 2 0 1 0 2 2 2 2 0 1 0 2-2M19 9a2 2 0 1 0-2-2 2 2 0 1 0-2 2', brain: 'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-3 3V4z',
+  lung: 'M12 4v8M12 12c-2 0-3-2-5-2s-3 4-3 7 2 3 4 2 4-3 4-7zM12 12c2 0 3-2 5-2s3 4 3 7-2 3-4 2-4-3-4-7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  steth: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2M18 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4', walk: 'M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M10 22l2-7 3 3v4M9 12l2-5 4 2 2 4M12 15l-3-3',
+  food: 'M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 2c-2 0-3 3-3 7h3v13', bed: 'M3 7v13M3 14h18v6M21 14v-3a3 3 0 0 0-3-3h-8v6M7 11a1.5 1.5 0 1 0 0-.1',
+  bath: 'M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3zM6 12V5a2 2 0 0 1 4 0', pill: 'M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7',
+  run: 'M14 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M5 22l4-8 3 2 1 6M6 11l3-4h5l3 4 3 1', chat: 'M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z',
+  hand: 'M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-14 0v-3a2 2 0 0 1 2-2', alert: 'M12 3l10 18H2zM12 10v5M12 18v.01',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  sunrise: 'M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4', moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', note: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6',
+  cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+}
+const Ic = ({ n, s = 16 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
+const COND_IC = [[/diab|sugar/i, 'drop'], [/bp|pressure|hypert|heart|cardi/i, 'heart'], [/arthr|joint|knee|hip|bone/i, 'bone'], [/dement|alzh|memory|park|stroke/i, 'brain'], [/asthma|copd|lung|breath/i, 'lung'], [/eye|vision|cataract/i, 'eye']]
+const CARE_IC = [[/walk|mobil|fall|wheel/i, 'walk'], [/diet|food|meal|eat|salt/i, 'food'], [/bed|turn|sleep/i, 'bed'], [/bath|hygien|wash/i, 'bath'], [/medic|tablet|insulin/i, 'pill'], [/check|monitor|bp|sugar|vital/i, 'steth'], [/exerc|physio/i, 'run'], [/talk|social|company|mood/i, 'chat']]
 const icon = (list, v, d) => (list.find(([re]) => re.test(v)) || [, d])[1]
-const SLOTS = [['m', /morn|breakfast|\bam\b|8\s*am|bd|twice/i, '🌅'], ['a', /after|noon|lunch|bd/i, '☀️'], ['n', /night|bed|evening|dinner|\bpm\b|hs/i, '🌙']]
+const SLOTS = [['m', /morn|breakfast|\bam\b|bd|twice/i, 'sunrise', 'Morning'], ['a', /after|noon|lunch|bd/i, 'sun', 'Afternoon'], ['n', /night|bed|evening|dinner|\bpm\b|hs/i, 'moon', 'Night']]
 function VisualOverview({ r, t }) {
   const [notes, setNotes] = useState(false)
   const conds = split(r.medical_conditions), meds = split(r.medication_details), care = split(r.care_requirements)
   const slotOf = m => { const hit = SLOTS.filter(([, re]) => re.test(m)).map(x => x[0]); return hit.length ? hit : ['m'] }
   return (
     <div className="vo">
-      {!none(r.known_allergies) && <div className="vo-allergy">⚠ <b>{t('allergies')}:</b> {r.known_allergies}</div>}
+      {!none(r.known_allergies) && <div className="vo-allergy"><Ic n="alert" s={18} /> <b>{t('allergies')}:</b> {r.known_allergies}</div>}
       <h4>{t('medicalConditions')}</h4>
-      <div className="vo-chips">{conds.length ? conds.map((c, i) => <span key={i} className="vo-chip">{icon(COND_IC, c, '🩺')} {c}</span>) : <span className="muted">—</span>}</div>
-      <h4>💊 {t('medication')}</h4>
-      {meds.length ? <div className="vo-pills">{SLOTS.map(([k, , em]) => <div key={k} className="vo-slot"><span className="vo-slot-h">{em}</span>{meds.filter(m => slotOf(m).includes(k)).map((m, i) => <span key={i} className="vo-pill">💊 {m}</span>)}</div>)}</div> : <p className="muted">—</p>}
+      <div className="vo-chips">{conds.length ? conds.map((c, i) => <span key={i} className="vo-chip"><Ic n={icon(COND_IC, c, 'steth')} s={15} /> {c}</span>) : <span className="muted">—</span>}</div>
+      <h4>{t('medication')}</h4>
+      {meds.length ? <div className="vo-pills">{SLOTS.map(([k, , ic, name]) => <div key={k} className="vo-slot"><span className="vo-slot-h"><Ic n={ic} s={18} /> {t('slot_' + { m: 'morning', a: 'afternoon', n: 'evening' }[k]) || name}</span>{meds.filter(m => slotOf(m).includes(k)).map((m, i) => <span key={i} className="vo-pill"><Ic n="pill" s={13} /> {m}</span>)}</div>)}</div> : <p className="muted">—</p>}
       <h4>{t('careNeeds')}</h4>
-      <div className="vo-tiles">{care.length ? care.map((c, i) => <div key={i} className="vo-tile"><span>{icon(CARE_IC, c, '🤝')}</span><small>{c}</small></div>) : <span className="muted">—</span>}</div>
-      <div className="vo-foot"><span className="muted small">📅 {t('admissionDate')}: {fmtDate(r.admission_date) || '—'}</span>
-        {r.additional_notes && <button className="btn btn-ghost btn-sm" onClick={() => setNotes(v => !v)}>📝 {t('notes')} {notes ? '▴' : '▾'}</button>}</div>
+      <div className="vo-tiles">{care.length ? care.map((c, i) => <div key={i} className="vo-tile"><span><Ic n={icon(CARE_IC, c, 'hand')} s={22} /></span><small>{c}</small></div>) : <span className="muted">—</span>}</div>
+      <div className="vo-foot"><span className="muted small"><Ic n="cal" s={13} /> {t('admissionDate')}: {fmtDate(r.admission_date) || '—'}</span>
+        {r.additional_notes && <button className="btn btn-ghost btn-sm" onClick={() => setNotes(v => !v)}><Ic n="note" s={14} /> {t('notes')} {notes ? '▴' : '▾'}</button>}</div>
       {notes && <p className="vo-notes">{r.additional_notes}</p>}
     </div>
   )

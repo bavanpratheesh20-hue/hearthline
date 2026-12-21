@@ -26,8 +26,6 @@ export default function Residents() {
   const [who, setWho] = useState('')
   const [adding, setAdding] = useState(() => !!(isAdmin && window.history.state?.usr?.open))
   const [toast, setToast] = useState('')
-  const [view, setView] = useState(() => localStorage.getItem('hl.resView2') || 'list')
-  const pickView = v => { setView(v); localStorage.setItem('hl.resView2', v) }
 
   const allTasks = tasks.data || []
   const openOf = r => allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length
@@ -55,31 +53,10 @@ export default function Residents() {
       <div className="res-filters">
         <div className="seg">{['all', 'high', 'allergy', 'open'].map(k => <button key={k} className={chip === k ? 'on' : ''} onClick={() => setChip(k)}>{t('rf_' + k)}</button>)}</div>
         {isAdmin && carers.length > 1 && <label className="sort-by">{t('assignedCaregiver')} <select value={who} onChange={e => setWho(e.target.value)}><option value="">{t('rf_all')}</option>{carers.map(c => <option key={c} value={c}>{staffName(c)}</option>)}</select></label>}
-        <div className="seg">{['board', 'list'].map(k => <button key={k} className={view === k ? 'on' : ''} onClick={() => pickView(k)}>{k === 'board' ? '▦ ' + t('cardsView') : '☰ ' + t('listView')}</button>)}</div>
         <label className="sort-by">{t('sortBy')} <select value={sort} onChange={e => setSort(e.target.value)}><option value="risk">{t('sortRisk')}</option><option value="name">{t('sortName')}</option><option value="new">{t('sortNew')}</option></select></label>
       </div>
       <Toast msg={toast} />
       {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : rows.length === 0 ? ((list.data || []).length && (q || chip !== 'all' || who) ? <p className="empty panel">{t('noMatchList')} <button className="btn btn-ghost btn-sm" onClick={() => { setQ(''); setChip('all'); setWho('') }}>{t('clearFilters')}</button></p> : <p className="empty panel">{t('noResidents')}</p>) : (
-        view === 'board' ? (
-        <div className="res-board">
-          {['high', 'med', 'low'].map(k => { const lane = rows.filter(r => riskOf(r, allTasks) === k); return (
-            <section key={k} className={`res-lane lane-${k}`}>
-              <h3><Pill kind={RISK[k][0]}>{t(RISK[k][1])}</Pill><b>{lane.length}</b></h3>
-              {lane.length === 0 ? <p className="muted small lane-empty">—</p> : lane.map(r => { const open = openOf(r); const go = () => nav(`/app/residents/${r.resident_id}`); return (
-                <button key={r.resident_id} className={`res-tile risk-${k}`} onClick={go}>
-                  <span className={`avatar big risk-${k}`}>{initials(r.full_name)}</span>
-                  <b>{r.full_name}</b>
-                  <span className="tile-ic">
-                    <span title={t('age')}>🎂 {r.age}</span>
-                    {(r.room || r.room_no) && <span title={t('room')}>🚪 {r.room || r.room_no}</span>}
-                    {hasAllergy(r) && <span className="ic-bad" title={r.known_allergies}>⚠</span>}
-                    <span className={open ? 'ic-info' : 'ic-dim'} title={t('openTasksTile')}>✓ {open}</span>
-                    {isAdmin && r.assigned_caregiver && <span className="tile-carer" title={staffName(r.assigned_caregiver)}>{initials(staffName(r.assigned_caregiver))}</span>}
-                  </span>
-                </button>) })}
-            </section>) })}
-        </div>
-        ) : (
         <div className="panel table-wrap">
           <p className="res-count muted small">{t('showingN').replace('{n}', rows.length).replace('{total}', (list.data || []).length)}</p>
           <table className="res-table">
@@ -109,7 +86,7 @@ export default function Residents() {
             </tbody>
           </table>
         </div>
-      ))}
+      )}
       {adding && <AddResident onClose={() => setAdding(false)} onDone={() => { setAdding(false); setToast(t('residentAdded')); setTimeout(() => setToast(''), 3000); list.reload() }} />}
     </div>
   )
