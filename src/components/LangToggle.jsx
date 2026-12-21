@@ -1,10 +1,9 @@
-import { useLang } from '../lib/i18n'
+import { useLang, LANGS } from '../lib/i18n'
 export default function LangToggle({ dark }) {
   const { lang, setLang } = useLang()
   return (
     <div className={`lang ${dark ? 'lang-dark' : ''}`} role="group" aria-label="Language">
-      <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')} aria-pressed={lang === 'en'}>EN</button>
-      <button className={`ta ${lang === 'ta' ? 'on' : ''}`} onClick={() => setLang('ta')} aria-pressed={lang === 'ta'}>தமிழ்</button>
+      {LANGS.map(([k, , short]) => <button key={k} className={`${k} ${lang === k ? 'on' : ''}`} onClick={() => setLang(k)} aria-pressed={lang === k}>{short}</button>)}
     </div>
   )
 }

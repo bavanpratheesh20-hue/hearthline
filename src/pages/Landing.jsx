@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo'
 import LangToggle from '../components/LangToggle'
-import { useLang } from '../lib/i18n'
+import { useLang, LANGS } from '../lib/i18n'
 import { useAuth } from '../lib/auth'
 
 const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -93,20 +93,20 @@ const FEATS = [
 ]
 
 const SCEN = {
-  fall: { icon: '⬇', who: 'Lakshmi Raman · RES-101', cat: { en: 'Fall', ta: 'விழுதல்' },
-    text: { en: 'Found on the floor next to her bed at 6 AM. Says her hip hurts.', ta: 'காலை 6 மணிக்கு படுக்கை அருகே தரையில் இருந்தார். இடுப்பு வலிக்கிறது என்கிறார்.' },
-    sev: 'high', missing: { en: ['Who found her', 'Was a doctor called?'], ta: ['யார் கண்டது', 'மருத்துவர் அழைக்கப்பட்டாரா?'] },
-    next: { en: ['Doctor review within 2 hours', 'Hip X-ray', 'Night fall-watch for 7 days'], ta: ['2 மணிக்குள் மருத்துவர் ஆய்வு', 'இடுப்பு எக்ஸ்-ரே', '7 நாள் இரவுக் கண்காணிப்பு'] } },
-  med: { icon: '✚', who: 'Rajan Pillai · RES-102', cat: { en: 'Medication', ta: 'மருந்து' },
-    text: { en: 'Evening BP tablet was not given. Noticed at 10 PM.', ta: 'மாலை இரத்த அழுத்த மாத்திரை கொடுக்கப்படவில்லை. இரவு 10 மணிக்குக் கவனிக்கப்பட்டது.' },
-    sev: 'med', missing: { en: ['Current BP reading'], ta: ['தற்போதைய இரத்த அழுத்த அளவு'] },
-    next: { en: ['Check BP now', 'Ask doctor before giving late dose', 'Add a 7 PM medicine reminder'], ta: ['இப்போது இரத்த அழுத்தம் பார்க்கவும்', 'தாமத மருந்துக்கு முன் மருத்துவரிடம் கேட்கவும்', 'மாலை 7 மணி நினைவூட்டல் சேர்க்கவும்'] } },
-  mood: { icon: '☁', who: 'Meena Sundaram · RES-103', cat: { en: 'Behaviour', ta: 'நடத்தை' },
-    text: { en: 'Refused lunch and seemed upset after a phone call from family.', ta: 'குடும்பத்தினரின் தொலைபேசி அழைப்புக்குப் பின் மதிய உணவை மறுத்து வருத்தமாக இருந்தார்.' },
-    sev: 'low', missing: { en: ['Did she eat later?'], ta: ['பின்னர் சாப்பிட்டாரா?'] },
-    next: { en: ['Offer a snack and a chat at 4 PM', 'Note mood at dinner', 'Tell the family contact'], ta: ['மாலை 4 மணிக்கு சிற்றுண்டியும் பேச்சும்', 'இரவு உணவில் மனநிலையைக் குறிக்கவும்', 'குடும்பத் தொடர்புக்குத் தெரிவிக்கவும்'] } },
+  fall: { icon: '⬇', who: 'Lakshmi Raman · RES-101', cat: { en: 'Fall', ta: 'விழுதல்', hi: 'गिरना' },
+    text: { en: 'Found on the floor next to her bed at 6 AM. Says her hip hurts.', ta: 'காலை 6 மணிக்கு படுக்கை அருகே தரையில் இருந்தார். இடுப்பு வலிக்கிறது என்கிறார்.', hi: 'सुबह 6 बजे बिस्तर के पास फ़र्श पर मिलीं। कहती हैं कूल्हे में दर्द है।' },
+    sev: 'high', missing: { en: ['Who found her', 'Was a doctor called?'], ta: ['யார் கண்டது', 'மருத்துவர் அழைக்கப்பட்டாரா?'], hi: ['किसने देखा', 'क्या डॉक्टर को बुलाया गया?'] },
+    next: { en: ['Doctor review within 2 hours', 'Hip X-ray', 'Night fall-watch for 7 days'], ta: ['2 மணிக்குள் மருத்துவர் ஆய்வு', 'இடுப்பு எக்ஸ்-ரே', '7 நாள் இரவுக் கண்காணிப்பு'], hi: ['2 घंटे में डॉक्टर जाँच', 'कूल्हे का एक्स-रे', '7 दिन रात में गिरने की निगरानी'] } },
+  med: { icon: '✚', who: 'Rajan Pillai · RES-102', cat: { en: 'Medication', ta: 'மருந்து', hi: 'दवा' },
+    text: { en: 'Evening BP tablet was not given. Noticed at 10 PM.', ta: 'மாலை இரத்த அழுத்த மாத்திரை கொடுக்கப்படவில்லை. இரவு 10 மணிக்குக் கவனிக்கப்பட்டது.', hi: 'शाम की BP की गोली नहीं दी गई। रात 10 बजे पता चला।' },
+    sev: 'med', missing: { en: ['Current BP reading'], ta: ['தற்போதைய இரத்த அழுத்த அளவு'], hi: ['अभी का BP'] },
+    next: { en: ['Check BP now', 'Ask doctor before giving late dose', 'Add a 7 PM medicine reminder'], ta: ['இப்போது இரத்த அழுத்தம் பார்க்கவும்', 'தாமத மருந்துக்கு முன் மருத்துவரிடம் கேட்கவும்', 'மாலை 7 மணி நினைவூட்டல் சேர்க்கவும்'], hi: ['अभी BP जाँचें', 'देर की खुराक से पहले डॉक्टर से पूछें', 'शाम 7 बजे दवा रिमाइंडर जोड़ें'] } },
+  mood: { icon: '☁', who: 'Meena Sundaram · RES-103', cat: { en: 'Behaviour', ta: 'நடத்தை', hi: 'व्यवहार' },
+    text: { en: 'Refused lunch and seemed upset after a phone call from family.', ta: 'குடும்பத்தினரின் தொலைபேசி அழைப்புக்குப் பின் மதிய உணவை மறுத்து வருத்தமாக இருந்தார்.', hi: 'परिवार के फ़ोन के बाद दोपहर का खाना नहीं खाया और उदास लगीं।' },
+    sev: 'low', missing: { en: ['Did she eat later?'], ta: ['பின்னர் சாப்பிட்டாரா?'], hi: ['क्या बाद में खाया?'] },
+    next: { en: ['Offer a snack and a chat at 4 PM', 'Note mood at dinner', 'Tell the family contact'], ta: ['மாலை 4 மணிக்கு சிற்றுண்டியும் பேச்சும்', 'இரவு உணவில் மனநிலையைக் குறிக்கவும்', 'குடும்பத் தொடர்புக்குத் தெரிவிக்கவும்'], hi: ['शाम 4 बजे नाश्ता और बातचीत', 'रात के खाने पर मूड नोट करें', 'परिवार को बताएँ'] } },
 }
-const SEV = { high: ['bad', { en: 'High priority', ta: 'அதிக முன்னுரிமை' }], med: ['warn', { en: 'Medium priority', ta: 'நடுத்தர முன்னுரிமை' }], low: ['ok', { en: 'Low priority', ta: 'குறைந்த முன்னுரிமை' }] }
+const SEV = { high: ['bad', { en: 'High priority', ta: 'அதிக முன்னுரிமை', hi: 'उच्च प्राथमिकता' }], med: ['warn', { en: 'Medium priority', ta: 'நடுத்தர முன்னுரிமை', hi: 'मध्यम प्राथमिकता' }], low: ['ok', { en: 'Low priority', ta: 'குறைந்த முன்னுரிமை', hi: 'कम प्राथमिकता' }] }
 
 function useTyped(text, run, speed = 28, nonce = 0) {
   const [n, setN] = useState(0)
@@ -161,9 +161,9 @@ function AiDemo() {
         </div>
         <div className={`aid-ai ${stage === 2 ? 'show' : ''}`} aria-live="polite">
           {stage === 2 && (
-            <div className={lang === 'ta' ? 'ta' : ''} key={`r${key}${runId}${lang}`}>
+            <div className={lang === 'en' ? '' : lang} key={`r${key}${runId}${lang}`}>
               <div className="aid-ai-head"><span className="ai-badge">✦ AI</span><b>{t('aiReview')}</b>
-                <button className="aid-lang" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}>{lang === 'en' ? 'தமிழ்' : 'EN'}</button></div>
+                <span className="aid-langs">{LANGS.filter(([k]) => k !== lang).map(([k, , short]) => <button key={k} className="aid-lang" onClick={() => setLang(k)}>{short}</button>)}</span></div>
               <span className={`pill pill-${kind} aid-sev`}>{sevLabel[lang]}</span>
               <h4>{t('aiMissing')}</h4>
               <ul>{sc.missing[lang].map((x, i) => <li key={i} style={{ '--i': i }}>{x}</li>)}</ul>
@@ -182,15 +182,16 @@ function AiDemo() {
 const DEMO = {
   en: { h: 'Good morning, Anita', a: 'Give insulin to Lakshmi', b: 'Report an incident', c: 'AI: Doctor review within 24 hours' },
   ta: { h: 'காலை வணக்கம், அனிதா', a: 'லக்ஷ்மிக்கு இன்சுலின்', b: 'சம்பவத்தைப் பதிவு செய்', c: 'AI: 24 மணிக்குள் மருத்துவர் ஆய்வு' },
+  hi: { h: 'सुप्रभात, अनीता', a: 'लक्ष्मी को इंसुलिन दें', b: 'घटना दर्ज करें', c: 'AI: 24 घंटे में डॉक्टर जाँच' },
 }
 function TamilDemo() {
   const [l, setL] = useState('en')
-  useEffect(() => { if (still()) return; const id = setInterval(() => setL(x => (x === 'en' ? 'ta' : 'en')), 2600); return () => clearInterval(id) }, [])
+  useEffect(() => { if (still()) return; const id = setInterval(() => setL(x => (x === 'en' ? 'ta' : x === 'ta' ? 'hi' : 'en')), 2600); return () => clearInterval(id) }, [])
   const d = DEMO[l]
   return (
     <div className="tdemo">
-      <div className="tdemo-sw"><button className={l === 'en' ? 'on' : ''} onClick={() => setL('en')}>EN</button><button className={l === 'ta' ? 'on ta' : 'ta'} onClick={() => setL('ta')}>தமிழ்</button></div>
-      <div className={`tdemo-card ${l === 'ta' ? 'ta' : ''}`} key={l}>
+      <div className="tdemo-sw">{LANGS.map(([k, , short]) => <button key={k} className={`${l === k ? 'on' : ''} ${k}`} onClick={() => setL(k)}>{short}</button>)}</div>
+      <div className={`tdemo-card ${l === 'en' ? '' : l}`} key={l}>
         <b>{d.h}</b><div className="ph-item"><i />{d.a}</div><div className="tdemo-btn">△ {d.b}</div><p>{d.c}</p>
       </div>
     </div>

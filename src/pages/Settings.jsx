@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, LANGS } from '../lib/i18n'
+import { useTextSize } from '../lib/textSize'
 import { initials } from '../lib/risk'
 import { PageHead } from '../components/ui'
 import StaffAccess from '../components/StaffAccess'
@@ -13,6 +14,7 @@ export default function Settings() {
   const { theme, setTheme } = useOutletContext()
   const nav = useNavigate()
   const [snd, setSnd] = useState(getSound)
+  const [size, setSize] = useTextSize()
   const upd = s => { setSnd(s); setSound(s) }
 
   // Accounts used on this device. In sample mode both sample accounts are always offered.
@@ -67,7 +69,8 @@ export default function Settings() {
 
       <section className="panel set-card">
         <h2>{t('setLook')}</h2>
-        <div className="set-line"><span>{t('setLanguage')}</span><Seg value={lang} onPick={setLang} options={[['en', 'English'], ['ta', 'தமிழ்']]} /></div>
+        <div className="set-line"><span>{t('setLanguage')}</span><Seg value={lang} onPick={setLang} options={LANGS.map(([k, name]) => [k, name])} /></div>
+        <div className="set-line"><span>{t('textSize')}<small className="muted small" style={{ display: 'block', fontWeight: 400 }}>{t('textSizeHint')}</small></span><Seg value={size} onPick={setSize} options={[['sm', 0.85, 'tsSmall'], ['md', 1, 'tsNormal'], ['lg', 1.12, 'tsLarge'], ['xl', 1.25, 'tsXl']].map(([k, em, key]) => [k, <span key={k} style={{ fontSize: `${em}em` }}>{t(key)}</span>])} /></div>
         <div className="set-line"><span>{t('themeLabel')}</span><Seg value={theme} onPick={setTheme} options={[['dark', `☾ ${t('themeDark')}`], ['light', `☀ ${t('themeLight')}`]]} /></div>
       </section>
 

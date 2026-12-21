@@ -13,6 +13,8 @@ export function incidentPatterns(incidents) {
     return { resident_id, count: list.length, cats: Object.entries(cats).map(([c, n]) => `${n} ${c}`).join(', ') }
   })
 }
-export const patternText = (p, lang) => lang === 'ta'
+export const patternText = (p, lang) => lang === 'hi'
+  ? `⚠ 7 दिनों में ${p.count} घटनाएँ (${p.cats})। देखभाल योजना की समीक्षा करें।`
+  : lang === 'ta'
   ? `⚠ 7 நாட்களில் ${p.count} சம்பவங்கள் (${p.cats}). பராமரிப்பு திட்டத்தை மறுபரிசீலனை செய்யவும்.`
   : `⚠ ${p.count} incidents in 7 days (${p.cats}). Review the care plan.`

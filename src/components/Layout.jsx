@@ -10,7 +10,7 @@ import Sos from './Sos'
 import { useTheme } from '../lib/theme'
 import { initials as toInitials } from '../lib/risk'
 import { useAuth } from '../lib/auth'
-import { useLang } from '../lib/i18n'
+import { useLang, locale } from '../lib/i18n'
 import { leave } from '../lib/supa'
 
 const I = {
@@ -80,7 +80,7 @@ export default function Layout() {
         <header className="topbar">
           <div className="topbar-left"><h2 className="page-title">{title}</h2><HearthLine index={idx} count={items.length} routeKey={page} /></div>
           <div className="topbar-right">
-            {at && <span className="updated hide-sm">{t('updatedAt')} {new Date(at).toLocaleTimeString(lang === 'ta' ? 'ta-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</span>}
+            {at && <span className="updated hide-sm">{t('updatedAt')} {new Date(at).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit' })}</span>}
             <button className="btn btn-ghost btn-sm" title={t('refreshHint')} onClick={() => { clearData(); window.location.reload() }}>↻ {t('refresh')}</button>
             <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>
               <span className={theme === 'dark' ? 'on' : ''}>☾ {t('themeDark')}</span>
