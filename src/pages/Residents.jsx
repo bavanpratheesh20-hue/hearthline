@@ -26,8 +26,8 @@ export default function Residents() {
   const [who, setWho] = useState('')
   const [adding, setAdding] = useState(() => !!(isAdmin && window.history.state?.usr?.open))
   const [toast, setToast] = useState('')
-  const [view, setView] = useState(() => localStorage.getItem('hl.resView') || 'board')
-  const pickView = v => { setView(v); localStorage.setItem('hl.resView', v) }
+  const [view, setView] = useState(() => localStorage.getItem('hl.resView2') || 'list')
+  const pickView = v => { setView(v); localStorage.setItem('hl.resView2', v) }
 
   const allTasks = tasks.data || []
   const openOf = r => allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length

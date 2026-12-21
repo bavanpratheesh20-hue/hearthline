@@ -108,12 +108,7 @@ export default function ResidentProfile() {
             {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
           </div>
           <section className="panel">
-            {tab === 'overview' && (
-              <dl className="detail">
-                {[['medicalConditions', r.medical_conditions], ['medication', r.medication_details], ['careNeeds', r.care_requirements], ['admissionDate', r.admission_date], ['notes', r.additional_notes]]
-                  .map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{k === 'admissionDate' ? fmtDate(v) || '—' : v || '—'}</dd></div>)}
-              </dl>
-            )}
+            {tab === 'overview' && <VisualOverview r={r} t={t} />}
             {tab === 'timeline' && <Timeline r={r} tasks={all} incs={incs.data} clms={clms.data} />}
             {tab === 'tasks' && <ul className="mini-list">{mine.length ? mine.map(x => <li key={x.task_id}><span className={`feed-ic tone-${isDone(x) ? 'ok' : isOverdue(x) ? 'bad' : 'info'}`}>{isDone(x) ? '✓' : '○'}</span><div><b>{x.task_title || x.task_id}</b><small>{x.due_date} {x.due_time?.slice(0, 5)} · {staffName(x.assigned_worker_id)} · {x.status}</small></div></li>) : <li className="empty">—</li>}</ul>}
             {tab === 'incidents' && <ul className="mini-list">{myInc.length ? myInc.map(x => <li key={x.incident_id}><span className="feed-ic tone-warn">△</span><div><b>{x.category}{x.location ? ` · ${x.location}` : ''}</b><small>{x.incident_id} · {x.incident_date}</small></div></li>) : <li className="empty">—</li>}</ul>}
@@ -186,5 +181,31 @@ function EditResident({ r, onClose, onDone }) {
         <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('save')}</button></div>
       </form>
     </Modal>
+  )
+}
+
+// Visual overview: chips, a pill schedule and icon tiles instead of paragraphs (0 credits).
+const split = v => String(v || '').split(/[,;\n]|\s+and\s+/i).map(x => x.trim()).filter(x => x && !none(x))
+const COND_IC = [[/diab|sugar/i, '🩸'], [/bp|pressure|hypert/i, '❤️'], [/heart|cardi/i, '🫀'], [/arthr|joint|knee|hip/i, '🦴'], [/dement|alzh|memory/i, '🧠'], [/asthma|copd|lung|breath/i, '🫁'], [/kidney|renal/i, '🫘'], [/eye|vision|cataract/i, '👁'], [/hear/i, '👂'], [/park|stroke/i, '🧠']]
+const CARE_IC = [[/walk|mobil|fall|wheel/i, '🚶'], [/diet|food|meal|eat|salt|sugar/i, '🍽'], [/bed|turn|sleep/i, '🛏'], [/bath|hygien|wash/i, '🛁'], [/medic|tablet|insulin/i, '💊'], [/check|monitor|bp|sugar|vital/i, '🩺'], [/exerc|physio/i, '🏃'], [/talk|social|company|mood/i, '💬'], [/toilet|contin/i, '🚻']]
+const icon = (list, v, d) => (list.find(([re]) => re.test(v)) || [, d])[1]
+const SLOTS = [['m', /morn|breakfast|\bam\b|8\s*am|bd|twice/i, '🌅'], ['a', /after|noon|lunch|bd/i, '☀️'], ['n', /night|bed|evening|dinner|\bpm\b|hs/i, '🌙']]
+function VisualOverview({ r, t }) {
+  const [notes, setNotes] = useState(false)
+  const conds = split(r.medical_conditions), meds = split(r.medication_details), care = split(r.care_requirements)
+  const slotOf = m => { const hit = SLOTS.filter(([, re]) => re.test(m)).map(x => x[0]); return hit.length ? hit : ['m'] }
+  return (
+    <div className="vo">
+      {!none(r.known_allergies) && <div className="vo-allergy">⚠ <b>{t('allergies')}:</b> {r.known_allergies}</div>}
+      <h4>{t('medicalConditions')}</h4>
+      <div className="vo-chips">{conds.length ? conds.map((c, i) => <span key={i} className="vo-chip">{icon(COND_IC, c, '🩺')} {c}</span>) : <span className="muted">—</span>}</div>
+      <h4>💊 {t('medication')}</h4>
+      {meds.length ? <div className="vo-pills">{SLOTS.map(([k, , em]) => <div key={k} className="vo-slot"><span className="vo-slot-h">{em}</span>{meds.filter(m => slotOf(m).includes(k)).map((m, i) => <span key={i} className="vo-pill">💊 {m}</span>)}</div>)}</div> : <p className="muted">—</p>}
+      <h4>{t('careNeeds')}</h4>
+      <div className="vo-tiles">{care.length ? care.map((c, i) => <div key={i} className="vo-tile"><span>{icon(CARE_IC, c, '🤝')}</span><small>{c}</small></div>) : <span className="muted">—</span>}</div>
+      <div className="vo-foot"><span className="muted small">📅 {t('admissionDate')}: {fmtDate(r.admission_date) || '—'}</span>
+        {r.additional_notes && <button className="btn btn-ghost btn-sm" onClick={() => setNotes(v => !v)}>📝 {t('notes')} {notes ? '▴' : '▾'}</button>}</div>
+      {notes && <p className="vo-notes">{r.additional_notes}</p>}
+    </div>
   )
 }
