@@ -395,3 +395,5 @@ Object.assign(ta, { todaysTasks: 'இன்றைய பணிகள்', noInci
   sevLowHint: 'பாதிப்பு இல்லை', sevMediumHint: 'சிறு பாதிப்பு', sevHighHint: 'இன்றே மருத்துவர்', sevCriticalHint: 'உடனே செயல்படவும்' })
 Object.assign(en, { pTask: 'Task', pAssigned: 'Assigned to', hoTitle: 'Shift handover' })
 Object.assign(ta, { pTask: 'பணி', pAssigned: 'ஒதுக்கப்பட்டவர்', hoTitle: 'ஷிப்ட் ஒப்படைப்பு' })
+Object.assign(en, { cancelTask: 'Cancel task', taskCancelled: 'Task cancelled.' })
+Object.assign(ta, { cancelTask: 'பணியை ரத்து செய்', taskCancelled: 'பணி ரத்து செய்யப்பட்டது.' })

@@ -1060,3 +1060,4 @@ a.side-user { color: inherit; text-decoration: none; border-radius: 10px } a.sid
 .vo-notes { background: rgba(127,127,127,.08); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0 }
 @media (max-width: 640px) { .vo-pills { grid-template-columns: 1fr } }
 .vo-chip, .vo-pill, .vo-allergy { display: inline-flex; align-items: center; gap: 6px } .vo-allergy { display: flex }
+.row-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }

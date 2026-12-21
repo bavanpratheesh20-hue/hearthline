@@ -172,7 +172,7 @@ export const api = {
     if (Object.keys(ai).length) saveAiReview('claim', id, ai).catch(() => {})
     return r
   },
-  async compliance() { return (await appData()).overdue || [] },
+  async compliance() { return ((await appData()).overdue || []).filter(x => (x.status || '').toLowerCase() !== 'cancelled') },
   // From the "Hearthline Lists" workflow.
   async staff() { return (await appData()).staff || [] },
   async allTasks() { return (await appData()).tasks || [] },

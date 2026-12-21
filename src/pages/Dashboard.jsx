@@ -77,7 +77,7 @@ function AdminHome() {
   const s = { ...last, total_residents: res.data?.length ?? last.total_residents, total_incidents: incs.data?.length ?? last.total_incidents, total_reimbursements: clms.data?.length ?? last.total_reimbursements }
   const all = tasks.data || []
   const residents = res.data || []
-  const openList = all.filter(x => !isDone(x))
+  const openList = all.filter(x => !isDone(x) && (x.status || '').toLowerCase() !== 'cancelled')
   const overdueList = sortTasks(all.filter(isOverdue))
   const compList = comp.data || []
   const highRes = residents.filter(r => riskOf(r, all) === 'high')
@@ -131,6 +131,7 @@ function AdminHome() {
       text: <><b>{e.type === 'incident' ? t('actIncident') : t('actClaim')}</b>: {e.title} · {resName(e.resident_id)}</> }))),
   ].filter(f => new Date(f.at) <= new Date()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 12)
 
+  const cancelTask = async x => { if (!window.confirm(`${t('cancelTask')}: ${x.task_title || x.task_id}?`)) return; try { await api.editTask(x.task_id, { status: 'Cancelled' }); flash(t('taskCancelled')); tasks.reload(); comp.reload() } catch (e) { flash(e?.message || String(e)) } }
   const flash = m => { setToast(m); setTimeout(() => setToast(''), 3000) }
   const [filter, setFilter] = useState('all')
   const [drawer, setDrawer] = useState(null)
@@ -207,7 +208,7 @@ ${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident')
                   <li key={a.key} className={`attn-item tone-${a.tone} rise`} style={{ '--i': i }}>
                     <span className="attn-ic">{a.icon}</span>
                     <div className="attn-body"><b>{a.title}</b><small>{a.sub}</small></div>
-                    {a.task ? <button className="btn btn-soft btn-sm no-print" onClick={() => setMoving(a.task)}>{t('reassign')}</button>
+                    {a.task ? <span className="row-btns"><button className="btn btn-soft btn-sm no-print" onClick={() => setMoving(a.task)}>{t('reassign')}</button><button className="btn btn-ghost btn-sm no-print" onClick={() => cancelTask(a.task)}>{t('cancelTask')}</button></span>
                       : <Link className="btn btn-ghost btn-sm no-print" to={a.to}>{t('view')} →</Link>}
                   </li>
                 ))}
