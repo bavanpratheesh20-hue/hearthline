@@ -8,7 +8,13 @@ export function errText(e, t) {
 
 export function Loading() {
   const { t } = useLang()
-  return <div className="state"><span className="spinner" />{t('loading')}</div>
+  return (
+    <div className="skel" role="status" aria-label={t('loading')}>
+      <div className="skel-note"><svg className="hb" viewBox="0 0 46 16" aria-hidden="true"><path d="M0 8h12l3-6 5 12 4-9 3 3h19" /></svg>{t('loading')}</div>
+      <div className="skel-row"><span className="skel-b tile" /><span className="skel-b tile" /><span className="skel-b tile" /></div>
+      <span className="skel-b card" /><span className="skel-b card" /><span className="skel-b card" />
+    </div>
+  )
 }
 
 export function ErrorBox({ error, onRetry }) {

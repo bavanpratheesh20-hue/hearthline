@@ -409,3 +409,5 @@ Object.assign(ta, { leave: 'விடுப்பு', lvSub: 'விடுப�
   lvReason: 'காரணம்', lvReasonPh: 'குடும்ப நிகழ்வு, மருத்துவமனை…', lvSend: 'கோரிக்கை அனுப்பு', lvSent: 'கோரிக்கை நிர்வாகிக்கு அனுப்பப்பட்டது.', lvMine: 'என் கோரிக்கைகள்', lvNone: 'இன்னும் கோரிக்கைகள் இல்லை.', lvNoneAdmin: 'இங்கே கோரிக்கைகள் இல்லை.',
   lvPending: 'நிலுவை', lvApproved: 'ஒப்புதல்', lvRejected: 'நிராகரிப்பு', lvDays: 'நாட்கள்', lvNote: 'நிராகரிக்கும் காரணம் (விருப்பம்)', lvApprovedMsg: 'கோரிக்கை ஒப்புதல் பெற்றது.', lvRejectedMsg: 'கோரிக்கை நிராகரிக்கப்பட்டது.',
   lvWithdraw: 'திரும்பப் பெறு', lvWithdrawn: 'கோரிக்கை திரும்பப் பெறப்பட்டது.', lvBadDates: '"முடிவு" தேதி "தொடக்க" தேதிக்கு பின் இருக்க வேண்டும்.', lvBadTimes: 'முடிவு நேரம் தொடக்க நேரத்துக்குப் பின் இருக்க வேண்டும்.' })
+Object.assign(en, { lvTapView: 'Tap to see details', lvWho: 'Staff', lvWhen: 'When', lvStatus: 'Status', lvNoteShort: 'Admin note', lvAsked: 'Requested on' })
+Object.assign(ta, { lvTapView: 'விவரம் காண தொடவும்', lvWho: 'ஊழியர்', lvWhen: 'எப்போது', lvStatus: 'நிலை', lvNoteShort: 'நிர்வாகி குறிப்பு', lvAsked: 'கேட்ட நாள்' })
