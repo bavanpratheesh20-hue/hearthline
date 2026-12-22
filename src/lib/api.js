@@ -70,7 +70,7 @@ const DKEY = 'hearthline.data'
 let data = null
 try { data = JSON.parse(localStorage.getItem(DKEY)) } catch { data = null }
 let pending = null
-const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify(data)) } catch { /* storage full */ } }
+const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify(data)) } catch { /* storage full */ } window.dispatchEvent(new Event('hearthline:data')) }
 export const dataAt = () => data?.at || data?._at || null
 export function clearData() { data = null; pending = null; localStorage.removeItem(DKEY); cache.clear() }
 export async function appData(force) {

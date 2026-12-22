@@ -8,7 +8,7 @@ import { useLoad } from '../lib/useLoad'
 import { TaskRing, WeekBars, IncidentDonut } from '../components/Charts'
 import { incidentPatterns, patternText } from '../lib/pattern'
 import { useCountUp } from '../lib/useCountUp'
-import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
+import { loadTasks, isDone, isCancelled, isOverdue, sortTasks, staffName } from '../lib/tasks'
 import { ErrorBox, Loading, Modal, Pill, Toast, fmtDate } from '../components/ui'
 import { Reassign } from './Tasks'
 import { STAFF } from '../lib/config'
@@ -100,10 +100,10 @@ function AdminHome() {
   // One list for everything that needs a person now.
   const overdueIds = new Set(overdueList.map(x => x.task_id))
   const attention = [
-    ...overdueList.map(x => { const off = (onNow.data || []).length > 0 && x.assigned_worker_id && !(onNow.data || []).some(r => r.worker_id === x.assigned_worker_id && r.shift === cur.k); return ({ key: x.task_id, tone: off ? 'warn' : 'bad', icon: off ? '🔁' : '⏰', title: x.task_title || x.task_id, sub: `${off ? `${t('needsCover')} (${staffName(x.assigned_worker_id)} ${t('notOnShift')})` : t('overdueCap')} · ${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x }) }),
-    ...compList.filter(c => !overdueIds.has(c.task_id)).map((c, i) => ({ key: `c${i}`, tone: 'bad', icon: '!', title: c.task_title || c.title || t('compItem'), sub: `${t('compItem')}${c.due_date ? ` · ${fmtDate(c.due_date)}` : ''}`, to: '/app/compliance' })),
-    ...incidentPatterns(incs.data).map(p => ({ key: `p${p.resident_id}`, tone: 'bad', icon: '⚠', title: resName(p.resident_id), sub: patternText(p, lang), to: `/app/residents/${p.resident_id}` })),
-    ...highRes.map(r => ({ key: r.resident_id, tone: 'warn', icon: '♥', title: r.full_name, sub: `${t('highAttentionRes')} · ${r.medical_conditions || r.resident_id}`, to: `/app/residents/${r.resident_id}` })),
+    ...overdueList.map(x => { const off = (onNow.data || []).length > 0 && x.assigned_worker_id && !(onNow.data || []).some(r => r.worker_id === x.assigned_worker_id && r.shift === cur.k); return ({ key: x.task_id, tone: off ? 'warn' : 'bad', title: x.task_title || x.task_id, sub: `${off ? `${t('needsCover')} (${staffName(x.assigned_worker_id)} ${t('notOnShift')})` : t('overdueCap')} · ${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x }) }),
+    ...compList.filter(c => !overdueIds.has(c.task_id)).map((c, i) => ({ key: `c${i}`, tone: 'bad', title: c.task_title || c.title || t('compItem'), sub: `${t('compItem')}${c.due_date ? ` · ${fmtDate(c.due_date)}` : ''}`, to: '/app/compliance' })),
+    ...incidentPatterns(incs.data).map(p => ({ key: `p${p.resident_id}`, tone: 'bad', title: resName(p.resident_id), sub: patternText(p, lang), to: `/app/residents/${p.resident_id}` })),
+    ...highRes.map(r => ({ key: r.resident_id, tone: 'warn', title: r.full_name, sub: `${t('highAttentionRes')} · ${r.medical_conditions || r.resident_id}`, to: `/app/residents/${r.resident_id}` })),
   ]
 
   // Staff on shift: today's tasks per person.
@@ -159,14 +159,14 @@ function AdminHome() {
   }
   const tileDrawer = ['high', 'open', 'inc', 'overdue']
   const todays = all.filter(x => x.due_date === today)
-  const printSummary = () => printDoc(t('printToday'), `<div class="doc">${header(t('printToday'), `${esc(new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}<br>${esc(shift)} · ${esc(user?.full_name || '')}`)}
+  const printSummary = () => printDoc(t('dailySummary'), `<div class="doc">${header(t('dailySummary'), `${esc(new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}<br>${esc(shift)} · ${esc(user?.full_name || '')}`)}
 ${kpis([[residents.length, t('totalResidents')], [`${todays.filter(isDone).length}/${todays.length}`, t('todaysTasks')], [overdueList.length, t('overdueCap'), overdueList.length > 0], [incToday.length, t('incidentsLogged')]])}
 <h2>${esc(t('hoTitle'))}</h2><ul>${handover.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
-<h2>${esc(t('overdueCap'))}</h2>${table([t('pTask'), t('dueDate'), t('pAssigned'), t('resident')], overdueList.map(x => [esc(x.task_title || x.task_id), esc(`${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''}`), esc(staffName(x.assigned_worker_id)), esc(resName(x.resident_id))]), '✓')}
-<h2>${esc(t('todaysTasks'))}</h2>${table([t('pTask'), t('dueTime'), t('pAssigned'), t('resident'), 'Status'], sortTasks(todays).map(x => [esc(x.task_title || x.task_id), esc(x.due_time?.slice(0, 5) || ''), esc(staffName(x.assigned_worker_id)), esc(resName(x.resident_id)), isDone(x) ? '<span class="tag ok">Done</span>' : isOverdue(x) ? '<span class="tag">Overdue</span>' : '<span class="tag warn">Open</span>']), '—')}
-<h2>${esc(t('staffOnShift'))}</h2>${table(['Staff', 'Shift', t('doneLabel'), t('openLabel')], staff.filter(p => p.sh || p.total).map(p => [esc(p.name), esc(p.sh ? `${p.sh.shift} · ${p.sh.ward || ''}` : '—'), p.done, p.left]), '—')}
-<h2>${esc(t('incidentsLogged'))}</h2>${table([t('category'), t('resident'), t('location')], incToday.map(x => [esc(x.category), esc(resName(x.resident_id)), esc(x.location || '')]), '—')}
-${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident'), t('medicalConditions')], highRes.map(r => [esc(r.full_name), esc(r.medical_conditions || '')]), '—')}` : ''}
+<h2>${esc(t('overdueCap'))}</h2>${table([t('pTask'), t('dueDate'), t('pAssigned'), t('resident')], overdueList.map(x => [esc(x.task_title || x.task_id), esc(`${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''}`), esc(staffName(x.assigned_worker_id)), esc(resName(x.resident_id))]), t('pNone'))}
+<h2>${esc(t('todaysTasks'))}</h2>${table([t('pTask'), t('dueTime'), t('pAssigned'), t('resident'), 'Status'], sortTasks(todays).map(x => [esc(x.task_title || x.task_id), esc(x.due_time?.slice(0, 5) || ''), esc(staffName(x.assigned_worker_id)), esc(resName(x.resident_id)), isDone(x) ? '<span class="tag ok">Done</span>' : isCancelled(x) ? '<span class="tag off">Cancelled</span>' : isOverdue(x) ? '<span class="tag">Overdue</span>' : '<span class="tag warn">Open</span>']), t('pNone'))}
+<h2>${esc(t('staffOnShift'))}</h2>${table(['Staff', 'Shift', t('doneLabel'), t('openLabel')], staff.filter(p => p.sh || p.total).map(p => [esc(p.name), esc(p.sh ? `${p.sh.shift} · ${p.sh.ward || ''}` : '—'), p.done, p.left]), t('pNone'))}
+<h2>${esc(t('incidentsLogged'))}</h2>${table([t('category'), t('resident'), t('location')], incToday.map(x => [esc(x.category), esc(resName(x.resident_id)), esc(x.location || '')]), t('pNone'))}
+${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident'), t('medicalConditions')], highRes.map(r => [esc(r.full_name), esc(r.medical_conditions || '')]), t('pNone'))}` : ''}
 <div class="sign"><div>Outgoing shift lead</div><div>Incoming shift lead</div></div>${footer()}</div>`)
 
   return (
@@ -206,7 +206,6 @@ ${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident')
               <ul className="attn-list">
                 {attention.slice(0, 7).map((a, i) => (
                   <li key={a.key} className={`attn-item tone-${a.tone} rise`} style={{ '--i': i }}>
-                    <span className="attn-ic">{a.icon}</span>
                     <div className="attn-body"><b>{a.title}</b><small>{a.sub}</small></div>
                     {a.task ? <span className="row-btns"><button className="btn btn-soft btn-sm no-print" onClick={() => setMoving(a.task)}>{t('reassign')}</button><button className="btn btn-ghost btn-sm no-print" onClick={() => cancelTask(a.task)}>{t('cancelTask')}</button></span>
                       : <Link className="btn btn-ghost btn-sm no-print" to={a.to}>{t('view')} →</Link>}

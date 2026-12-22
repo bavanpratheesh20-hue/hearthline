@@ -81,7 +81,7 @@ export default function Compliance() {
                     <div className="rec-acts">
                       <Link className="btn btn-ghost btn-sm" to={`/app/compliance/${x.task_id}`}>{t('viewDetails')} →</Link>
                       {isAdmin
-                        ? <button className="btn btn-primary btn-sm" onClick={() => setFixing(x)}>🔧 {t('fixIt')}</button>
+                        ? <button className="btn btn-primary btn-sm" onClick={() => setFixing(x)}>{t('fixIt')}</button>
                         : <button className="btn btn-primary btn-sm" disabled={busy === x.task_id} onClick={() => markDone(x)}>✓ {t('markDone')}</button>}
                     </div>
                   </li>

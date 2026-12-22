@@ -43,7 +43,7 @@ export default function ResidentProfile() {
   const risk = riskOf(r, all)
   const [kind, label] = RISK[risk]
   const open = mine.filter(x => !isDone(x))
-  const days = Math.max(0, Math.floor(ageDays(r.admission_date)))
+  const days = r.admission_date ? Math.max(0, Math.floor(ageDays(r.admission_date))) : '—'
 
   // Weekly summary built from this resident's own records (no AI call, no credits).
   const wkTasks = mine.filter(x => ageDays(x.due_date) <= 7 && ageDays(x.due_date) >= -1)
@@ -97,7 +97,7 @@ export default function ResidentProfile() {
       </section>
 
       <div className="prof-actions">
-        {isAdmin && <button className="qb" onClick={() => setEditing(true)}>✎ {t('editResident')}</button>}
+        {isAdmin && <button className="qb" onClick={() => setEditing(true)}>{t('editResident')}</button>}
         {isAdmin && <button className="qb" onClick={() => go('/app/tasks')}>+ {t('addTask')}</button>}
         {isAdmin && <button className="qb qb-del" onClick={() => setDeleting(true)}>{t('deleteResident')}</button>}
         <button className="qb red" onClick={() => go('/app/incidents')}>△ {t('reportIncident')}</button>

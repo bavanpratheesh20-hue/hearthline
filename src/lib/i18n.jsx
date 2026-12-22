@@ -419,3 +419,13 @@ Object.assign(ta, { lvTapView: 'விவரம் காண தொடவும�
 // Text size labels (21 Dec)
 Object.assign(en, { textSize: 'Text size', tsSmall: 'Small', tsNormal: 'Normal', tsLarge: 'Large', tsXl: 'Extra large', textSizeHint: 'Makes all text in the app bigger or smaller. Saved on this device.' })
 Object.assign(ta, { textSize: 'எழுத்து அளவு', tsSmall: 'சிறியது', tsNormal: 'இயல்பு', tsLarge: 'பெரியது', tsXl: 'மிகப் பெரியது', textSizeHint: 'செயலியின் எல்லா எழுத்துகளையும் பெரிதாக்கும் அல்லது சிறிதாக்கும். இந்தச் சாதனத்தில் சேமிக்கப்படும்.' })
+
+// Notifications (22 Dec)
+Object.assign(en, { dailySummary: 'Daily summary', ntTitle: 'Notifications', ntNone: 'Nothing new right now.', ntReadAll: 'Mark all read', ntMinimise: 'Make smaller',
+  ntOverdue: 'Overdue', ntSoon: 'Due soon', ntIncident: 'New incident', ntClaim: 'Claim to review', ntLeave: 'Leave request', ntLeaveDone: 'Your leave request',
+  ntDevice: 'Alerts on this device', ntDeviceHint: 'Shows a pop-up while Hearthline is open.', ntDeviceOn: 'Turn on', ntDeviceOff: 'Turn off', ntBlocked: 'Blocked in the browser settings' })
+Object.assign(ta, { dailySummary: 'தினசரி சுருக்கம்', ntTitle: 'அறிவிப்புகள்', ntNone: 'இப்போது புதிதாக எதுவும் இல்லை.', ntReadAll: 'எல்லாம் படித்தேன்', ntMinimise: 'சிறிதாக்கு',
+  ntOverdue: 'தாமதம்', ntSoon: 'விரைவில்', ntIncident: 'புதிய சம்பவம்', ntClaim: 'பரிசீலிக்க வேண்டிய கோரிக்கை', ntLeave: 'விடுப்பு கோரிக்கை', ntLeaveDone: 'உங்கள் விடுப்பு கோரிக்கை',
+  ntDevice: 'இந்த சாதனத்தில் அறிவிப்பு', ntDeviceHint: 'Hearthline திறந்திருக்கும் போது காட்டும்.', ntDeviceOn: 'இயக்கு', ntDeviceOff: 'நிறுத்து', ntBlocked: 'உலாவி அமைப்பில் தடுக்கப்பட்டுள்ளது' })
+Object.assign(en, { pNone: 'None today.' })
+Object.assign(ta, { pNone: 'இன்று எதுவும் இல்லை.' })

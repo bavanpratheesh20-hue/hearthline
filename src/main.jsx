@@ -9,6 +9,13 @@ import './styles.css'
 
 applyTextSize()
 
+// A tab left open during an update asks for page files that no longer exist: load the new version once.
+window.addEventListener('vite:preloadError', e => {
+  const last = Number(sessionStorage.getItem('hearthline.reloaded') || 0)
+  if (Date.now() - last < 30000) return
+  sessionStorage.setItem('hearthline.reloaded', String(Date.now())); e.preventDefault(); window.location.reload()
+})
+
 // After a failed submit, outline the fields that still need filling in.
 document.addEventListener('invalid', e => e.target.form?.classList.add('tried'), true)
 

@@ -9,7 +9,7 @@ const FIELDS = {
   incident: [['category', 'Category'], ['severity', 'Severity'], ['location', 'Location'], ['description', 'What happened', 1], ['immediate_actions', 'Immediate actions', 1], ['observed_impact', 'Observed impact', 1], ['witnesses', 'Witnesses']],
   claim: [['claim_category', 'Category'], ['claim_amount', 'Amount (₹)'], ['claim_date', 'Date'], ['description', 'Description', 1]],
 }
-export const editedNote = x => x.edited_at ? `✎ Edited by ${x.edited_by || 'Admin'} on ${new Date(x.edited_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''
+export const editedNote = x => x.edited_at ? `Edited by ${x.edited_by || 'Admin'} on ${new Date(x.edited_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''
 
 export default function EditRecord({ kind, rec, onClose, onSaved }) {
   const { user } = useAuth()

@@ -20,10 +20,10 @@ const prKind = p => ({ high: 'bad', medium: 'warn', low: 'info' }[(p || '').toLo
 
 // Quick templates: one tap fills the New task form.
 export const TEMPLATES = [
-  { k: 'med', icon: '💊', title: 'Medication round', priority: 'High', time: '08:00' },
-  { k: 'bp', icon: '🩺', title: 'Blood pressure check', priority: 'Medium', time: '09:00' },
-  { k: 'sugar', icon: '🩸', title: 'Sugar check', priority: 'High', time: '07:30' },
-  { k: 'walk', icon: '🚶', title: 'Assisted walk', priority: 'Low', time: '17:00' },
+  { k: 'med', title: 'Medication round', priority: 'High', time: '08:00' },
+  { k: 'bp', title: 'Blood pressure check', priority: 'Medium', time: '09:00' },
+  { k: 'sugar', title: 'Sugar check', priority: 'High', time: '07:30' },
+  { k: 'walk', title: 'Assisted walk', priority: 'Low', time: '17:00' },
 ]
 const MED = /medic|insulin|tablet|dose|pill|drug|injection|மருந்து/i
 const noAllergy = v => !v || /^(none|nil|no|na|n\/a|-)$/i.test(String(v).trim())
@@ -48,7 +48,6 @@ function slotOf(x, now) {
   return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'
 }
 const SLOTS = ['overdue', 'morning', 'afternoon', 'evening', 'later', 'done']
-const SLOT_ICON = { overdue: '⏰', morning: '🌅', afternoon: '☀️', evening: '🌙', later: '📅', done: '✓' }
 
 export default function Tasks() {
   const { t } = useLang()
@@ -139,7 +138,7 @@ export default function Tasks() {
               <h3>{x.task_title || x.task_description || x.task_id}</h3>
               <span className="tc-who">{r?.full_name || x.resident_id} · {staffName(x.assigned_worker_id)}</span>
             </div>
-            {cd && <span className={`tc-cd cd-${cd.kind}`}>{cd.kind === 'late' ? '⏰' : '⏱'} {cd.txt}</span>}
+            {cd && <span className={`tc-cd cd-${cd.kind}`}>{cd.txt}</span>}
             {done && <span className="tc-cd cd-done">✓ {t('completed')}</span>}
           </div>
           {x.description && <p className="tc-desc">{x.description}</p>}
@@ -147,19 +146,19 @@ export default function Tasks() {
           <div className="tc-foot">
             <Pill kind={prKind(x.priority)}>{t(pr) || x.priority}</Pill>
             {!done && (x.status || '').toLowerCase() === 'in progress' && <Pill kind="info">{t('inProgress')}</Pill>}
-            {x.reassignment_reason && <span className="tc-meta">↪ {x.reassignment_reason}</span>}
+            {x.reassignment_reason && <span className="tc-meta">{x.reassignment_reason}</span>}
             <span className="tc-meta">{x.task_id}</span>
             {(!done || (isAdmin && !x._undo)) && (
               <div className="tc-acts">
-                {!done && (x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>▶ {t('start')}</button>}
-                {!done && isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>↪ {t('reassign')}</button>}
-                {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)} aria-label={`${t('edit')}: ${x.task_title || x.task_id}`}>✎ {t('edit')}</button>}
-                {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm tc-del" onClick={() => setDeleting(x)} aria-label={`${t('delete')}: ${x.task_title || x.task_id}`}>🗑 {t('delete')}</button>}
+                {!done && (x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>{t('start')}</button>}
+                {!done && isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>{t('reassign')}</button>}
+                {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)} aria-label={`${t('edit')}: ${x.task_title || x.task_id}`}>{t('edit')}</button>}
+                {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm tc-del" onClick={() => setDeleting(x)} aria-label={`${t('delete')}: ${x.task_title || x.task_id}`}>{t('delete')}</button>}
               </div>
             )}
           </div>
         </div>
-        {!done && <button className="tc-tick" title={t('markDone')} aria-label={t('markDone')} disabled={busyId === x.task_id} onClick={() => markDone(x)}>✓</button>}
+        {!done && <button className="tc-tick" title={t('markDone')} aria-label={t('markDone')} disabled={busyId === x.task_id} onClick={() => markDone(x)}>✓<span>{t('markDone')}</span></button>}
         {done && <span className="tc-tick on" aria-hidden="true">✓</span>}
       </article>
     )
@@ -190,7 +189,7 @@ export default function Tasks() {
 
       {isAdmin && <div className="tq">
         <span className="tq-label">{t('tk_quick')}</span>
-        {TEMPLATES.map(x => <button key={x.k} className="tq-btn" onClick={() => setCreating({ tpl: x.k })}><span>{x.icon}</span>{t('tpl_' + x.k)}</button>)}
+        {TEMPLATES.map(x => <button key={x.k} className="tq-btn" onClick={() => setCreating({ tpl: x.k })}>{t('tpl_' + x.k)}</button>)}
       </div>}
 
       <div className="tfilters">
@@ -205,7 +204,7 @@ export default function Tasks() {
         <div className="tgroups">
           {groups.map(([s, l]) => (
             <section key={s || 'all'} className={`tgroup-sec slot-${s}`}>
-              {s && <h2 className="tslot"><span>{SLOT_ICON[s]}</span>{t('slot_' + s)}<em>{l.length}</em><i /></h2>}
+              {s && <h2 className="tslot">{t('slot_' + s)}<em>{l.length}</em><i /></h2>}
               <div className="tlist">{l.map(card)}</div>
             </section>
           ))}
@@ -247,7 +246,7 @@ function CreateTask({ tpl, onClose, onDone }) {
   return (
     <Modal title={t('addTask')} onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <div className="tq wide">{TEMPLATES.map(x => <button type="button" key={x.k} className={`tq-btn ${picked === x.k ? 'on' : ''}`} onClick={() => applyTpl(x.k)}><span>{x.icon}</span>{t('tpl_' + x.k)}</button>)}</div>
+        <div className="tq wide">{TEMPLATES.map(x => <button type="button" key={x.k} className={`tq-btn ${picked === x.k ? 'on' : ''}`} onClick={() => applyTpl(x.k)}>{t('tpl_' + x.k)}</button>)}</div>
         <Required />
         <Field label={t('taskTitle')} wide req><input required minLength="3" value={f.task_title} onChange={set('task_title')} /></Field>
         <Field label={t('resident')} req>

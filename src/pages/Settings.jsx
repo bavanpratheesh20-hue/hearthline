@@ -61,7 +61,7 @@ export default function Settings() {
         </ul>
         <div className="set-row">
           <button className="btn btn-soft" onClick={addAccount}>+ {t('setAddAccount')}</button>
-          <button className="btn btn-danger" onClick={logout}>⎋ {t('logout')}</button>
+          <button className="btn btn-danger" onClick={logout}>{t('logout')}</button>
         </div>
       </section>
 
@@ -77,10 +77,10 @@ export default function Settings() {
       <section className="panel set-card">
         <h2>{t('setSounds')}</h2>
         <div className="set-line"><span>{t('setSoundOn')}</span><Seg value={snd.on ? 'on' : 'off'} onPick={k => upd({ ...snd, on: k === 'on' })} options={[['on', t('setOn')], ['off', t('setOff')]]} /></div>
-        <div className="set-line"><span>{t('setVolume')} ({snd.vol}%)</span><input type="range" min="10" max="100" step="10" value={snd.vol} disabled={!snd.on} onChange={e => upd({ ...snd, vol: Number(e.target.value) })} /></div>
+        <div className="set-line"><span>{t('setVolume')} ({snd.vol}%)</span><input type="range" style={{ '--v': `${(snd.vol - 10) / 0.9}%` }} aria-label={t('setVolume')} min="10" max="100" step="10" value={snd.vol} disabled={!snd.on} onChange={e => upd({ ...snd, vol: Number(e.target.value) })} /></div>
         <div className="set-row">
-          <button className="btn btn-soft" disabled={!snd.on} onClick={() => testSound(true)}>🚨 {t('setTestEmergency')}</button>
-          <button className="btn btn-soft" disabled={!snd.on} onClick={() => testSound(false)}>📢 {t('setTestAnnounce')}</button>
+          <button className="btn btn-soft" disabled={!snd.on} onClick={() => testSound(true)}>{t('setTestEmergency')}</button>
+          <button className="btn btn-soft" disabled={!snd.on} onClick={() => testSound(false)}>{t('setTestAnnounce')}</button>
         </div>
         <p className="muted small">{t('setSoundHint')}</p>
       </section>
