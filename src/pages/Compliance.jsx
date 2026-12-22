@@ -4,18 +4,17 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
-import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
+import { loadTasks, isOverdue, onTimeScore, staffName } from '../lib/tasks'
 import { ErrorBox, Loading, PageHead, Pill, Toast, fmtDate } from '../components/ui'
 import { Reassign } from './Tasks'
 import { issueKind } from './Details'
 
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const lateBy = (x, t) => {
   const h = Math.max(1, Math.round((Date.now() - new Date(`${x.due_date}T${x.due_time || '23:59'}`)) / 36e5))
-  return h < 24 ? `${h} ${t('tk_h')} ${t('tk_late')}` : `${Math.round(h / 24)} ${t('tk_d')} ${t('tk_late')}`
+  return h < 24 ? `${h} ${t('tk_h')} ${t('tk_late')}` : `${Math.floor(h / 24)} ${t('tk_d')} ${t('tk_late')}`
 }
 
-// Score = share of tasks due up to now that are not overdue. Admin sees the whole
+// Score = share of tasks due up to now that were finished on time (cancelled ones don't count). Admin sees the whole
 // home and can Fix (reassign); a caregiver sees only their own tasks and can mark them done.
 export default function Compliance() {
   const { t } = useLang()
@@ -29,10 +28,8 @@ export default function Compliance() {
   const flash = (m, b = false) => { setBad(b); setToast(m); setTimeout(() => setToast(''), 2500) }
   const [tasks, residents] = data.data || [[], []]
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
-  const now = iso(new Date())
-  const due = tasks.filter(x => x.due_date && x.due_date <= now && (isDone(x) || isOverdue(x) || x.due_date < now))
   const late = tasks.filter(isOverdue).sort((a, b) => `${a.due_date}${a.due_time}`.localeCompare(`${b.due_date}${b.due_time}`))
-  const score = due.length ? Math.round(((due.length - late.filter(x => x.due_date <= now).length) / due.length) * 100) : 100
+  const { score, due, good, done, doneLate } = onTimeScore(tasks)
   const kind = score >= 90 ? 'ok' : score >= 70 ? 'warn' : 'bad'
   const R = 58, C = 2 * Math.PI * R
 
@@ -57,8 +54,8 @@ export default function Compliance() {
             </svg>
             <div>
               <h2>{score >= 90 ? t('compGood') : score >= 70 ? t('compOk') : t('compBad')}</h2>
-              <p className="muted">{t('compExplain').replace('{a}', due.length - late.filter(x => x.due_date <= now).length).replace('{b}', due.length)}</p>
-              <div className="comp-chips"><Pill kind={late.length ? 'bad' : 'ok'}>{late.length} {t('overdue')}</Pill><Pill kind="info">{due.filter(isDone).length} {t('completed')}</Pill></div>
+              <p className="muted">{t('compExplain').replace('{a}', good).replace('{b}', due)}</p>
+              <div className="comp-chips"><Pill kind={late.length ? 'bad' : 'ok'}>{late.length} {t('overdue')}</Pill><Pill kind="info">{done} {t('completed')}</Pill>{doneLate > 0 && <Pill kind="warn">{doneLate} {t('doneLate')}</Pill>}</div>
             </div>
           </section>
 

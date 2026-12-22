@@ -67,7 +67,7 @@ export default function Layout() {
         <header className="topbar">
           <div className="topbar-left"><h2 className="page-title">{title}</h2><HearthLine index={idx} count={items.length} routeKey={page} /></div>
           <div className="topbar-right">
-            {at && <span className="updated hide-sm">{t('updatedAt')} {new Date(at).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit' })}</span>}
+            {at && <span className="updated hide-sm">{t('updatedAt')} {new Date(at).toLocaleString(locale(lang), { hour: '2-digit', minute: '2-digit', ...(new Date(at).toDateString() !== new Date().toDateString() ? { day: 'numeric', month: 'short' } : {}) })}</span>}
             <button className="btn btn-ghost btn-sm" title={t('refreshHint')} aria-label={t('refresh')} onClick={() => { clearData(); window.location.reload() }}><span aria-hidden="true">↻</span><span className="hide-ph"> {t('refresh')}</span></button>
             <Bell />
             <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('themeLabel')} title={t('themeLabel')}>

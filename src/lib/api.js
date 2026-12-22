@@ -71,26 +71,31 @@ let data = null
 try { data = JSON.parse(localStorage.getItem(DKEY)) } catch { data = null }
 let pending = null
 const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify(data)) } catch { /* storage full */ } window.dispatchEvent(new Event('hearthline:data')) }
+const dayOf = v => new Date(v).toDateString()
+let triedToday = false // one automatic reload per visit, so a failed one can't repeat
 export const dataAt = () => data?.at || data?._at || null
 export function clearData() { data = null; pending = null; localStorage.removeItem(DKEY); cache.clear() }
 export async function appData(force) {
-  if (data && !force) return data
+  // A copy kept from an earlier day is out of date, so load it again once.
+  const old = data && !triedToday && dayOf(data.at || data._at) !== dayOf(Date.now())
+  if (data && !force && !old) return data
   if (!pending) pending = post(DATA_URL, {}).then(j => {
     let d = unwrap(j)
     if (Array.isArray(d)) d = d[0]
     if (!d || typeof d !== 'object' || !('residents' in d)) throw new Error('bad data')
     if (!d.at) d._at = new Date().toISOString()
-    data = d; keep(); return d
-  }).finally(() => { pending = null })
+    data = d; cache.clear(); keep(); return d
+  }).catch(e => { if (data && !force) return data; throw e }).finally(() => { triedToday = true }).finally(() => { pending = null })
   return pending
 }
 // After a save, change the kept copy so the screen updates without another call.
 function patch(list, match, change) {
+  cache.clear()
   if (!data?.[list]) return
   data[list] = data[list].map(x => (match(x) ? { ...x, ...change } : x)); keep()
 }
-function add(list, row) { if (!data?.[list]) return; data[list] = [row, ...data[list]]; keep() }
-function drop(list, match) { if (!data?.[list]) return; data[list] = data[list].filter(x => !match(x)); keep() }
+function add(list, row) { cache.clear(); if (!data?.[list]) return; data[list] = [row, ...data[list]]; keep() }
+function drop(list, match) { cache.clear(); if (!data?.[list]) return; data[list] = data[list].filter(x => !match(x)); keep() }
 const row = (r, fallback) => { const v = Array.isArray(r) ? r[0] : r; return v && typeof v === 'object' && !('statusCode' in v) ? { ...fallback, ...v } : fallback }
 
 // Find the record ID the backend sent back (e.g. INC-012), else a temporary one.
@@ -135,7 +140,11 @@ export const api = {
   async resident(resident_id) { const d = await appData(); return onlyMine(d.residents || [], d.tasks || []).find(r => r.resident_id === resident_id) || null },
   async addResident(x) {
     const r = unwrap(await post(MAIN_URL, { action: 'resident', data: x }))
-    add('residents', row(r, { resident_id: `RES-${Date.now()}`, ...x }))
+    const saved = row(r, { resident_id: `RES-${Date.now()}`, ...x })
+    // If the workflow did not store these two, save them directly (0 credits).
+    const miss = Object.fromEntries(['family_email', 'assigned_caregiver'].filter(k => x[k] && r && typeof r === 'object' && saved[k] !== x[k]).map(k => [k, x[k]]))
+    if (Object.keys(miss).length) await admin.updateResident(saved.resident_id, miss).then(() => Object.assign(saved, miss)).catch(() => {})
+    add('residents', saved)
     return r
   },
   async tasks(assigned_worker_id) { return ((await appData()).tasks || []).filter(x => x.assigned_worker_id === assigned_worker_id) },
@@ -149,7 +158,7 @@ export const api = {
   },
   async updateTask(task_id, status) {
     const r = unwrap(await post(MAIN_URL, { action: 'task', operation: 'update', data: { task_id, status } }))
-    patch('tasks', x => x.task_id === task_id, { status }); if ((status || '').toLowerCase() === 'completed') drop('overdue', x => x.task_id === task_id)
+    patch('tasks', x => x.task_id === task_id, { status, completed_at: (status || '').toLowerCase() === 'completed' ? new Date().toISOString() : null }); if ((status || '').toLowerCase() === 'completed') drop('overdue', x => x.task_id === task_id)
     return r
   },
   async reassignTask(task_id, new_worker_id, reason) {
@@ -172,7 +181,6 @@ export const api = {
     if (Object.keys(ai).length) saveAiReview('claim', id, ai).catch(() => {})
     return r
   },
-  async compliance() { return ((await appData()).overdue || []).filter(x => (x.status || '').toLowerCase() !== 'cancelled') },
   // From the "Hearthline Lists" workflow.
   async staff() { return (await appData()).staff || [] },
   async allTasks() { return (await appData()).tasks || [] },
@@ -194,9 +202,9 @@ export const api = {
   // Admin review status: kind = 'incident' | 'claim'.
   async review(kind, id, status, by, reason) {
     const at = new Date().toISOString()
-    const r = unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at, ...(reason ? { reason } : {}) } }))
+    const r = unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at, reason: String(reason || '').replace(/["\\\n]/g, ' ') } }))
     const key = kind === 'claim' ? 'claim_id' : 'incident_id'
-    patch(kind === 'claim' ? 'claims' : 'incidents', x => x[key] === id, { review_status: status, reviewed_by: by, reviewed_at: at, ...(reason ? { reject_reason: reason } : {}) })
+    patch(kind === 'claim' ? 'claims' : 'incidents', x => x[key] === id, { review_status: status, reviewed_by: by, reviewed_at: at, ...(kind === 'claim' ? { reject_reason: reason || '' } : {}) })
     return r
   },
   async claims() { return (await appData()).claims || [] },

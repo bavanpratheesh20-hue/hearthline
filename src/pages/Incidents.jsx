@@ -85,6 +85,7 @@ function ReportForm() {
     const data = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()]))
     if (!data.severity) { setErr(t('pickSeverity')); return }
     if (data.description.length < 15) { setErr(t('minChars')); return }
+    if (new Date(`${data.incident_date}T${data.incident_time}`) > new Date()) { setErr(t('futureTime')); return }
     setBusy(true); setErr(''); setResult(null)
     try {
       const res = await api.incident(data, lang)
@@ -165,7 +166,7 @@ function AllIncidents() {
         <select value={fst} onChange={e => setFst(e.target.value)} aria-label={t('status')}><option value="">{t('status')}: {t('tf_all')}</option>{STATUS.map(([s, k]) => <option key={s} value={s}>{t(k)}</option>)}</select>
       </div>
       {shown.length === 0 ? <p className="panel empty">{t('noMatchList')}</p> : (
-                <ul className="rec-list">{editing && <EditRecord kind="incident" rec={editing} onClose={() => setEditing(null)} onSaved={() => bump(n => n + 1)} />}
+                <ul className="rec-list">{editing && <EditRecord kind="incident" rec={editing} onClose={() => setEditing(null)} onSaved={list.reload} />}
           {shown.map((x, i) => {
             const sev = sevOf(x.severity), st = status(x), S = STATUS.find(s => s[0] === st)
             return (

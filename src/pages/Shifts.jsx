@@ -43,7 +43,8 @@ function Planner() {
   const now = currentShift()
   const fmt = d => d.toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric' })
   const flash = m => { setToast(m); setTimeout(() => setToast(''), 2500) }
-  const gaps = days.filter(d => iso(d) >= iso(new Date())).flatMap(d => SHIFTS.filter(s => count(iso(d), s.k) < MIN_PER_SHIFT).map(s => `${fmt(d)} ${t('sh' + s.k)} (${count(iso(d), s.k)})`))
+  const ended = (d, s) => s.k !== 'Night' && iso(d) === iso(new Date()) && new Date().getHours() >= s.to
+  const gaps = days.filter(d => iso(d) >= iso(new Date())).flatMap(d => SHIFTS.filter(s => !ended(d, s) && count(iso(d), s.k) < MIN_PER_SHIFT).map(s => `${fmt(d)} ${t('sh' + s.k)} (${count(iso(d), s.k)})`))
 
   return (
     <div className="stack">
@@ -130,11 +131,13 @@ function AssignModal({ cell, t, onClose, onSaved }) {
   )
 }
 
+const order = r => SHIFTS.findIndex(s => s.k === r.shift)
 function MyShifts({ me }) {
   const { t, lang } = useLang()
-  const from = iso(new Date()), to = iso(addDays(new Date(), 13))
+  // After midnight, last night's shift is still running, so start from its date.
+  const from = currentShift().date, to = iso(addDays(new Date(), 13))
   const list = useLoad(() => api.shifts(from, to, me), [me])
-  const rows = useMemo(() => (list.data || []).slice().sort((a, b) => a.work_date.localeCompare(b.work_date)), [list.data])
+  const rows = useMemo(() => (list.data || []).slice().sort((a, b) => a.work_date.localeCompare(b.work_date) || order(a) - order(b)), [list.data])
   const now = currentShift()
   return (
     <div className="stack">

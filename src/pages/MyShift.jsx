@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
-import { loadTasks, isDone, isOverdue, sortTasks } from '../lib/tasks'
+import { loadTasks, isCancelled, isDone, isOpen, isOverdue, localDay, sortTasks } from '../lib/tasks'
 import { ErrorBox, Loading, Pill, Toast, fmtDate } from '../components/ui'
 import Greeting from '../components/Greeting'
 import { currentShift } from './Shifts'
@@ -26,7 +26,7 @@ export default function MyShift() {
   const wasOpen = useRef(null)
 
   const today = iso(new Date())
-  const all = sortTasks(list.data || [])
+  const all = sortTasks((list.data || []).filter(x => !isCancelled(x)))
   const shift = all.filter(x => x.due_date <= today && (!isDone(x) || x.due_date === today))
   const upcoming = all.filter(x => x.due_date > today && !isDone(x)).slice(0, 5)
   const done = shift.filter(isDone).length
@@ -64,7 +64,7 @@ export default function MyShift() {
       await api.updateTask(x.task_id, status)
       list.setData(d => (d || []).map(y => y.task_id === x.task_id ? { ...y, status } : y))
       if (status !== 'Completed') { setToast(t('taskUpdated')); setTimeout(() => setToast(''), 2500) }
-    } catch (e) { setErr(e) } finally { setBusy('') }
+    } catch (e) { setErr(e); list.reload() } finally { setBusy('') }
   }
 
   const next = shift.find(x => !isDone(x))
@@ -150,7 +150,7 @@ function NextTask({ x, who, busy, onDone, onStart, t }) {
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id) }, [])
   const mins = Math.round((new Date(`${x.due_date}T${x.due_time || '23:59'}`) - now) / 60000)
   const abs = Math.abs(mins)
-  const span = abs < 60 ? `${abs} ${t('tk_min')}` : abs < 1440 ? `${Math.floor(abs / 60)} ${t('tk_h')} ${abs % 60 ? `${abs % 60} ${t('tk_min')}` : ''}` : `${Math.round(abs / 1440)} ${t('tk_d')}`
+  const span = abs < 60 ? `${abs} ${t('tk_min')}` : abs < 1440 ? `${Math.floor(abs / 60)} ${t('tk_h')} ${abs % 60 ? `${abs % 60} ${t('tk_min')}` : ''}` : `${Math.floor(abs / 1440)} ${t('tk_d')}`
   const late = mins < 0, soon = !late && mins <= 30
   const prog = (x.status || '').toLowerCase() === 'in progress'
   return (
@@ -183,9 +183,9 @@ function Handover({ residents, me, t, flash }) {
   const mine = new Set(residents.map(r => r.resident_id))
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
   const tasks = (extra.data.tasks || []).filter(x => mine.has(x.resident_id))
-  const carry = tasks.filter(x => !isDone(x) && x.due_date <= today)
+  const carry = tasks.filter(x => isOpen(x) && x.due_date <= today)
   const late = carry.filter(isOverdue).length
-  const incs = (extra.data.incs || []).filter(x => mine.has(x.resident_id) && (x.created_at || '').slice(0, 10) === today)
+  const incs = (extra.data.incs || []).filter(x => mine.has(x.resident_id) && localDay(x.created_at) === today)
   const high = residents.filter(r => riskOf(r, tasks) === 'high')
   const staffName = id => (extra.data.staff || []).find(s => s.worker_id === id)?.full_name || id
   const before = [...new Set((extra.data.shifts || []).filter(s => s.shift === pk && s.worker_id !== me).map(s => staffName(s.worker_id)))]

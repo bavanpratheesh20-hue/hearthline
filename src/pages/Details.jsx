@@ -8,13 +8,13 @@ import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
 import { ErrorBox, Loading, Pill, Toast } from '../components/ui'
 import Triage from '../components/Triage'
-import { getReview, saveReview, sevOf, isMine } from '../lib/reviews'
-import { loadTasks, isOverdue, staffName } from '../lib/tasks'
+import { claimStatus, getReview, saveReview, sevOf, isMine } from '../lib/reviews'
+import { loadTasks, isOpen, isOverdue, staffName } from '../lib/tasks'
 import { Reassign } from './Tasks'
 
 const fmt = at => (at ? new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '')
 const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
-const ST = { Open: ['stOpen', 'warn'], Reviewed: ['stReviewed', 'info'], Closed: ['stClosed', 'ok'], Pending: ['stPending', 'warn'], Approved: ['stApproved', 'ok'], Rejected: ['stRejected', 'bad'] }
+const ST = { Open: ['stOpen', 'warn'], Reviewed: ['stReviewed', 'info'], Closed: ['stClosed', 'ok'], Pending: ['stPending', 'warn'], Returned: ['stReturned', 'bad'], Checked: ['stChecked', 'info'], Sent: ['stSent', 'ok'], Approved: ['stChecked', 'info'], Rejected: ['stReturned', 'bad'] }
 export const REJECT_REASONS = ['rj_receipt', 'rj_amount', 'rj_cover', 'rj_dup', 'rj_details', 'rj_other']
 
 // Stops a second click while a review is saving (saves credits).
@@ -101,10 +101,12 @@ export function ClaimDetail() {
   if (q.loading) return <Loading />
   if (q.error) return <ErrorBox error={q.error} onRetry={q.reload} />
   const [rows, residents] = q.data
-  const x = rows.find(r => r.claim_id === id)
+  const x0 = rows.find(r => r.claim_id === id)
+  // The database keeps a claim's AI summary in review_summary.
+  const x = x0 && { ...x0, ai_summary: x0.ai_summary || x0.review_summary }
   const back = isAdmin ? t('allClaims') : t('myClaims')
   if (!x || (!isAdmin && !isMine(x, user))) return <Shell back={back} backTo="/app/claims"><p className="panel empty">{t('notFoundOrNotYours')}</p></Shell>
-  const rv = getReview(x.claim_id, x), st = rv?.status || 'Pending'
+  const rv = getReview(x.claim_id, x), st = claimStatus(x)
   const res = residents.find(r => r.resident_id === x.resident_id)
   const mark = once(async (s, reason) => { setErr(null); try { await saveReview('claim', x.claim_id, s, user?.full_name, reason, x); setRej(''); bump(n => n + 1) } catch (e) { setErr(e) } })
   const reason = rej === 'rj_other' ? note.trim() || t('rj_other') : t(rej)
@@ -112,12 +114,15 @@ export function ClaimDetail() {
     <Shell back={back} backTo="/app/claims">
       <section className="panel dt-head">
         <div><span className="rid">{x.claim_id}</span><h1>{rupee(x.claim_amount)} · {x.claim_category}</h1>
-          <div className="rec-top"><Pill kind={ST[st][1]}>{t(ST[st][0])}</Pill>{st === 'Rejected' && rv?.reason && <span className="muted">{rv.reason}</span>}</div></div>
+          <div className="rec-top"><Pill kind={ST[st][1]}>{t(ST[st][0])}</Pill>{st === 'Returned' && rv?.reason && <span className="muted">{rv.reason}</span>}</div></div>
         {isAdmin && <div className="rec-acts">
           {st === 'Pending' ? <>
-            <button className="btn btn-ok" onClick={() => mark('Approved')}>✓ {t('approve')}</button>
-            <button className="btn btn-bad" onClick={() => setRej(rej ? '' : 'rj_receipt')}>✕ {t('reject')}</button>
-          </> : <button className="btn btn-ghost" onClick={() => mark('Pending')}>↺ {t('undoDecision')}</button>}
+            <button className="btn btn-ok" onClick={() => mark('Checked')}>✓ {t('markChecked')}</button>
+            <button className="btn btn-ghost" onClick={() => setRej(rej ? '' : 'rj_receipt')}>{t('sendBack')}</button>
+          </> : <>
+            {st === 'Checked' && <button className="btn btn-primary" onClick={() => mark('Sent')}>{t('markSent')}</button>}
+            <button className="btn btn-ghost" onClick={() => mark(st === 'Sent' ? 'Checked' : 'Pending')}>↺ {t(st === 'Returned' ? 'checkAgain' : 'undoDecision')}</button>
+          </>}
         </div>}
       </section>
       {isAdmin && rej && st === 'Pending' && (
@@ -125,9 +130,10 @@ export function ClaimDetail() {
           <label className="field wide"><span>{t('rejectWhy')}</span>
             <select value={rej} onChange={e => setRej(e.target.value)}>{REJECT_REASONS.map(k => <option key={k} value={k}>{t(k)}</option>)}</select></label>
           {rej === 'rj_other' && <label className="field wide"><span>{t('note')}</span><input value={note} onChange={e => setNote(e.target.value)} /></label>}
-          <div className="form-actions wide"><button className="btn btn-bad" onClick={() => mark('Rejected', reason)}>✕ {t('confirmReject')}</button></div>
+          <div className="form-actions wide"><button className="btn btn-primary" onClick={() => mark('Returned', reason)}>{t('confirmReject')}</button></div>
         </section>
       )}
+      <p className="muted small">{t(`cl_${st}`)}</p>
       <ErrorBox error={err} />
       <div className="dt-grid">
         <div className="stack">
@@ -160,7 +166,7 @@ export function ClaimDetail() {
 export const issueKind = x => /medic|insulin|tablet|dose/i.test(x.task_title || '') ? 'ik_med' : /check|bp|sugar|pressure|round/i.test(x.task_title || '') ? 'ik_check' : 'ik_care'
 export const lateText = (x, t) => {
   const h = Math.max(1, Math.round((Date.now() - new Date(`${x.due_date}T${x.due_time || '23:59'}`)) / 36e5))
-  return h < 24 ? `${h} ${t('tk_h')} ${t('tk_late')}` : `${Math.round(h / 24)} ${t('tk_d')} ${t('tk_late')}`
+  return h < 24 ? `${h} ${t('tk_h')} ${t('tk_late')}` : `${Math.floor(h / 24)} ${t('tk_d')} ${t('tk_late')}`
 }
 
 export function ComplianceDetail() {
@@ -181,13 +187,13 @@ export function ComplianceDetail() {
   return (
     <Shell back={t('complianceTitle')} backTo="/app/compliance">
       <Toast msg={toast} />
-      <section className="panel dt-head sev-edge-bad">
+      <section className={`panel dt-head sev-edge-${late ? 'bad' : 'ok'}`}>
         <div><span className="rid">{x.task_id}</span><h1>{x.task_title}</h1>
           <div className="rec-top">{late ? <Pill kind="bad">{lateText(x, t)}</Pill> : <Pill kind="ok">{x.status}</Pill>}<Pill kind="warn">{t(ik)}</Pill>{x.priority && <Pill kind="info">{x.priority}</Pill>}</div></div>
-        <div className="rec-acts">
+        {isOpen(x) && <div className="rec-acts">
           {isAdmin && <button className="btn btn-soft" onClick={() => setFixing(true)}>{t('reassign')}</button>}
           <button className="btn btn-primary" onClick={done}>✓ {t('markDone')}</button>
-        </div>
+        </div>}
       </section>
       <div className="dt-grid">
         <section className="panel">

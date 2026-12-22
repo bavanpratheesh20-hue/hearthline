@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLang, locale } from '../lib/i18n'
-import { isDone, isOverdue } from '../lib/tasks'
+import { isDone, isOverdue, isCancelled } from '../lib/tasks'
 
 // Status colours carry a label next to them, never colour alone.
 const STATUS = [
@@ -11,7 +11,8 @@ const STATUS = [
 ]
 const bucket = x => isDone(x) ? 'done' : isOverdue(x) ? 'late' : (x.status || '').toLowerCase() === 'in progress' ? 'prog' : 'pend'
 
-export function TaskRing({ tasks }) {
+export function TaskRing({ tasks: list }) {
+  const tasks = list.filter(x => !isCancelled(x))
   const { t } = useLang()
   const counts = Object.fromEntries(STATUS.map(s => [s.k, 0]))
   tasks.forEach(x => { counts[bucket(x)]++ })
@@ -55,7 +56,7 @@ export function WeekBars({ tasks }) {
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(now); d.setDate(now.getDate() - 3 + i); return d })
   const rows = days.map(d => {
     const key = iso(d)
-    const list = tasks.filter(x => x.due_date === key)
+    const list = tasks.filter(x => x.due_date === key && !isCancelled(x))
     const done = list.filter(isDone).length
     return { key, label: d.toLocaleDateString(locale(lang), { weekday: 'short' }), day: d.getDate(), done, open: list.length - done, today: key === iso(now) }
   })
