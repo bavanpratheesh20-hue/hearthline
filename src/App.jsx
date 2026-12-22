@@ -1,22 +1,32 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import Layout from './components/Layout'
-import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
-import Residents from './pages/Residents'
-import Tasks from './pages/Tasks'
-import Incidents from './pages/Incidents'
-import Claims from './pages/Claims'
-import Compliance from './pages/Compliance'
-import Reports from './pages/Reports'
-import Shifts from './pages/Shifts'
-import ResidentProfile from './pages/ResidentProfile'
-import Settings from './pages/Settings'
-import Report from './pages/Report'
-import Leave from './pages/Leave'
+
+// Each page is downloaded on its own, so the first screen opens faster.
+// Once the app is idle, the rest are fetched so moving between pages stays instant.
+const loaders = []
+const page = load => { loaders.push(load); return lazy(load) }
+const Landing = page(() => import('./pages/Landing'))
+const Residents = page(() => import('./pages/Residents'))
+const Tasks = page(() => import('./pages/Tasks'))
+const Incidents = page(() => import('./pages/Incidents'))
+const Claims = page(() => import('./pages/Claims'))
+const Compliance = page(() => import('./pages/Compliance'))
+const Reports = page(() => import('./pages/Reports'))
+const Shifts = page(() => import('./pages/Shifts'))
+const ResidentProfile = page(() => import('./pages/ResidentProfile'))
+const Settings = page(() => import('./pages/Settings'))
+const Report = page(() => import('./pages/Report'))
+const Leave = page(() => import('./pages/Leave'))
 function AdminOnly({ children }) { const { isAdmin } = useAuth(); return isAdmin ? children : <Navigate to="/app/dashboard" replace /> }
-import { IncidentDetail, ClaimDetail, ComplianceDetail } from './pages/Details'
+const IncidentDetail = page(() => import('./pages/Details').then(m => ({ default: m.IncidentDetail })))
+const ClaimDetail = page(() => import('./pages/Details').then(m => ({ default: m.ClaimDetail })))
+const ComplianceDetail = page(() => import('./pages/Details').then(m => ({ default: m.ComplianceDetail })))
+
+if (typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(() => loaders.forEach(l => l().catch(() => {})), 2500))
 
 function Private({ children }) {
   const { user } = useAuth()
@@ -25,7 +35,7 @@ function Private({ children }) {
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={null}><Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/app" element={<Private><Layout /></Private>}>
@@ -47,6 +57,6 @@ export default function App() {
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></Suspense>
   )
 }

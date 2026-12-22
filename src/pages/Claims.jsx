@@ -26,7 +26,7 @@ export default function Claims() {
     <div className="stack">
       <PageHead title={list ? listName : t('fileClaim')} sub={list ? (isAdmin ? t('allClaimsSub') : t('myClaimsSub')) : t('claimSub')} />
       <div className="tabs">
-        <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>☰ {listName}</button>
+        <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>{listName}</button>
         <button className={tab === 'file' ? 'on' : ''} onClick={() => setTab('file')}>＋ {t('fileClaim')}</button>
       </div>
       {list ? <AllClaims /> : <ClaimForm />}
@@ -128,7 +128,7 @@ function AllClaims() {
                 </div>
                 <div className="rec-acts">
                   <Link className="btn btn-ghost btn-sm" to={`/app/claims/${x.claim_id}`}>{t('viewDetails')} →</Link>
-                  {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)}>✎ Edit</button>}{editedNote(x) && <small className="muted">{editedNote(x)}</small>}
+                  {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)}>Edit</button>}{editedNote(x) && <small className="muted">{editedNote(x)}</small>}
                   {isAdmin && (st === 'Pending' ? <>
                     <button className="btn btn-ok btn-sm" disabled={!!saving} onClick={() => mark(x, 'Approved')}>✓ {t('approve')}</button>
                     <button className="btn btn-bad btn-sm" onClick={() => nav(`/app/claims/${x.claim_id}`, { state: { reject: true } })}>✕ {t('reject')}</button>

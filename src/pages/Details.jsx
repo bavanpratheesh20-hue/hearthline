@@ -185,7 +185,7 @@ export function ComplianceDetail() {
         <div><span className="rid">{x.task_id}</span><h1>{x.task_title}</h1>
           <div className="rec-top">{late ? <Pill kind="bad">{lateText(x, t)}</Pill> : <Pill kind="ok">{x.status}</Pill>}<Pill kind="warn">{t(ik)}</Pill>{x.priority && <Pill kind="info">{x.priority}</Pill>}</div></div>
         <div className="rec-acts">
-          {isAdmin && <button className="btn btn-soft" onClick={() => setFixing(true)}>🔧 {t('reassign')}</button>}
+          {isAdmin && <button className="btn btn-soft" onClick={() => setFixing(true)}>{t('reassign')}</button>}
           <button className="btn btn-primary" onClick={done}>✓ {t('markDone')}</button>
         </div>
       </section>

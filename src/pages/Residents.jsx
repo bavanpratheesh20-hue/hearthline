@@ -45,7 +45,7 @@ export default function Residents() {
         <input className="search" placeholder={t('search')} value={q} onChange={e => setQ(e.target.value)} />
         {isAdmin && <button className="btn btn-primary" onClick={() => setAdding(true)}>+ {t('addResident')}</button>}
       </PageHead>
-      {!isAdmin && <p className="muted small">🔒 {t('myResidentsNote')}</p>}
+      {!isAdmin && <p className="muted small">{t('myResidentsNote')}</p>}
       <div className="risk-guide">
         <span className="muted small">{t('riskGuide')}:</span>
         {Object.entries(RISK).map(([k, [kind, l]]) => <Pill key={k} kind={kind}>{t(l)}</Pill>)}

@@ -24,7 +24,7 @@ export default function Incidents() {
     <div className="stack">
       <PageHead title={tab === 'list' ? listName : t('reportIncident')} sub={tab === 'list' ? (isAdmin ? t('allIncidentsSub') : t('myReportsSub')) : t('incidentSub')} />
       <div className="tabs">
-        <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>☰ {listName}</button>
+        <button className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>{listName}</button>
         <button className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>＋ {t('reportIncident')}</button>
       </div>
       {tab === 'list' ? <AllIncidents /> : <ReportForm />}
@@ -182,7 +182,7 @@ function AllIncidents() {
                 </div>
                 <div className="rec-acts">
                   <Link className="btn btn-ghost btn-sm" to={`/app/incidents/${x.incident_id}`}>{t('viewDetails')} →</Link>
-                  {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)}>✎ Edit</button>}{editedNote(x) && <small className="muted">{editedNote(x)}</small>}
+                  {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)}>Edit</button>}{editedNote(x) && <small className="muted">{editedNote(x)}</small>}
                   {isAdmin && <>{st !== 'Reviewed' && st !== 'Closed' && <button className="btn btn-soft btn-sm" disabled={!!saving} onClick={() => mark(x, 'Reviewed')}>✓ {t('markReviewed')}</button>}
                   {st !== 'Closed' ? <button className="btn btn-ghost btn-sm" disabled={!!saving} onClick={() => mark(x, 'Closed')}>{t('closeIt')}</button>
                     : <button className="btn btn-ghost btn-sm" disabled={!!saving} onClick={() => mark(x, 'Open')}>{t('reopen')}</button>}</>}
