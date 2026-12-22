@@ -140,7 +140,11 @@ export const api = {
   async resident(resident_id) { const d = await appData(); return onlyMine(d.residents || [], d.tasks || []).find(r => r.resident_id === resident_id) || null },
   async addResident(x) {
     const r = unwrap(await post(MAIN_URL, { action: 'resident', data: x }))
-    add('residents', row(r, { resident_id: `RES-${Date.now()}`, ...x }))
+    const saved = row(r, { resident_id: `RES-${Date.now()}`, ...x })
+    // If the workflow did not store these two, save them directly (0 credits).
+    const miss = Object.fromEntries(['family_email', 'assigned_caregiver'].filter(k => x[k] && r && typeof r === 'object' && saved[k] !== x[k]).map(k => [k, x[k]]))
+    if (Object.keys(miss).length) await admin.updateResident(saved.resident_id, miss).then(() => Object.assign(saved, miss)).catch(() => {})
+    add('residents', saved)
     return r
   },
   async tasks(assigned_worker_id) { return ((await appData()).tasks || []).filter(x => x.assigned_worker_id === assigned_worker_id) },
@@ -198,9 +202,9 @@ export const api = {
   // Admin review status: kind = 'incident' | 'claim'.
   async review(kind, id, status, by, reason) {
     const at = new Date().toISOString()
-    const r = unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at, ...(reason ? { reason } : {}) } }))
+    const r = unwrap(await post(LISTS_URL, { action: `${kind}_review`, data: { id, status, by, at, reason: String(reason || '').replace(/["\\\n]/g, ' ') } }))
     const key = kind === 'claim' ? 'claim_id' : 'incident_id'
-    patch(kind === 'claim' ? 'claims' : 'incidents', x => x[key] === id, { review_status: status, reviewed_by: by, reviewed_at: at, ...(reason ? { reject_reason: reason } : {}) })
+    patch(kind === 'claim' ? 'claims' : 'incidents', x => x[key] === id, { review_status: status, reviewed_by: by, reviewed_at: at, ...(kind === 'claim' ? { reject_reason: reason || '' } : {}) })
     return r
   },
   async claims() { return (await appData()).claims || [] },

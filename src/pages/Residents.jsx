@@ -11,7 +11,7 @@ import { STAFF } from '../lib/config'
 import { staffName } from '../lib/tasks'
 import { ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today } from '../components/ui'
 
-const empty = { assigned_caregiver: '', full_name: '', age: '', gender: 'Female', emergency_contact: '', admission_date: today(), medical_conditions: '', known_allergies: '', medication_details: '', care_requirements: '', additional_notes: '' }
+const empty = { assigned_caregiver: '', full_name: '', age: '', gender: 'Female', emergency_contact: '', family_email: '', admission_date: today(), medical_conditions: '', known_allergies: '', medication_details: '', care_requirements: '', additional_notes: '' }
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
 
 export default function Residents() {
@@ -149,6 +149,7 @@ function AddResident({ onClose, onDone }) {
         <Field label={t('gender')} req><select required value={f.gender} onChange={set('gender')}><option value="Female">{t('female')}</option><option value="Male">{t('male')}</option><option value="Other">{t('other')}</option></select></Field>
         <Field label={t('assignedCaregiver')} req hint={t('assignedHint')}><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
         <Field label={t('emergencyContact')} req hint={t('phoneHint')}><input type="tel" inputMode="numeric" required pattern="[+]?[0-9 ]{10,15}" title={t('phoneHint')} value={f.emergency_contact} onChange={set('emergency_contact')} /></Field>
+        <Field label={t('familyEmail')} hint={t('optional')}><input type="email" value={f.family_email} onChange={set('family_email')} /></Field>
         <Field label={t('admissionDate')} req><input type="date" required max={today()} value={f.admission_date} onChange={set('admission_date')} /></Field>
         <Field label={t('medicalConditions')} wide req hint={t('noneIfNone')}><textarea rows="2" required value={f.medical_conditions} onChange={set('medical_conditions')} /></Field>
         <Field label={t('allergies')} req hint={t('noneIfNone')}><input required value={f.known_allergies} onChange={set('known_allergies')} /></Field>

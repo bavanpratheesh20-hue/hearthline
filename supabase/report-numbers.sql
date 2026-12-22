@@ -16,3 +16,6 @@ select
   (select count(*) from "Tasks" where lower(coalesce(status, '')) not in ('completed', 'cancelled')) as pending_tasks,
   (select count(*) from compliance_overdue) as overdue_tasks,
   (select count(*) from compliance_overdue) as compliance_issues;
+
+-- Family email for the daily update (beside WhatsApp).
+alter table public."Residents" add column if not exists family_email text;

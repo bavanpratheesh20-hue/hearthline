@@ -69,11 +69,19 @@ export default function ResidentProfile() {
   const incToday = myInc.filter(x => isToday(x.incident_date || x.created_at))
   const dLabel = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   const names = tdyDone.slice(0, 4).map(x => x.task_title).filter(Boolean).join(', ')
-  const waMsg = l => encodeURIComponent(l === 'hi'
+  const famMsg = l => (l === 'hi'
     ? `आज का अपडेट – ${r.full_name} (${dLabel}):\n• देखभाल काम: ${tdy.length} में से ${tdyDone.length} पूरे${names ? ` (${names})` : ''}।\n• ${incToday.length ? incToday.map(x => `घटना: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)} बजे` : ''}। उठाया गया कदम: ${x.immediate_actions || 'स्टाफ ने संभाला'}।`).join(' ') : 'आज कोई घटना नहीं, शांत दिन।'}\nकोई सवाल हो तो हमें कॉल करें। – Hearthline Care Home`
     : l === 'ta'
     ? `இன்றைய தகவல் – ${r.full_name} (${dLabel}):\n• பராமரிப்பு பணிகள்: ${tdyDone.length}/${tdy.length} முடிந்தன${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `சம்பவம்: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)}` : ''}. எடுத்த நடவடிக்கை: ${x.immediate_actions || 'ஊழியர்கள் கவனித்தனர்'}.`).join(' ') : 'இன்று எந்த சம்பவமும் இல்லை, அமைதியான நாள்.'}\nகேள்விகள் இருந்தால் எங்களை அழைக்கவும். – Hearthline Care Home`
     : `Today's update for ${r.full_name} (${dLabel}):\n• Care tasks: ${tdyDone.length} of ${tdy.length} done${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `Incident: ${x.category}${x.incident_time ? ` at ${x.incident_time.slice(0, 5)}` : ''}. Action taken: ${x.immediate_actions || 'handled by staff'}.`).join(' ') : 'No incidents today, a calm day.'}\nPlease call us if you have any questions. – Hearthline Care Home`)
+  const waMsg = l => encodeURIComponent(famMsg(l))
+  // Opens a ready-written email: Gmail on a computer, the phone's own mail app on a phone. Staff read it and press Send.
+  const email = String(r.family_email || '').trim()
+  const onPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+  const mailHref = l => {
+    const su = encodeURIComponent(l === 'ta' ? `இன்றைய தகவல்: ${r.full_name} (${dLabel})` : `Today's update: ${r.full_name} (${dLabel})`), body = encodeURIComponent(famMsg(l).replace(/\n/g, '\r\n'))
+    return onPhone ? `mailto:${encodeURIComponent(email)}?subject=${su}&body=${body}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${su}&body=${body}`
+  }
   const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
   const go = (path) => nav(path, { state: { resident_id: id, open: true } })
 
@@ -139,10 +147,11 @@ export default function ResidentProfile() {
 
           <section className="panel family">
             <h2>{t('family')}</h2>
-            <p className="muted small">{r.emergency_contact || '—'}</p>
+            <p className="muted small">{r.emergency_contact || '—'}<br />{email || t('noFamilyEmail')}</p>
             <div className="fam-btns">
               <a className={`btn btn-primary ${phone ? '' : 'disabled'}`} href={phone ? `tel:+${phone}` : undefined}>{t('call')}</a>
               {LANGS.map(([l, , short]) => <a key={l} className={`btn wa ${phone ? '' : 'disabled'}`} href={phone ? `https://wa.me/${phone}?text=${waMsg(l)}` : undefined} target="_blank" rel="noreferrer">WhatsApp · {short}</a>)}
+              {LANGS.map(([l, , short]) => <a key={`m${l}`} className={`btn btn-soft ${email ? '' : 'disabled'}`} href={email ? mailHref(l) : undefined} target={onPhone ? undefined : '_blank'} rel="noreferrer">{t('emailWord')} · {short}</a>)}
             </div>
           </section>
         </aside>
@@ -154,7 +163,8 @@ export default function ResidentProfile() {
   )
 }
 
-const EDIT_FIELDS = [['medical_conditions', 'medicalConditions', 1], ['known_allergies', 'allergies'], ['medication_details', 'medication'], ['care_requirements', 'careNeeds', 1], ['emergency_contact', 'emergencyContact'], ['additional_notes', 'notes', 1]]
+const OPTIONAL = ['additional_notes', 'family_email']
+const EDIT_FIELDS = [['medical_conditions', 'medicalConditions', 1], ['known_allergies', 'allergies'], ['medication_details', 'medication'], ['care_requirements', 'careNeeds', 1], ['emergency_contact', 'emergencyContact'], ['family_email', 'familyEmail'], ['additional_notes', 'notes', 1]]
 
 // Admin only: edit a resident's details (saved straight to Supabase, 0 SNS credits).
 function EditResident({ r, onClose, onDone }) {
@@ -174,9 +184,9 @@ function EditResident({ r, onClose, onDone }) {
         <Field label={t('fullName')} req><input required minLength="2" value={f.full_name} onChange={set('full_name')} /></Field>
         <Field label={t('age')} req><input type="number" required min="40" max="120" value={f.age} onChange={set('age')} /></Field>
         {EDIT_FIELDS.map(([k, l, big]) => (
-          <Field key={k} label={t(l)} wide={!!big} req={k !== 'additional_notes'}>
+          <Field key={k} label={t(l)} wide={!!big} req={!OPTIONAL.includes(k)}>
             {big ? <textarea rows="2" required={k !== 'additional_notes'} value={f[k]} onChange={set(k)} />
-              : <input required value={f[k]} onChange={set(k)} {...(k === 'emergency_contact' ? { type: 'tel', pattern: '[+]?[0-9 ]{10,15}' } : {})} />}
+              : <input required={!OPTIONAL.includes(k)} value={f[k]} onChange={set(k)} {...(k === 'emergency_contact' ? { type: 'tel', pattern: '[+]?[0-9 ]{10,15}' } : k === 'family_email' ? { type: 'email' } : {})} />}
           </Field>
         ))}
         <Field label={t('assignedCaregiver')} req><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>

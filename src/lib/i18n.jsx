@@ -400,6 +400,19 @@ Object.assign(ta, { todaysTasks: 'இன்றைய பணிகள்', noInci
 Object.assign(en, { pTask: 'Task', pAssigned: 'Assigned to', hoTitle: 'Shift handover' })
 Object.assign(ta, { pTask: 'பணி', pAssigned: 'ஒதுக்கப்பட்டவர்', hoTitle: 'ஷிப்ட் ஒப்படைப்பு' })
 Object.assign(en, { cancelTask: 'Cancel task', taskCancelled: 'Task cancelled.' })
+// Claims: the home checks, the insurance company decides. Family email.
+Object.assign(en, {
+  allClaimsSub: 'Check each claim here first, then send it to the insurance company. The insurer decides.', stPending: 'To check', stReturned: 'Sent back', stChecked: 'Checked', stSent: 'Sent to insurer',
+  markChecked: 'Mark as checked', sendBack: 'Send back', markSent: 'Mark as sent to insurer', checkAgain: 'Check again', rejectWhy: 'What needs fixing?', confirmReject: 'Send back', rj_amount: 'Amount looks wrong', rj_cover: 'May not be covered by the policy',
+  cl_Pending: 'Check the details and receipt before this goes to the insurance company.', cl_Returned: 'Sent back to staff. Once the details are fixed, the admin checks it again.', cl_Checked: 'Details checked. Ready to send to the insurance company.', cl_Sent: 'Sent to the insurance company. The insurer makes the decision.',
+  familyEmail: 'Family email', emailWord: 'Email', noFamilyEmail: 'No family email yet. Add it in Edit details.',
+})
+Object.assign(ta, {
+  allClaimsSub: 'முதலில் இங்கே சரிபார்த்து, பிறகு காப்பீட்டு நிறுவனத்திற்கு அனுப்பவும். முடிவு காப்பீட்டு நிறுவனத்துடையது.', stPending: 'சரிபார்க்க வேண்டும்', stReturned: 'திருப்பி அனுப்பப்பட்டது', stChecked: 'சரிபார்க்கப்பட்டது', stSent: 'காப்பீட்டுக்கு அனுப்பப்பட்டது',
+  markChecked: 'சரிபார்த்தாயிற்று', sendBack: 'திருப்பி அனுப்பு', markSent: 'காப்பீட்டுக்கு அனுப்பியதாகக் குறி', checkAgain: 'மீண்டும் சரிபார்', rejectWhy: 'எதைச் சரிசெய்ய வேண்டும்?', confirmReject: 'திருப்பி அனுப்பு', rj_amount: 'தொகை தவறாகத் தெரிகிறது', rj_cover: 'கொள்கையில் அடங்காமல் இருக்கலாம்',
+  cl_Pending: 'காப்பீட்டு நிறுவனத்திற்கு அனுப்பும் முன் விவரங்களையும் ரசீதையும் சரிபார்க்கவும்.', cl_Returned: 'ஊழியர்களுக்குத் திருப்பி அனுப்பப்பட்டது. சரிசெய்த பிறகு நிர்வாகி மீண்டும் சரிபார்ப்பார்.', cl_Checked: 'விவரங்கள் சரிபார்க்கப்பட்டன. காப்பீட்டு நிறுவனத்திற்கு அனுப்பத் தயார்.', cl_Sent: 'காப்பீட்டு நிறுவனத்திற்கு அனுப்பப்பட்டது. முடிவு அவர்களுடையது.',
+  familyEmail: 'குடும்ப மின்னஞ்சல்', emailWord: 'மின்னஞ்சல்', noFamilyEmail: 'குடும்ப மின்னஞ்சல் இல்லை. விவரங்களைத் திருத்து பகுதியில் சேர்க்கவும்.',
+})
 Object.assign(en, { stCancelled: 'Cancelled', slot_cancelled: 'Cancelled', doneLate: 'finished late', rpOnTime: 'Tasks done on time', futureTime: 'The date and time cannot be in the future.' })
 Object.assign(ta, { stCancelled: 'ரத்து', slot_cancelled: 'ரத்து செய்யப்பட்டவை', doneLate: 'தாமதமாக முடிந்தவை', rpOnTime: 'நேரத்தில் முடிந்த பணிகள்', futureTime: 'தேதியும் நேரமும் எதிர்காலத்தில் இருக்கக்கூடாது.' })
 Object.assign(ta, { cancelTask: 'பணியை ரத்து செய்', taskCancelled: 'பணி ரத்து செய்யப்பட்டது.' })

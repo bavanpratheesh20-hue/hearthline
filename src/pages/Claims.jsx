@@ -7,15 +7,15 @@ import { useLoad } from '../lib/useLoad'
 import EditRecord, { editedNote } from '../components/EditRecord'
 import { AiResult, ErrorBox, Field, Loading, PageHead, Pill, Required, errText, today, fmtDate } from '../components/ui'
 import { addLog } from '../lib/localLog'
-import { getReview, saveReview, isMine } from '../lib/reviews'
+import { claimStatus, getReview, saveReview, isMine } from '../lib/reviews'
 
 const CATS = [['Medicine', 'medicine'], ['Doctor visit', 'doctor'], ['Hospital', 'hospital'], ['Equipment', 'equipment'], ['Transport', 'transport'], ['Other', 'otherCat']]
 
 const catKey = v => CATS.find(c => c[0] === v)?.[1] || 'otherCat'
-const STATUS = [['Pending', 'stPending', 'warn'], ['Approved', 'stApproved', 'ok'], ['Rejected', 'stRejected', 'bad']]
+const STATUS = [['Pending', 'stPending', 'warn'], ['Returned', 'stReturned', 'bad'], ['Checked', 'stChecked', 'info'], ['Sent', 'stSent', 'ok']]
 const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 
-// Caregivers and admins file claims. Only the admin sees all claims and can approve or reject.
+// Caregivers and admins file claims. Only the admin sees all claims and checks them before they go to the insurance company.
 export default function Claims() {
   const { t } = useLang()
   const { isAdmin } = useAuth()
@@ -93,7 +93,7 @@ function AllClaims() {
   const [all, residents] = list.data || [[], []]
   const rows = isAdmin ? all : all.filter(x => isMine(x, user))
   const name = id => residents.find(r => r.resident_id === id)?.full_name || id
-  const status = x => getReview(x.claim_id, x)?.status || 'Pending'
+  const status = claimStatus
   const sorted = useMemo(() => [...rows].sort((a, b) => String(b.created_at || b.claim_date).localeCompare(String(a.created_at || a.claim_date))), [rows])
   const shown = sorted.filter(x => !fst || status(x) === fst)
   const sum = s => rows.filter(x => status(x) === s).reduce((a, x) => a + Number(x.claim_amount || 0), 0)
@@ -122,7 +122,7 @@ function AllClaims() {
               <li key={x.claim_id || i} className="rec panel rise" style={{ '--i': Math.min(i, 10) }}>
                 <div className="rec-amt">{rupee(x.claim_amount)}</div>
                 <div className="rec-main">
-                  <div className="rec-top"><Link to={`/app/claims/${x.claim_id}`} className="rid">{x.claim_id}</Link><Link to={`/app/claims/${x.claim_id}`}><b>{t(catKey(x.claim_category))}</b></Link><Pill kind={S[2]}>{t(S[1])}</Pill>{st === 'Rejected' && rv?.reason && <small className="muted">{rv.reason}</small>}</div>
+                  <div className="rec-top"><Link to={`/app/claims/${x.claim_id}`} className="rid">{x.claim_id}</Link><Link to={`/app/claims/${x.claim_id}`}><b>{t(catKey(x.claim_category))}</b></Link><Pill kind={S[2]}>{t(S[1])}</Pill>{st === 'Returned' && rv?.reason && <small className="muted">{rv.reason}</small>}</div>
                   <p>{x.description}</p>
                   <small className="muted"><Link to={`/app/residents/${x.resident_id}`}>{name(x.resident_id)}</Link> · {fmtDate(x.claim_date)}{x.submitted_by ? ` · ${t('submittedBy')}: ${x.submitted_by}` : ''}{rv && st !== 'Pending' ? ` · ${t(S[1])} ${t('byWord')} ${rv.by}` : ''}</small>
                 </div>
@@ -130,9 +130,12 @@ function AllClaims() {
                   <Link className="btn btn-ghost btn-sm" to={`/app/claims/${x.claim_id}`}>{t('viewDetails')} →</Link>
                   {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)}>Edit</button>}{editedNote(x) && <small className="muted">{editedNote(x)}</small>}
                   {isAdmin && (st === 'Pending' ? <>
-                    <button className="btn btn-ok btn-sm" disabled={!!saving} onClick={() => mark(x, 'Approved')}>✓ {t('approve')}</button>
-                    <button className="btn btn-bad btn-sm" onClick={() => nav(`/app/claims/${x.claim_id}`, { state: { reject: true } })}>✕ {t('reject')}</button>
-                  </> : <button className="btn btn-ghost btn-sm" disabled={!!saving} onClick={() => mark(x, 'Pending')}>↺ {t('undoDecision')}</button>)}
+                    <button className="btn btn-ok btn-sm" disabled={!!saving} onClick={() => mark(x, 'Checked')}>✓ {t('markChecked')}</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => nav(`/app/claims/${x.claim_id}`, { state: { reject: true } })}>{t('sendBack')}</button>
+                  </> : <>
+                    {st === 'Checked' && <button className="btn btn-primary btn-sm" disabled={!!saving} onClick={() => mark(x, 'Sent')}>{t('markSent')}</button>}
+                    <button className="btn btn-ghost btn-sm" disabled={!!saving} onClick={() => mark(x, st === 'Sent' ? 'Checked' : 'Pending')}>↺ {t(st === 'Returned' ? 'checkAgain' : 'undoDecision')}</button>
+                  </>)}
                 </div>
               </li>
             )

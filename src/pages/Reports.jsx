@@ -6,7 +6,7 @@ import { ErrorBox, PageHead } from '../components/ui'
 import { TaskRing, WeekBars } from '../components/Charts'
 import { LogoMark } from '../components/Logo'
 import { loadTasks, isOpen, isOverdue, onTimeScore, staffName } from '../lib/tasks'
-import { getReview } from '../lib/reviews'
+import { claimStatus, getReview } from '../lib/reviews'
 import { printDoc, header, table, kpis, footer, esc } from '../lib/printDoc'
 
 const KEYS = [['total_residents', 'totalResidents'], ['pending_tasks', 'pendingTasks'], ['overdue_tasks', 'overdueTasks'], ['total_incidents', 'totalIncidents'], ['total_reimbursements', 'totalClaims'], ['on_time', 'rpOnTime']]
@@ -46,7 +46,7 @@ export default function Reports() {
   const spend = r ? Object.entries(r.claims.reduce((m, x) => { const k = x.claim_category || '—'; m[k] = (m[k] || 0) + Number(x.claim_amount || 0); return m }, {})).sort((a, b) => b[1] - a[1]) : []
   const late = r ? r.tasks.filter(isOverdue) : []
   const openInc = r ? r.incidents.filter(x => (getReview(x.incident_id, x)?.status || 'Open') === 'Open').length : 0
-  const pendClaims = r ? r.claims.filter(x => (getReview(x.claim_id, x)?.status || 'Pending') === 'Pending').length : 0
+  const pendClaims = r ? r.claims.filter(x => claimStatus(x) === 'Pending').length : 0
   const printReport = () => printDoc(t('reportsTitle'), `<div class="doc">${header(t('reportsTitle'), `${esc(t('generatedOn'))} ${esc(r.at.toLocaleString('en-IN'))}<br>${esc(user?.full_name || '')}`)}
 ${kpis(KEYS.slice(0, 4).map(([k, l]) => [String(o[k] ?? '—').trim(), t(l), k === 'overdue_tasks' && Number(o[k]) > 0]))}
 <h2>${esc(t('aiSummary'))}</h2><p>${esc(o.ai_summary || '—')}</p>
