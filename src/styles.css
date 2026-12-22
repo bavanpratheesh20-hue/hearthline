@@ -6,7 +6,7 @@
   --ok: #2E7D32; --ok-bg: #E7F3E8; --warn: #9A5800; --warn-bg: #FBF0E0; --bad: #B42318; --bad-bg: #FCECEA; --info: #1F5868; --info-bg: #DCEBEF;
   --c-ok: #3E9B54; --c-info: #3B8C9F; --c-warn: #D99A2B; --c-bad: #D9473A; --c-open: #9FB8C0;
   --card: rgba(255, 255, 255, .72); --card-border: rgba(255, 255, 255, .9); --card-strong: rgba(255,255,255,.88);
-  --input-bg: #fff; --input-border: #C2D2D7; --th-bg: #1C3A41; --th-text: #fff; --modal-bg: #F4F9FA;
+  --input-bg: #fff; --input-border: #8FAAB2; --placeholder: #8A5A12; --th-bg: #1C3A41; --th-text: #fff; --modal-bg: #F4F9FA;
   --shadow: 0 12px 30px -16px rgba(20,35,63,.35);
   --radius: 16px;
   --grad: linear-gradient(135deg, #3B8C9F, #2B6F80);
@@ -20,7 +20,7 @@
   --bad: #FF9389; --bad-bg: rgba(217,71,58,.18); --info: #8FDDEB; --info-bg: rgba(59,140,159,.22);
   --c-ok: #5BC274; --c-info: #4FB3C8; --c-warn: #E8AC45; --c-bad: #EE6455; --c-open: #4D6B78;
   --card: rgba(255,255,255,.06); --card-border: rgba(255,255,255,.12); --card-strong: rgba(255,255,255,.1);
-  --input-bg: rgba(6,16,30,.45); --input-border: rgba(255,255,255,.18); --th-bg: rgba(255,255,255,.08); --th-text: #DDEDF1; --modal-bg: #12233A;
+  --input-bg: #21405A; --input-border: rgba(143,221,235,.5); --placeholder: #F0C674; --th-bg: rgba(255,255,255,.08); --th-text: #DDEDF1; --modal-bg: #12233A;
   --shadow: 0 18px 40px -20px rgba(0,0,0,.7);
   --app-bg: radial-gradient(1100px 700px at 85% -10%, rgba(59,140,159,.45), transparent 60%), radial-gradient(900px 600px at -10% 110%, rgba(31,88,104,.55), transparent 60%), linear-gradient(135deg, #0C1729 0%, #14233F 45%, #173E4C 100%);
   color-scheme: dark;
@@ -139,6 +139,8 @@ input, select, textarea { width: 100%; border: 1.5px solid var(--input-border); 
 select option { background: var(--modal-bg); color: var(--text) }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(59,140,159,.3) }
 form.tried input:invalid, form.tried select:invalid, form.tried textarea:invalid { border-color: var(--bad) }
+/* Example text has its own colour, so it can't be mistaken for something already typed. */
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; font-style: italic; font-weight: 400 }
 textarea { resize: vertical }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
 .form .wide { grid-column: 1 / -1 }

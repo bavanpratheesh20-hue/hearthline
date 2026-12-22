@@ -9,7 +9,8 @@ import { loadTasks, isCancelled, isDone, isOpen, isOverdue, localDay, staffName 
 import { initials, riskOf } from '../lib/risk'
 import { ConfirmDelete, ErrorBox, Field, Loading, Modal, Pill, errText, fmtDate } from '../components/ui'
 import { STAFF } from '../lib/config'
-import { RELATIONS, Timeline, relLabel } from './Residents'
+import { RelationOptions, Timeline, relLabel } from './Residents'
+import { familyUpdate } from '../lib/familyUpdate'
 import { incidentPatterns, patternText } from '../lib/pattern'
 
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
@@ -24,6 +25,8 @@ export default function ResidentProfile() {
   const { user, isAdmin } = useAuth()
   const list = useLoad(() => api.residents(), [])
   const tasks = useLoad(() => loadTasks(user, isAdmin), [user?.worker_id, isAdmin])
+  // The family update covers every task for this resident, also ones given to other staff.
+  const every = useLoad(() => api.allTasks(), [])
   const incs = useLoad(() => api.incidents().catch(() => null), [])
   const clms = useLoad(() => api.claims().catch(() => null), [])
   const [tab, setTab] = useState('overview')
@@ -62,27 +65,16 @@ export default function ResidentProfile() {
 
   const phone = phoneDigits(r.emergency_contact)
   const pat = incidentPatterns(myInc)[0]
-  // Family "today's update" from today's records (0 credits). One button per language.
-  const todayIso = new Date().toLocaleDateString('en-CA')
-  const isToday = d => localDay(d) === todayIso
-  const tdy = mine.filter(x => x.due_date === todayIso && !isCancelled(x)), tdyDone = tdy.filter(isDone)
-  const incToday = myInc.filter(x => isToday(x.incident_date || x.created_at))
   const dLabel = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-  const names = tdyDone.slice(0, 4).map(x => x.task_title).filter(Boolean).join(', ')
-  const famMsg = l => (l === 'hi'
-    ? `आज का अपडेट – ${r.full_name} (${dLabel}):\n• देखभाल काम: ${tdy.length} में से ${tdyDone.length} पूरे${names ? ` (${names})` : ''}।\n• ${incToday.length ? incToday.map(x => `घटना: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)} बजे` : ''}। उठाया गया कदम: ${x.immediate_actions || 'स्टाफ ने संभाला'}।`).join(' ') : 'आज कोई घटना नहीं, शांत दिन।'}\nकोई सवाल हो तो हमें कॉल करें। – Hearthline Care Home`
-    : l === 'ta'
-    ? `இன்றைய தகவல் – ${r.full_name} (${dLabel}):\n• பராமரிப்பு பணிகள்: ${tdyDone.length}/${tdy.length} முடிந்தன${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `சம்பவம்: ${x.category}${x.incident_time ? ` ${x.incident_time.slice(0, 5)}` : ''}. எடுத்த நடவடிக்கை: ${x.immediate_actions || 'ஊழியர்கள் கவனித்தனர்'}.`).join(' ') : 'இன்று எந்த சம்பவமும் இல்லை, அமைதியான நாள்.'}\nகேள்விகள் இருந்தால் எங்களை அழைக்கவும். – Hearthline Care Home`
-    : `Today's update for ${r.full_name} (${dLabel}):\n• Care tasks: ${tdyDone.length} of ${tdy.length} done${names ? ` (${names})` : ''}.\n• ${incToday.length ? incToday.map(x => `Incident: ${x.category}${x.incident_time ? ` at ${x.incident_time.slice(0, 5)}` : ''}. Action taken: ${x.immediate_actions || 'handled by staff'}.`).join(' ') : 'No incidents today, a calm day.'}\nPlease call us if you have any questions. – Hearthline Care Home`)
   const kin = String(r.guardian_name || '').trim()
   const kinLine = [kin, relLabel(r.guardian_relation, t)].filter(Boolean).join(' · ')
-  const greet = l => (kin ? (l === 'ta' ? `அன்புள்ள ${kin},\n` : `Dear ${kin},\n`) : '') + famMsg(l)
-  const waMsg = l => encodeURIComponent(greet(l))
+  const update = (l, bold) => familyUpdate({ r, tasks: every.data || all, incidents: myInc, carer: r.assigned_caregiver ? staffName(r.assigned_caregiver) : '', l, bold })
+  const waMsg = l => encodeURIComponent(update(l, true))
   // Opens a ready-written email: Gmail on a computer, the phone's own mail app on a phone. Staff read it and press Send.
   const email = String(r.family_email || '').trim()
   const onPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   const mailHref = l => {
-    const su = encodeURIComponent(l === 'ta' ? `இன்றைய தகவல்: ${r.full_name} (${dLabel})` : `Today's update: ${r.full_name} (${dLabel})`), body = encodeURIComponent(greet(l).replace(/\n/g, '\r\n'))
+    const su = encodeURIComponent(l === 'ta' ? `இன்றைய தகவல்: ${r.full_name} (${dLabel})` : `Today's update: ${r.full_name} (${dLabel})`), body = encodeURIComponent(update(l).replace(/\n/g, '\r\n'))
     return onPhone ? `mailto:${encodeURIComponent(email)}?subject=${su}&body=${body}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${su}&body=${body}`
   }
   const tabs = [['overview', t('overview')], ['timeline', t('careTimeline')], ['tasks', `${t('tasks')} (${mine.length})`], ['incidents', `${t('incidents')} (${myInc.length})`], ['claims', `${t('claims')} (${myClm.length})`]]
@@ -189,7 +181,7 @@ function EditResident({ r, onClose, onDone }) {
         {EDIT_FIELDS.map(([k, l, big]) => (
           <Field key={k} label={t(l)} wide={!!big} req={!OPTIONAL.includes(k)}>
             {big ? <textarea rows="2" required={k !== 'additional_notes'} value={f[k]} onChange={set(k)} />
-              : k === 'guardian_relation' ? <select value={f[k]} onChange={set(k)}><option value="">—</option>{RELATIONS.map(v => <option key={v} value={v}>{relLabel(v, t)}</option>)}</select>
+              : k === 'guardian_relation' ? <select value={f[k]} onChange={set(k)}><option value="">—</option><RelationOptions t={t} /></select>
               : <input required={!OPTIONAL.includes(k)} value={f[k]} onChange={set(k)} {...(k === 'emergency_contact' ? { type: 'tel', pattern: '[+]?[0-9 ]{10,15}' } : k === 'family_email' ? { type: 'email' } : {})} />}
           </Field>
         ))}
