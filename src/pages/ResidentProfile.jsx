@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang, LANGS } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
-import { loadTasks, isDone, isOverdue, staffName } from '../lib/tasks'
+import { loadTasks, isCancelled, isDone, isOpen, isOverdue, localDay, staffName } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
 import { ConfirmDelete, ErrorBox, Field, Loading, Modal, Pill, errText, fmtDate } from '../components/ui'
 import { STAFF } from '../lib/config'
@@ -42,11 +42,12 @@ export default function ResidentProfile() {
   const myClm = (clms.data || []).filter(x => x.resident_id === id)
   const risk = riskOf(r, all)
   const [kind, label] = RISK[risk]
-  const open = mine.filter(x => !isDone(x))
+  const open = mine.filter(isOpen)
   const days = r.admission_date ? Math.max(0, Math.floor(ageDays(r.admission_date))) : '—'
 
   // Weekly summary built from this resident's own records (no AI call, no credits).
-  const wkTasks = mine.filter(x => ageDays(x.due_date) <= 7 && ageDays(x.due_date) >= -1)
+  const weekAgo = localDay(new Date(Date.now() - 6 * 864e5))
+  const wkTasks = mine.filter(x => !isCancelled(x) && x.due_date >= weekAgo && x.due_date <= localDay(new Date()))
   const wkDone = wkTasks.filter(isDone).length
   const wkInc = myInc.filter(x => ageDays(x.created_at || x.incident_date) <= 7)
   const wkClm = myClm.filter(x => ageDays(x.created_at || x.claim_date) <= 7)
@@ -63,9 +64,9 @@ export default function ResidentProfile() {
   const pat = incidentPatterns(myInc)[0]
   // Family "today's update" from today's records (0 credits). One button per language.
   const todayIso = new Date().toLocaleDateString('en-CA')
-  const isToday = d => (d || '').slice(0, 10) === todayIso
-  const tdy = mine.filter(x => x.due_date === todayIso), tdyDone = tdy.filter(isDone)
-  const incToday = myInc.filter(x => isToday(x.created_at || x.incident_date))
+  const isToday = d => localDay(d) === todayIso
+  const tdy = mine.filter(x => x.due_date === todayIso && !isCancelled(x)), tdyDone = tdy.filter(isDone)
+  const incToday = myInc.filter(x => isToday(x.incident_date || x.created_at))
   const dLabel = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   const names = tdyDone.slice(0, 4).map(x => x.task_title).filter(Boolean).join(', ')
   const waMsg = l => encodeURIComponent(l === 'hi'

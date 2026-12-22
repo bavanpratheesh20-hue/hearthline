@@ -9,7 +9,7 @@ import { useLoad } from '../lib/useLoad'
 import { ErrorBox, Loading, Pill, Toast } from '../components/ui'
 import Triage from '../components/Triage'
 import { getReview, saveReview, sevOf, isMine } from '../lib/reviews'
-import { loadTasks, isOverdue, staffName } from '../lib/tasks'
+import { loadTasks, isOpen, isOverdue, staffName } from '../lib/tasks'
 import { Reassign } from './Tasks'
 
 const fmt = at => (at ? new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '')
@@ -101,7 +101,9 @@ export function ClaimDetail() {
   if (q.loading) return <Loading />
   if (q.error) return <ErrorBox error={q.error} onRetry={q.reload} />
   const [rows, residents] = q.data
-  const x = rows.find(r => r.claim_id === id)
+  const x0 = rows.find(r => r.claim_id === id)
+  // The database keeps a claim's AI summary in review_summary.
+  const x = x0 && { ...x0, ai_summary: x0.ai_summary || x0.review_summary }
   const back = isAdmin ? t('allClaims') : t('myClaims')
   if (!x || (!isAdmin && !isMine(x, user))) return <Shell back={back} backTo="/app/claims"><p className="panel empty">{t('notFoundOrNotYours')}</p></Shell>
   const rv = getReview(x.claim_id, x), st = rv?.status || 'Pending'
@@ -160,7 +162,7 @@ export function ClaimDetail() {
 export const issueKind = x => /medic|insulin|tablet|dose/i.test(x.task_title || '') ? 'ik_med' : /check|bp|sugar|pressure|round/i.test(x.task_title || '') ? 'ik_check' : 'ik_care'
 export const lateText = (x, t) => {
   const h = Math.max(1, Math.round((Date.now() - new Date(`${x.due_date}T${x.due_time || '23:59'}`)) / 36e5))
-  return h < 24 ? `${h} ${t('tk_h')} ${t('tk_late')}` : `${Math.round(h / 24)} ${t('tk_d')} ${t('tk_late')}`
+  return h < 24 ? `${h} ${t('tk_h')} ${t('tk_late')}` : `${Math.floor(h / 24)} ${t('tk_d')} ${t('tk_late')}`
 }
 
 export function ComplianceDetail() {
@@ -181,13 +183,13 @@ export function ComplianceDetail() {
   return (
     <Shell back={t('complianceTitle')} backTo="/app/compliance">
       <Toast msg={toast} />
-      <section className="panel dt-head sev-edge-bad">
+      <section className={`panel dt-head sev-edge-${late ? 'bad' : 'ok'}`}>
         <div><span className="rid">{x.task_id}</span><h1>{x.task_title}</h1>
           <div className="rec-top">{late ? <Pill kind="bad">{lateText(x, t)}</Pill> : <Pill kind="ok">{x.status}</Pill>}<Pill kind="warn">{t(ik)}</Pill>{x.priority && <Pill kind="info">{x.priority}</Pill>}</div></div>
-        <div className="rec-acts">
+        {isOpen(x) && <div className="rec-acts">
           {isAdmin && <button className="btn btn-soft" onClick={() => setFixing(true)}>{t('reassign')}</button>}
           <button className="btn btn-primary" onClick={done}>✓ {t('markDone')}</button>
-        </div>
+        </div>}
       </section>
       <div className="dt-grid">
         <section className="panel">

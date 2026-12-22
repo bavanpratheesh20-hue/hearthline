@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { api } from '../lib/api'
+import { api, appData, dataAt } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang, locale } from '../lib/i18n'
 import { ErrorBox, PageHead } from '../components/ui'
 import { TaskRing, WeekBars } from '../components/Charts'
 import { LogoMark } from '../components/Logo'
-import { loadTasks, isOverdue, staffName } from '../lib/tasks'
+import { loadTasks, isOpen, isOverdue, onTimeScore, staffName } from '../lib/tasks'
 import { getReview } from '../lib/reviews'
 import { printDoc, header, table, kpis, footer, esc } from '../lib/printDoc'
 
-const KEYS = [['total_residents', 'totalResidents'], ['pending_tasks', 'pendingTasks'], ['overdue_tasks', 'overdueTasks'], ['total_incidents', 'totalIncidents'], ['total_reimbursements', 'totalClaims'], ['compliance_issues', 'complianceIssues']]
+const KEYS = [['total_residents', 'totalResidents'], ['pending_tasks', 'pendingTasks'], ['overdue_tasks', 'overdueTasks'], ['total_incidents', 'totalIncidents'], ['total_reimbursements', 'totalClaims'], ['on_time', 'rpOnTime']]
 const rupee = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 const countBy = (rows, f) => Object.entries(rows.reduce((m, x) => { const k = f(x) || '—'; m[k] = (m[k] || 0) + 1; return m }, {})).sort((a, b) => b[1] - a[1])
 
@@ -32,10 +32,13 @@ export default function Reports() {
     setBusy(true); setErr(null)
     try {
       const soft = p => p.catch(() => [])
+      // Load fresh records if the kept copy is over 10 minutes old, so the numbers match the AI summary.
+      if (!(Date.now() - new Date(dataAt() || 0) < 6e5)) await appData(true).catch(() => {})
       const [rep, tasks, incidents, claims] = await Promise.all([api.report(lang), soft(loadTasks(user, true)), soft(api.incidents()), soft(api.claims())])
       const obj = rep && typeof rep === 'object' ? { ...rep } : { ai_summary: String(rep ?? '') }
-      // Count overdue tasks from the live task list; the backend figure can lag.
-      if (tasks.length) obj.overdue_tasks = tasks.filter(isOverdue).length
+      // Every number on the page is counted from the same records as the charts and tables below it.
+      const residents = await soft(api.residents())
+      Object.assign(obj, { total_residents: residents.length, pending_tasks: tasks.filter(isOpen).length, overdue_tasks: tasks.filter(isOverdue).length, total_incidents: incidents.length, total_reimbursements: claims.length, on_time: `${onTimeScore(tasks).score}%` })
       setR({ obj, tasks, incidents, claims, at: new Date() })
     } catch (e) { setErr(e) } finally { setBusy(false) }
   }

@@ -8,7 +8,7 @@ import { useLoad } from '../lib/useLoad'
 import { TaskRing, WeekBars, IncidentDonut } from '../components/Charts'
 import { incidentPatterns, patternText } from '../lib/pattern'
 import { useCountUp } from '../lib/useCountUp'
-import { loadTasks, isDone, isCancelled, isOverdue, sortTasks, staffName } from '../lib/tasks'
+import { loadTasks, isDone, isCancelled, isOpen, isOverdue, localDay, sortTasks, staffName } from '../lib/tasks'
 import { ErrorBox, Loading, Modal, Pill, Toast, fmtDate } from '../components/ui'
 import { Reassign } from './Tasks'
 import { STAFF } from '../lib/config'
@@ -63,7 +63,6 @@ function AdminHome() {
   const [wantAi, setWantAi] = useState(false) // AI summary runs Gemini in SNS, so only on request
   const stats = useLoad(() => (wantAi ? api.report(aiLang) : Promise.resolve(null)), [aiLang, wantAi])
   const tasks = useLoad(() => loadTasks(user, true), [user?.worker_id])
-  const comp = useLoad(() => api.compliance(), [])
   const res = useLoad(() => api.residents(), [])
   const incs = useLoad(() => api.incidents().catch(() => null), [])
   const clms = useLoad(() => api.claims().catch(() => null), [])
@@ -77,13 +76,12 @@ function AdminHome() {
   const s = { ...last, total_residents: res.data?.length ?? last.total_residents, total_incidents: incs.data?.length ?? last.total_incidents, total_reimbursements: clms.data?.length ?? last.total_reimbursements }
   const all = tasks.data || []
   const residents = res.data || []
-  const openList = all.filter(x => !isDone(x) && (x.status || '').toLowerCase() !== 'cancelled')
+  const openList = all.filter(isOpen)
   const overdueList = sortTasks(all.filter(isOverdue))
-  const compList = comp.data || []
   const highRes = residents.filter(r => riskOf(r, all) === 'high')
   const resName = id => residents.find(r => r.resident_id === id)?.full_name || id
   // Overdue is counted from the live task list, because the backend summary can lag.
-  const alertCount = tasks.loading || comp.loading ? null : Math.max(compList.length, overdueList.length)
+  const alertCount = tasks.loading ? null : overdueList.length
 
   const tiles = [
     { k: 'totalResidents', v: num(s.total_residents), to: 'residents', icon: '⌂', loading: stats.loading && s.total_residents == null,
@@ -91,17 +89,15 @@ function AdminHome() {
     { k: 'openTasksTile', v: tasks.loading ? null : openList.length, to: 'tasks', icon: '✓', tone: 'amber', loading: tasks.loading,
       hint: overdueList.length ? `${overdueList.length} ${t('hintOverdue')}` : t('hintAllGood') },
     { k: 'incidentsLogged', v: num(s.total_incidents), to: 'incidents', icon: '△', tone: 'sky', loading: stats.loading && s.total_incidents == null,
-      hint: incs.data ? `${incs.data.filter(x => (x.created_at || x.incident_date || '').slice(0, 10) === iso(new Date())).length} ${t('hintToday')}` : num(s.total_reimbursements) != null ? `${num(s.total_reimbursements)} ${t('hintClaims')}` : '' },
+      hint: incs.data ? `${incs.data.filter(x => localDay(x.created_at || x.incident_date) === iso(new Date())).length} ${t('hintToday')}` : num(s.total_reimbursements) != null ? `${num(s.total_reimbursements)} ${t('hintClaims')}` : '' },
     { k: 'alerts', v: alertCount, to: 'compliance', icon: '!', tone: alertCount ? 'red' : 'green', loading: alertCount == null,
-      hint: compList.length ? `${compList.length} ${t('hintCompliance')}` : overdueList.length ? `${overdueList.length} ${t('hintOverdue')}` : t('hintAllGood') },
+      hint: overdueList.length ? `${overdueList.length} ${t('hintOverdue')}` : t('hintAllGood') },
   ]
   const summary = stats.data && typeof stats.data === 'object' ? stats.data.ai_summary : typeof stats.data === 'string' ? stats.data : ''
 
   // One list for everything that needs a person now.
-  const overdueIds = new Set(overdueList.map(x => x.task_id))
   const attention = [
     ...overdueList.map(x => { const off = (onNow.data || []).length > 0 && x.assigned_worker_id && !(onNow.data || []).some(r => r.worker_id === x.assigned_worker_id && r.shift === cur.k); return ({ key: x.task_id, tone: off ? 'warn' : 'bad', title: x.task_title || x.task_id, sub: `${off ? `${t('needsCover')} (${staffName(x.assigned_worker_id)} ${t('notOnShift')})` : t('overdueCap')} · ${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x }) }),
-    ...compList.filter(c => !overdueIds.has(c.task_id)).map((c, i) => ({ key: `c${i}`, tone: 'bad', title: c.task_title || c.title || t('compItem'), sub: `${t('compItem')}${c.due_date ? ` · ${fmtDate(c.due_date)}` : ''}`, to: '/app/compliance' })),
     ...incidentPatterns(incs.data).map(p => ({ key: `p${p.resident_id}`, tone: 'bad', title: resName(p.resident_id), sub: patternText(p, lang), to: `/app/residents/${p.resident_id}` })),
     ...highRes.map(r => ({ key: r.resident_id, tone: 'warn', title: r.full_name, sub: `${t('highAttentionRes')} · ${r.medical_conditions || r.resident_id}`, to: `/app/residents/${r.resident_id}` })),
   ]
@@ -109,7 +105,7 @@ function AdminHome() {
   // Staff on shift: today's tasks per person.
   const today = iso(new Date())
   const staff = STAFF.map(p => {
-    const mine = all.filter(x => x.assigned_worker_id === p.id && (x.due_date === today || isOverdue(x)))
+    const mine = all.filter(x => x.assigned_worker_id === p.id && !isCancelled(x) && (x.due_date === today || isOverdue(x)))
     const left = mine.filter(x => !isDone(x)).length
     const sh = (onNow.data || []).find(r => r.worker_id === p.id && r.shift === cur.k)
     return { ...p, total: mine.length, left, done: mine.length - left, late: mine.filter(isOverdue).length, sh }
@@ -117,21 +113,21 @@ function AdminHome() {
 
   // Activity feed from today's tasks plus reports filed here.
   const feed = [
-    ...all.filter(x => x.due_date === today && ((x.status || '').toLowerCase() !== 'pending' || isDone(x))).map(x => ({
-      at: x.completed_at || x.updated_at || `${x.due_date}T${x.due_time || '00:00'}`, kind: 'task', icon: isDone(x) ? '✓' : '▶', tone: isDone(x) ? 'ok' : 'info',
+    ...all.filter(x => !isCancelled(x) && (isDone(x) && x.completed_at ? localDay(x.completed_at) === today : x.due_date === today && (x.status || '').toLowerCase() !== 'pending')).map(x => ({
+      at: isDone(x) && x.completed_at ? x.completed_at : new Date(Math.min(Date.now(), new Date(`${x.due_date}T${x.due_time || '00:00'}`))).toISOString(), kind: 'task', icon: isDone(x) ? '✓' : '▶', tone: isDone(x) ? 'ok' : 'info',
       text: <><b>{staffName(x.assigned_worker_id)}</b> {isDone(x) ? t('actCompleted') : t('actStarted')} <b>{x.task_title || x.task_id}</b></> })),
-    ...(incs.data || []).filter(x => (x.created_at || '').slice(0, 10) === today).map(x => ({
+    ...(incs.data || []).filter(x => localDay(x.created_at) === today).map(x => ({
       at: x.created_at, kind: 'incident', icon: '△', tone: 'warn',
       text: <><b>{t('actIncident')}</b>: {x.category}{x.location ? ` · ${x.location}` : ''} · {resName(x.resident_id)}</> })),
-    ...(clms.data || []).filter(x => (x.created_at || '').slice(0, 10) === today).map(x => ({
+    ...(clms.data || []).filter(x => localDay(x.created_at) === today).map(x => ({
       at: x.created_at, kind: 'claim', icon: '₹', tone: 'info',
       text: <><b>{t('actClaim')}</b>: {x.claim_category} ₹{x.claim_amount} · {resName(x.resident_id)}</> })),
-    ...(incs.data && clms.data ? [] : readLog().filter(e => (e.at || '').slice(0, 10) === today).map(e => ({
+    ...(incs.data && clms.data ? [] : readLog().filter(e => localDay(e.at) === today).map(e => ({
       at: e.at, kind: e.type === 'incident' ? 'incident' : 'claim', icon: e.type === 'incident' ? '△' : '₹', tone: e.type === 'incident' ? 'warn' : 'info',
       text: <><b>{e.type === 'incident' ? t('actIncident') : t('actClaim')}</b>: {e.title} · {resName(e.resident_id)}</> }))),
-  ].filter(f => new Date(f.at) <= new Date()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 12)
+  ].filter(f => new Date(f.at) <= new Date()).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 12)
 
-  const cancelTask = async x => { if (!window.confirm(`${t('cancelTask')}: ${x.task_title || x.task_id}?`)) return; try { await api.editTask(x.task_id, { status: 'Cancelled' }); flash(t('taskCancelled')); tasks.reload(); comp.reload() } catch (e) { flash(e?.message || String(e)) } }
+  const cancelTask = async x => { if (!window.confirm(`${t('cancelTask')}: ${x.task_title || x.task_id}?`)) return; try { await api.editTask(x.task_id, { status: 'Cancelled' }); flash(t('taskCancelled')); tasks.reload(); } catch (e) { flash(e?.message || String(e)) } }
   const flash = m => { setToast(m); setTimeout(() => setToast(''), 3000) }
   const [filter, setFilter] = useState('all')
   const [drawer, setDrawer] = useState(null)
@@ -144,7 +140,7 @@ function AdminHome() {
 
   // Handover: what the next shift must know, built from live data.
   const carry = openList.filter(x => x.due_date <= today)
-  const incToday = (incs.data || []).filter(x => (x.created_at || '').slice(0, 10) === today)
+  const incToday = (incs.data || []).filter(x => localDay(x.created_at) === today)
   const handover = [
     carry.length ? `${carry.length} ${t('hoCarry')}${overdueList.length ? ` (${overdueList.length} ${t('hintOverdue')})` : ''}.` : t('hoNoCarry'),
     incToday.length ? `${incToday.length} ${t('hoInc')}: ${incToday.map(x => `${x.category} · ${resName(x.resident_id)}`).join('; ')}.` : t('hoNoInc'),
@@ -155,10 +151,10 @@ function AdminHome() {
     overdue: { title: t('hintOverdue'), items: overdueList.map(x => ({ key: x.task_id, title: x.task_title || x.task_id, sub: `${fmtDate(x.due_date)} ${x.due_time?.slice(0, 5) || ''} · ${staffName(x.assigned_worker_id)}`, task: x })) },
     open: { title: t('openTasksTile'), items: sortTasks(openList).map(x => ({ key: x.task_id, title: x.task_title || x.task_id, sub: `${fmtDate(x.due_date)} · ${staffName(x.assigned_worker_id)} · ${resName(x.resident_id)}`, task: x })) },
     high: { title: t('highAttentionRes'), items: highRes.map(r => ({ key: r.resident_id, title: r.full_name, sub: r.medical_conditions || r.resident_id })) },
-    inc: { title: t('incidentsLogged'), items: latestInc.concat((incs.data || []).filter(x => !latestInc.includes(x))).map(x => ({ key: x.incident_id, title: `${x.category} · ${resName(x.resident_id)}`, sub: `${x.incident_id} · ${(x.created_at || '').slice(0, 16).replace('T', ' ')}` })) },
+    inc: { title: t('incidentsLogged'), items: latestInc.concat((incs.data || []).filter(x => !latestInc.includes(x))).map(x => ({ key: x.incident_id, title: `${x.category} · ${resName(x.resident_id)}`, sub: `${x.incident_id} · ${x.created_at ? new Date(x.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''}` })) },
   }
   const tileDrawer = ['high', 'open', 'inc', 'overdue']
-  const todays = all.filter(x => x.due_date === today)
+  const todays = all.filter(x => x.due_date === today && !isCancelled(x))
   const printSummary = () => printDoc(t('dailySummary'), `<div class="doc">${header(t('dailySummary'), `${esc(new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}<br>${esc(shift)} · ${esc(user?.full_name || '')}`)}
 ${kpis([[residents.length, t('totalResidents')], [`${todays.filter(isDone).length}/${todays.length}`, t('todaysTasks')], [overdueList.length, t('overdueCap'), overdueList.length > 0], [incToday.length, t('incidentsLogged')]])}
 <h2>${esc(t('hoTitle'))}</h2><ul>${handover.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
@@ -200,7 +196,7 @@ ${highRes.length ? `<h2>${esc(t('highAttentionRes'))}</h2>${table([t('resident')
         <div className="dash-col">
           <section className="panel attn rise" style={{ '--i': 1 }}>
             <div className="panel-head"><h2>{t('needsAttention')} {attention.length > 0 && <span className="count-badge">{attention.length}</span>}</h2></div>
-            {tasks.loading || comp.loading ? <Loading /> : tasks.error ? <ErrorBox error={tasks.error} onRetry={tasks.reload} /> : attention.length === 0 ? (
+            {tasks.loading ? <Loading /> : tasks.error ? <ErrorBox error={tasks.error} onRetry={tasks.reload} /> : attention.length === 0 ? (
               <div className="calm"><span className="big-check">✓</span><p>{t('allCalm')}</p></div>
             ) : (
               <ul className="attn-list">

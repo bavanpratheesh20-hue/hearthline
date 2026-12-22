@@ -115,7 +115,7 @@ function AllClaims() {
         <button className={`mini-stat ${fst === '' ? 'on' : ''}`} onClick={() => setFst('')}><b>{rows.length}</b><small>{t('tf_all')}</small></button>
       </div>
       {shown.length === 0 ? <p className="panel empty">{t('noMatchList')}</p> : (
-                <ul className="rec-list">{editing && <EditRecord kind="claim" rec={editing} onClose={() => setEditing(null)} onSaved={() => bump(n => n + 1)} />}
+                <ul className="rec-list">{editing && <EditRecord kind="claim" rec={editing} onClose={() => setEditing(null)} onSaved={list.reload} />}
           {shown.map((x, i) => {
             const st = status(x), S = STATUS.find(s => s[0] === st), rv = getReview(x.claim_id, x)
             return (

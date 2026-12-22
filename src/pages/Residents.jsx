@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useLang, locale } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
-import { loadTasks, isDone, isOverdue } from '../lib/tasks'
+import { loadTasks, isCancelled, isDone, isOpen, isOverdue } from '../lib/tasks'
 import { initials, riskOf } from '../lib/risk'
 import { readLog } from '../lib/localLog'
 import { STAFF } from '../lib/config'
@@ -28,7 +28,7 @@ export default function Residents() {
   const [toast, setToast] = useState('')
 
   const allTasks = tasks.data || []
-  const openOf = r => allTasks.filter(x => x.resident_id === r.resident_id && !isDone(x)).length
+  const openOf = r => allTasks.filter(x => x.resident_id === r.resident_id && isOpen(x)).length
   const hasAllergy = r => r.known_allergies && !/^(none|nil|no|-)$/i.test(r.known_allergies.trim())
   const RANK = { high: 0, med: 1, low: 2 }
   const rooms = (list.data || []).some(r => r.room || r.room_no)
@@ -96,7 +96,7 @@ export function Timeline({ r, tasks, incs, clms }) {
   const { t, lang } = useLang()
   const items = []
   if (r.admission_date) items.push({ date: r.admission_date, kind: 'admit', title: t('admitted'), icon: '⌂' })
-  tasks.filter(x => x.resident_id === r.resident_id).forEach(x => {
+  tasks.filter(x => x.resident_id === r.resident_id && !isCancelled(x)).forEach(x => {
     const d = isDone(x)
     items.push({ date: `${x.due_date}T${x.due_time || '00:00'}`, kind: d ? 'done' : isOverdue(x) ? 'late' : 'task', icon: d ? '✓' : '○',
       title: `${d ? t('taskDone') : t('taskDue')}: ${x.task_title || x.task_id}`, sub: `${x.task_id}${isOverdue(x) ? ` · ${t('overdue')}` : ''}` })

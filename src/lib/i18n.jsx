@@ -400,6 +400,8 @@ Object.assign(ta, { todaysTasks: 'இன்றைய பணிகள்', noInci
 Object.assign(en, { pTask: 'Task', pAssigned: 'Assigned to', hoTitle: 'Shift handover' })
 Object.assign(ta, { pTask: 'பணி', pAssigned: 'ஒதுக்கப்பட்டவர்', hoTitle: 'ஷிப்ட் ஒப்படைப்பு' })
 Object.assign(en, { cancelTask: 'Cancel task', taskCancelled: 'Task cancelled.' })
+Object.assign(en, { stCancelled: 'Cancelled', slot_cancelled: 'Cancelled', doneLate: 'finished late', rpOnTime: 'Tasks done on time', futureTime: 'The date and time cannot be in the future.' })
+Object.assign(ta, { stCancelled: 'ரத்து', slot_cancelled: 'ரத்து செய்யப்பட்டவை', doneLate: 'தாமதமாக முடிந்தவை', rpOnTime: 'நேரத்தில் முடிந்த பணிகள்', futureTime: 'தேதியும் நேரமும் எதிர்காலத்தில் இருக்கக்கூடாது.' })
 Object.assign(ta, { cancelTask: 'பணியை ரத்து செய்', taskCancelled: 'பணி ரத்து செய்யப்பட்டது.' })
 
 // Leave and permission requests (21 Dec)

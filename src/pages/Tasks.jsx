@@ -6,7 +6,7 @@ import { STAFF } from '../lib/config'
 import { useAuth } from '../lib/auth'
 import { useLang } from '../lib/i18n'
 import { useLoad } from '../lib/useLoad'
-import { loadTasks, isDone, isOverdue, sortTasks, staffName } from '../lib/tasks'
+import { loadTasks, isCancelled, isDone, isOpen, isOverdue, sortTasks, staffName } from '../lib/tasks'
 import { ConfirmDelete, ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today, localIso, fmtDate } from '../components/ui'
 
 export function StatusPill({ status }) {
@@ -14,6 +14,7 @@ export function StatusPill({ status }) {
   const s = (status || 'Pending').toLowerCase()
   if (s === 'completed') return <Pill kind="ok">{t('completed')}</Pill>
   if (s === 'in progress') return <Pill kind="info">{t('inProgress')}</Pill>
+  if (s === 'cancelled') return <Pill kind="info">{t('stCancelled')}</Pill>
   return <Pill kind="warn">{t('pending')}</Pill>
 }
 const prKind = p => ({ high: 'bad', medium: 'warn', low: 'info' }[(p || '').toLowerCase()] || 'info')
@@ -34,7 +35,7 @@ const iso = d => localIso(d)
 function countdown(x, now, t) {
   const mins = Math.round((dueAt(x) - now) / 60000)
   const a = Math.abs(mins)
-  const span = a < 60 ? `${a} ${t('tk_min')}` : a < 1440 ? `${Math.floor(a / 60)} ${t('tk_h')}${a % 60 && a < 600 ? ` ${a % 60} ${t('tk_min')}` : ''}` : `${Math.round(a / 1440)} ${t('tk_d')}`
+  const span = a < 60 ? `${a} ${t('tk_min')}` : a < 1440 ? `${Math.floor(a / 60)} ${t('tk_h')}${a % 60 && a < 600 ? ` ${a % 60} ${t('tk_min')}` : ''}` : `${Math.floor(a / 1440)} ${t('tk_d')}`
   if (mins < 0) return { txt: `${span} ${t('tk_late')}`, kind: 'late' }
   if (mins <= 60) return { txt: `${t('tk_in')} ${span}`, kind: 'soon' }
   return { txt: `${t('tk_in')} ${span}`, kind: 'later' }
@@ -42,12 +43,13 @@ function countdown(x, now, t) {
 
 function slotOf(x, now) {
   if (isDone(x)) return 'done'
+  if (isCancelled(x)) return 'cancelled'
   if (isOverdue(x)) return 'overdue'
   if (x.due_date !== iso(now)) return 'later'
   const h = Number((x.due_time || '23').slice(0, 2))
   return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'
 }
-const SLOTS = ['overdue', 'morning', 'afternoon', 'evening', 'later', 'done']
+const SLOTS = ['overdue', 'morning', 'afternoon', 'evening', 'later', 'done', 'cancelled']
 
 export default function Tasks() {
   const { t } = useLang()
@@ -97,36 +99,38 @@ export default function Tasks() {
   const weekEnd = iso(new Date(now.getTime() + 6 * 864e5))
   const needle = q.trim().toLowerCase()
   const rows = sortTasks(all.filter(x => {
+    if (chip !== 'all' && isCancelled(x)) return false
     if (chip === 'today' && !(x.due_date === todayIso || isOverdue(x))) return false
     if (chip === 'overdue' && !isOverdue(x)) return false
     if (chip === 'week' && !(x.due_date <= weekEnd && (x.due_date >= todayIso || isOverdue(x)))) return false
-    if (chip === 'high' && ((x.priority || '').toLowerCase() !== 'high' || isDone(x))) return false
+    if (chip === 'high' && ((x.priority || '').toLowerCase() !== 'high' || !isOpen(x))) return false
     if (!needle) return true
     return [x.task_title, x.description, x.task_id, x.resident_id, resMap[x.resident_id]?.full_name, staffName(x.assigned_worker_id)].some(v => String(v || '').toLowerCase().includes(needle))
   }))
+  const live = all.filter(x => !isCancelled(x))
   const counts = {
-    today: all.filter(x => x.due_date === todayIso || isOverdue(x)).length,
+    today: live.filter(x => x.due_date === todayIso || isOverdue(x)).length,
     overdue: all.filter(isOverdue).length,
-    week: all.filter(x => x.due_date <= weekEnd && (x.due_date >= todayIso || isOverdue(x))).length,
-    high: all.filter(x => (x.priority || '').toLowerCase() === 'high' && !isDone(x)).length,
+    week: live.filter(x => x.due_date <= weekEnd && (x.due_date >= todayIso || isOverdue(x))).length,
+    high: all.filter(x => (x.priority || '').toLowerCase() === 'high' && isOpen(x)).length,
     all: all.length,
   }
   // Today's pulse: progress ring + next task
-  const todays = all.filter(x => x.due_date === todayIso)
+  const todays = live.filter(x => x.due_date === todayIso)
   const doneToday = todays.filter(isDone).length
   const pct = todays.length ? Math.round((doneToday / todays.length) * 100) : 0
-  const next = sortTasks(all.filter(x => !isDone(x) && !isOverdue(x)))[0]
+  const next = sortTasks(all.filter(x => isOpen(x) && !isOverdue(x)))[0]
   const groups = grouped ? SLOTS.map(s => [s, rows.filter(x => slotOf(x, now) === s)]).filter(([, l]) => l.length) : [['', rows]]
 
   const card = x => {
     const r = resMap[x.resident_id]
     const risk = r ? riskOf(r, all) : 'low'
-    const done = isDone(x), late = isOverdue(x)
-    const cd = done ? null : countdown(x, now, t)
-    const allergy = !done && MED.test(`${x.task_title} ${x.description}`) && r && !noAllergy(r.known_allergies) ? r.known_allergies : ''
+    const done = isDone(x), off = isCancelled(x), closed = done || off, late = isOverdue(x)
+    const cd = closed ? null : countdown(x, now, t)
+    const allergy = !closed && MED.test(`${x.task_title} ${x.description}`) && r && !noAllergy(r.known_allergies) ? r.known_allergies : ''
     const pr = (x.priority || 'medium').toLowerCase()
     return (
-      <article key={x.task_id} className={`tcard pr-${pr} ${done ? 'done' : ''} ${late ? 'late' : ''} ${cd?.kind === 'soon' ? 'soon' : ''} ${x._undo ? 'just-done' : ''}`}>
+      <article key={x.task_id} className={`tcard pr-${pr} ${closed ? 'done' : ''} ${late ? 'late' : ''} ${cd?.kind === 'soon' ? 'soon' : ''} ${x._undo ? 'just-done' : ''}`}>
         <div className="tc-time">
           <b>{(x.due_time || '').slice(0, 5) || '—'}</b>
           <small>{x.due_date === todayIso ? t('tk_today') : fmtDate(x.due_date)}</small>
@@ -139,6 +143,7 @@ export default function Tasks() {
               <span className="tc-who">{r?.full_name || x.resident_id} · {staffName(x.assigned_worker_id)}</span>
             </div>
             {cd && <span className={`tc-cd cd-${cd.kind}`}>{cd.txt}</span>}
+            {off && <span className="tc-cd">{t('stCancelled')}</span>}
             {done && <span className="tc-cd cd-done">✓ {t('completed')}</span>}
           </div>
           {x.description && <p className="tc-desc">{x.description}</p>}
@@ -148,17 +153,17 @@ export default function Tasks() {
             {!done && (x.status || '').toLowerCase() === 'in progress' && <Pill kind="info">{t('inProgress')}</Pill>}
             {x.reassignment_reason && <span className="tc-meta">{x.reassignment_reason}</span>}
             <span className="tc-meta">{x.task_id}</span>
-            {(!done || (isAdmin && !x._undo)) && (
+            {(!closed || (isAdmin && !x._undo)) && (
               <div className="tc-acts">
-                {!done && (x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>{t('start')}</button>}
-                {!done && isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>{t('reassign')}</button>}
+                {!closed && (x.status || '').toLowerCase() !== 'in progress' && <button className="btn btn-soft btn-sm" disabled={busyId === x.task_id} onClick={() => setStatus(x, 'In Progress')}>{t('start')}</button>}
+                {!closed && isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setMoving(x)}>{t('reassign')}</button>}
                 {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm" onClick={() => setEditing(x)} aria-label={`${t('edit')}: ${x.task_title || x.task_id}`}>{t('edit')}</button>}
                 {isAdmin && !x._undo && <button className="btn btn-ghost btn-sm tc-del" onClick={() => setDeleting(x)} aria-label={`${t('delete')}: ${x.task_title || x.task_id}`}>{t('delete')}</button>}
               </div>
             )}
           </div>
         </div>
-        {!done && <button className="tc-tick" title={t('markDone')} aria-label={t('markDone')} disabled={busyId === x.task_id} onClick={() => markDone(x)}>✓<span>{t('markDone')}</span></button>}
+        {!closed && <button className="tc-tick" title={t('markDone')} aria-label={t('markDone')} disabled={busyId === x.task_id} onClick={() => markDone(x)}>✓<span>{t('markDone')}</span></button>}
         {done && <span className="tc-tick on" aria-hidden="true">✓</span>}
       </article>
     )

@@ -1,5 +1,6 @@
 // In-app notifications, built only from data the app already has (no backend, 0 SNS credits).
 import { isDone, isOverdue, isCancelled, staffName } from './tasks'
+import { getReview } from './reviews'
 
 const DEV = 'hearthline.deviceAlerts'
 const canNotify = () => typeof window !== 'undefined' && 'Notification' in window
@@ -28,7 +29,6 @@ export async function deviceNotify(id, title, body) {
 
 const SOON_MIN = 30
 const recent = v => v && Date.now() - new Date(v) < 3 * 864e5
-const low = v => String(v || '').toLowerCase()
 
 export function buildNotices({ d, leaves, alerts, user, isAdmin, t }) {
   const me = user?.worker_id
@@ -44,8 +44,8 @@ export function buildNotices({ d, leaves, alerts, user, isAdmin, t }) {
     out.push({ id: `${late ? 'late' : 'soon'}-${x.task_id}-${x.due_date}`, tone: late ? 'bad' : 'warn', kind: t(late ? 'ntOverdue' : 'ntSoon'), title: x.task_title || x.task_id, sub: `${name(x.resident_id)}${isAdmin ? ` · ${staffName(x.assigned_worker_id)}` : ''}`, at: due.toISOString(), to: '/app/tasks', push: !isAdmin })
   }
   if (isAdmin) {
-    for (const x of d?.incidents || []) if (recent(x.created_at) && low(x.review_status || 'Open') === 'open') out.push({ id: `i-${x.incident_id}`, tone: 'warn', kind: t('ntIncident'), title: x.category || x.incident_id, sub: name(x.resident_id), at: x.created_at, to: `/app/incidents/${x.incident_id}` })
-    for (const x of d?.claims || []) if (recent(x.created_at) && low(x.review_status || 'Pending') === 'pending') out.push({ id: `c-${x.claim_id}`, tone: 'info', kind: t('ntClaim'), title: `${x.claim_category || ''} ₹${x.claim_amount ?? ''}`, sub: name(x.resident_id), at: x.created_at, to: `/app/claims/${x.claim_id}` })
+    for (const x of d?.incidents || []) if (recent(x.created_at) && (getReview(x.incident_id, x)?.status || 'Open') === 'Open') out.push({ id: `i-${x.incident_id}`, tone: 'warn', kind: t('ntIncident'), title: x.category || x.incident_id, sub: name(x.resident_id), at: x.created_at, to: `/app/incidents/${x.incident_id}` })
+    for (const x of d?.claims || []) if (recent(x.created_at) && (getReview(x.claim_id, x)?.status || 'Pending') === 'Pending') out.push({ id: `c-${x.claim_id}`, tone: 'info', kind: t('ntClaim'), title: `${x.claim_category || ''} ₹${x.claim_amount ?? ''}`, sub: name(x.resident_id), at: x.created_at, to: `/app/claims/${x.claim_id}` })
     for (const x of leaves) if (x.status === 'Pending') out.push({ id: `l-${x.id}`, tone: 'info', kind: t('ntLeave'), title: x.full_name || staffName(x.worker_id), sub: x.kind || '', at: x.created_at, to: '/app/leave' })
   } else {
     for (const x of leaves) if (x.status !== 'Pending' && recent(x.decided_at || x.created_at)) out.push({ id: `l-${x.id}-${x.status}`, tone: x.status === 'Approved' ? 'ok' : 'bad', kind: t('ntLeaveDone'), title: t(x.status === 'Approved' ? 'lvApproved' : 'lvRejected'), sub: x.admin_note || '', at: x.decided_at || x.created_at, to: '/app/leave' })

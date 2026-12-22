@@ -6,7 +6,12 @@ const KEY = 'hearthline.reviews'
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }
 // 'Pending Review' is the database default (not reviewed yet), so it counts as Open / Pending.
 const fromRow = row => (row?.review_status && !/^pending/i.test(row.review_status) ? { status: row.review_status, by: row.reviewed_by, at: row.reviewed_at, reason: row.reject_reason, history: row.history || [] } : null)
-export const getReview = (id, row) => read()[id] || fromRow(row)
+// The newest decision wins: the copy in this browser, or a later one another admin saved.
+export const getReview = (id, row) => {
+  const mine = read()[id]
+  if (mine && row?.reviewed_at && new Date(row.reviewed_at) > new Date(mine.at)) return fromRow(row)
+  return mine || fromRow(row)
+}
 export async function saveReview(kind, id, status, by, reason, row) {
   await api.review(kind, id, status, by, reason)
   return setReview(id, status, by, reason, row)
