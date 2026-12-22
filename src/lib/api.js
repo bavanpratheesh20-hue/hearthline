@@ -120,10 +120,10 @@ const safeText = x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, t
 // SNS replies with the review only. Supabase saves it and tells us the record's real ID (e.g. INC-012),
 // so closing or checking the new record straight away changes the right one.
 async function keepReview(kind, id, ai) {
-  if (!Object.keys(ai).length) return id
+  // If the AI was busy, ai is empty: the record is saved without a review and we still get its real ID.
   return (await saveAiReview(kind, id, ai).catch(() => null)) || id
 }
-const withId = (r, key, id) => { const v = Array.isArray(r) ? r[0] : r; return v && typeof v === 'object' && !/-\d{10,}$/.test(id) ? { [key]: id, ...v } : r }
+const withId = (ai, key, id) => (/-\d{10,}$/.test(id) ? ai : { [key]: id, ...ai })
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
@@ -185,14 +185,15 @@ export const api = {
     const ai = aiOf(r)
     const id = await keepReview('incident', realId(r, /^incident_?id$/i, 'INC'), ai)
     add('incidents', { incident_id: id, created_at: new Date().toISOString(), review_status: 'Open', ...x, ...ai })
-    return withId(r, 'incident_id', id)
+    return withId(ai, 'incident_id', id)
   },
   async claim(x, language) {
     const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: safeText(x) }))
     const ai = aiOf(r)
     const id = await keepReview('claim', realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), ai)
     add('claims', { claim_id: id, created_at: new Date().toISOString(), review_status: 'Pending', ...x, ...ai })
-    return withId(r, 'claim_id', id)
+    const { ai_summary, ...shown } = ai
+    return withId(shown.review_summary ? shown : ai, 'claim_id', id)
   },
   // From the "Hearthline Lists" workflow.
   async staff() { return (await appData()).staff || [] },

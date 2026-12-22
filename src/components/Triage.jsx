@@ -36,7 +36,7 @@ export default function Triage({ data, severity, receipt }) {
         <div className="ai-head"><span className="ai-badge">✦ AI</span><h3>{t('triageTitle')}</h3></div>
         <span className={`tri-badge ${P.kind}`}>{t('priority')}: {t(P.k)}</span>
       </div>
-      {summary && <p className="ai-text">{summary}</p>}
+      <p className="ai-text">{summary || t('aiBusy')}</p>
       {missing.length > 0 && !/^none/i.test(missing[0]) && (
         <div className="tri-block warn"><h4>⚠ {t('aiMissing')}</h4><ul>{missing.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
       )}
