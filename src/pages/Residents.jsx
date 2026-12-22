@@ -11,8 +11,12 @@ import { STAFF } from '../lib/config'
 import { staffName } from '../lib/tasks'
 import { ErrorBox, Field, Loading, Modal, PageHead, Pill, Required, Toast, errText, today } from '../components/ui'
 
-const empty = { assigned_caregiver: '', full_name: '', age: '', gender: 'Female', emergency_contact: '', family_email: '', admission_date: today(), medical_conditions: '', known_allergies: '', medication_details: '', care_requirements: '', additional_notes: '' }
+const empty = { assigned_caregiver: '', full_name: '', age: '', gender: 'Female', emergency_contact: '', guardian_name: '', guardian_relation: '', family_email: '', admission_date: today(), medical_conditions: '', known_allergies: '', medication_details: '', care_requirements: '', additional_notes: '' }
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
+
+// Saved in English so the record reads the same for everyone.
+export const RELATIONS = ['Son', 'Daughter', 'Husband', 'Wife', 'Brother', 'Sister', 'Grandchild', 'Other relative', 'Friend', 'Legal guardian']
+export const relLabel = (v, t) => (RELATIONS.includes(v) ? t(`rel_${v}`) : v)
 
 export default function Residents() {
   const { t } = useLang()
@@ -87,7 +91,7 @@ export default function Residents() {
           </table>
         </div>
       )}
-      {adding && <AddResident onClose={() => setAdding(false)} onDone={() => { setAdding(false); setToast(t('residentAdded')); setTimeout(() => setToast(''), 3000); list.reload() }} />}
+      {adding && <AddResident onClose={() => setAdding(false)} onDone={partial => { setAdding(false); setToast(t(partial ? 'residentPartly' : 'residentAdded')); setTimeout(() => setToast(''), partial ? 9000 : 3000); list.reload() }} />}
     </div>
   )
 }
@@ -138,7 +142,7 @@ function AddResident({ onClose, onDone }) {
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('')
     const data = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]))
-    try { await api.addResident(data); onDone() } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
+    try { onDone((await api.addResident(data)).partial) } catch (ex) { setErr(errText(ex, t)) } finally { setBusy(false) }
   }
   return (
     <Modal title={t('addResident')} onClose={onClose}>
@@ -148,8 +152,12 @@ function AddResident({ onClose, onDone }) {
         <Field label={t('age')} req><input type="number" min="40" max="120" required value={f.age} onChange={set('age')} /></Field>
         <Field label={t('gender')} req><select required value={f.gender} onChange={set('gender')}><option value="Female">{t('female')}</option><option value="Male">{t('male')}</option><option value="Other">{t('other')}</option></select></Field>
         <Field label={t('assignedCaregiver')} req hint={t('assignedHint')}><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
+        <h3 className="wide form-sec">{t('guardianSec')}</h3>
+        <Field label={t('guardianName')} req><input required minLength="2" value={f.guardian_name} onChange={set('guardian_name')} /></Field>
+        <Field label={t('guardianRelation')} req><select required value={f.guardian_relation} onChange={set('guardian_relation')}><option value="">—</option>{RELATIONS.map(v => <option key={v} value={v}>{relLabel(v, t)}</option>)}</select></Field>
         <Field label={t('emergencyContact')} req hint={t('phoneHint')}><input type="tel" inputMode="numeric" required pattern="[+]?[0-9 ]{10,15}" title={t('phoneHint')} value={f.emergency_contact} onChange={set('emergency_contact')} /></Field>
-        <Field label={t('familyEmail')} hint={t('optional')}><input type="email" value={f.family_email} onChange={set('family_email')} /></Field>
+        <Field label={t('familyEmail')} hint={t('familyEmailHint')}><input type="email" value={f.family_email} onChange={set('family_email')} /></Field>
+        <h3 className="wide form-sec">{t('careSec')}</h3>
         <Field label={t('admissionDate')} req><input type="date" required max={today()} value={f.admission_date} onChange={set('admission_date')} /></Field>
         <Field label={t('medicalConditions')} wide req hint={t('noneIfNone')}><textarea rows="2" required value={f.medical_conditions} onChange={set('medical_conditions')} /></Field>
         <Field label={t('allergies')} req hint={t('noneIfNone')}><input required value={f.known_allergies} onChange={set('known_allergies')} /></Field>

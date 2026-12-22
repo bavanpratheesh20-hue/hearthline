@@ -85,6 +85,11 @@ function friendly(e) {
   throw e
 }
 export const admin = {
+  // The resident just added through SNS, whose reply does not include the saved row.
+  newestResident: async full_name => {
+    const [r] = await authed(`/rest/v1/Residents?full_name=eq.${enc(full_name)}&order=created_at.desc&limit=1`)
+    return r && Date.now() - new Date(r.created_at) < 10 * 60000 ? r : null
+  },
   updateResident: (id, x) => change('Residents', 'resident_id', id, 'PATCH', x).catch(friendly),
   // The resident's tasks go first, so nothing is left pointing to a deleted resident.
   // Incidents and claims are never deleted (care-home audit trail).
