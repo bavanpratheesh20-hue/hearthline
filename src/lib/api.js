@@ -115,6 +115,15 @@ function aiOf(r) {
   if (!out.ai_summary && out.review_summary) out.ai_summary = out.review_summary
   return out
 }
+// SNS puts these values inside a JSON text, so a quote or a new line would break the save.
+const safeText = x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/"/g, "'").replace(/[\\\s]+/g, ' ') : v]))
+// SNS replies with the review only. Supabase saves it and tells us the record's real ID (e.g. INC-012),
+// so closing or checking the new record straight away changes the right one.
+async function keepReview(kind, id, ai) {
+  // If the AI was busy, ai is empty: the record is saved without a review and we still get its real ID.
+  return (await saveAiReview(kind, id, ai).catch(() => null)) || id
+}
+const withId = (ai, key, id) => (/-\d{10,}$/.test(id) ? ai : { [key]: id, ...ai })
 const asList = v => (Array.isArray(v) ? v : v ? [v] : [])
 
 export const api = {
@@ -172,18 +181,19 @@ export const api = {
   },
   // These two run Gemini (AI review) inside SNS.
   async incident(x, language) {
-    const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: x }))
-    const id = realId(r, /^incident_?id$/i, 'INC'), ai = aiOf(r)
+    const r = unwrap(await post(MAIN_URL, { action: 'incident', language, data: safeText(x) }))
+    const ai = aiOf(r)
+    const id = await keepReview('incident', realId(r, /^incident_?id$/i, 'INC'), ai)
     add('incidents', { incident_id: id, created_at: new Date().toISOString(), review_status: 'Open', ...x, ...ai })
-    if (Object.keys(ai).length) saveAiReview('incident', id, ai).catch(() => {})
-    return r
+    return withId(ai, 'incident_id', id)
   },
   async claim(x, language) {
-    const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: x }))
-    const id = realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), ai = aiOf(r)
+    const r = unwrap(await post(MAIN_URL, { action: 'reimbursement', language, data: safeText(x) }))
+    const ai = aiOf(r)
+    const id = await keepReview('claim', realId(r, /^(claim|reimbursement)_?id$/i, 'CLM'), ai)
     add('claims', { claim_id: id, created_at: new Date().toISOString(), review_status: 'Pending', ...x, ...ai })
-    if (Object.keys(ai).length) saveAiReview('claim', id, ai).catch(() => {})
-    return r
+    const { ai_summary, ...shown } = ai
+    return withId(shown.review_summary ? shown : ai, 'claim_id', id)
   },
   // From the "Hearthline Lists" workflow.
   async staff() { return (await appData()).staff || [] },

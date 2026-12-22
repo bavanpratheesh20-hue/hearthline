@@ -59,8 +59,8 @@ async function authed(path, opts = {}) {
   }
 }
 
-// Keeps the AI review (made by Gemini in SNS) in the database. Function save_ai_review, signed-in users only.
-export const saveAiReview = (kind, rid, f) => authed('/rest/v1/rpc/save_ai_review', { method: 'POST', body: JSON.stringify({ kind, rid, f }) })
+// Keeps the AI review (made by Gemini in SNS) in the database. Returns the real record ID. Signed-in users only (supabase/ai-review.sql).
+export const saveAiReview = (kind, rid, f) => authed('/rest/v1/rpc/save_ai_review_id', { method: 'POST', body: JSON.stringify({ kind, rid, f }) })
 
 export const invites = {
   list: () => authed('/rest/v1/staff_invites?select=*&order=invited_at.desc'),

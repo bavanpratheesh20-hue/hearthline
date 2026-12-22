@@ -120,7 +120,7 @@ export function AiResult({ data, receipt }) {
         </div>
       )}
       <div className="ai-head"><span className="ai-badge">✦ AI</span><h3>{t('aiReview')}</h3></div>
-      {typeof obj === 'object' && obj !== null ? (
+      {typeof obj === 'object' && obj !== null && !Object.keys(obj).some(k => AI_LABEL[k.trim()]) ? <p className="ai-text">{t('aiBusy')}</p> : typeof obj === 'object' && obj !== null ? (
         <dl className="ai-list">
           {Object.entries(obj).filter(([k, v]) => k !== idKey && v !== null && v !== '' && typeof v !== 'object').map(([k, v]) => {
             const key = k.trim()

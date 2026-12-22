@@ -52,7 +52,7 @@ const en = {
   date: 'Date', time: 'Time', category: 'Category', location: 'Location', whatHappened: 'What happened',
   reportedBy: 'Reported by', witnesses: 'Witnesses', immediateActions: 'Immediate actions taken', impact: 'Observed impact',
   fall: 'Fall', medicationErr: 'Medication', behaviour: 'Behaviour', injury: 'Injury', illness: 'Illness', otherCat: 'Other',
-  aiReview: 'AI review', aiMissing: 'Missing information', aiIssues: 'Possible risks', aiTasks: 'Suggested follow-ups', aiRecommendation: 'Recommendation', submitting: 'Submitting and reviewing…', aiNote: 'AI suggestions are a help, not a medical decision.',
+  aiBusy: 'The AI was busy, so there is no review this time. Your record is saved. Please do not send it again.', aiReview: 'AI review', aiMissing: 'Missing information', aiIssues: 'Possible risks', aiTasks: 'Suggested follow-ups', aiRecommendation: 'Recommendation', submitting: 'Submitting and reviewing…', aiNote: 'AI suggestions are a help, not a medical decision.',
 
   fileClaim: 'File a claim', claimSub: 'Enter the expense. AI will check whether anything is missing.',
   claimDate: 'Claim date', claimCategory: 'Category', amount: 'Amount (₹)',
@@ -115,7 +115,7 @@ const ta = {
   date: 'தேதி', time: 'நேரம்', category: 'வகை', location: 'இடம்', whatHappened: 'என்ன நடந்தது',
   reportedBy: 'பதிவு செய்தவர்', witnesses: 'சாட்சிகள்', immediateActions: 'உடனடி நடவடிக்கைகள்', impact: 'கண்ட பாதிப்பு',
   fall: 'விழுதல்', medicationErr: 'மருந்து', behaviour: 'நடத்தை', injury: 'காயம்', illness: 'நோய்', otherCat: 'மற்றவை',
-  aiReview: 'AI மதிப்பாய்வு', aiMissing: 'விடுபட்ட தகவல்', aiIssues: 'சாத்தியமான அபாயங்கள்', aiTasks: 'பரிந்துரைக்கப்பட்ட அடுத்த படிகள்', aiRecommendation: 'பரிந்துரை', submitting: 'சமர்ப்பித்து மதிப்பாய்வு செய்கிறது…', aiNote: 'AI பரிந்துரைகள் உதவிக்கு மட்டுமே; மருத்துவ முடிவு அல்ல.',
+  aiBusy: 'AI இப்போது பிஸியாக உள்ளது, அதனால் மதிப்பாய்வு இல்லை. உங்கள் பதிவு சேமிக்கப்பட்டது. மீண்டும் அனுப்ப வேண்டாம்.', aiReview: 'AI மதிப்பாய்வு', aiMissing: 'விடுபட்ட தகவல்', aiIssues: 'சாத்தியமான அபாயங்கள்', aiTasks: 'பரிந்துரைக்கப்பட்ட அடுத்த படிகள்', aiRecommendation: 'பரிந்துரை', submitting: 'சமர்ப்பித்து மதிப்பாய்வு செய்கிறது…', aiNote: 'AI பரிந்துரைகள் உதவிக்கு மட்டுமே; மருத்துவ முடிவு அல்ல.',
 
   fileClaim: 'கோரிக்கை பதிவு', claimSub: 'செலவை உள்ளிடுங்கள். ஏதாவது விடுபட்டுள்ளதா என AI சரிபார்க்கும்.',
   claimDate: 'கோரிக்கை தேதி', claimCategory: 'வகை', amount: 'தொகை (₹)',
