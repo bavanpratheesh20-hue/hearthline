@@ -15,8 +15,11 @@ const empty = { assigned_caregiver: '', full_name: '', age: '', gender: 'Female'
 const RISK = { high: ['bad', 'riskHigh'], med: ['warn', 'riskMed'], low: ['ok', 'riskLow'] }
 
 // Saved in English so the record reads the same for everyone.
-export const RELATIONS = ['Son', 'Daughter', 'Husband', 'Wife', 'Brother', 'Sister', 'Grandchild', 'Other relative', 'Friend', 'Legal guardian']
-export const relLabel = (v, t) => (RELATIONS.includes(v) ? t(`rel_${v}`) : v)
+export const RELATIONS = ['Son', 'Daughter', 'Husband', 'Wife', 'Brother', 'Sister', 'Grandchild', 'Other relative']
+// For residents with no family, or who are brought in by someone else.
+export const NON_FAMILY = ['Legal guardian', 'Caretaker', 'Friend', 'Neighbour', 'Social worker', 'NGO or trust', 'Other person']
+export const relLabel = (v, t) => ([...RELATIONS, ...NON_FAMILY].includes(v) ? t(`rel_${v}`) : v)
+export const RelationOptions = ({ t }) => [['relFamily', RELATIONS], ['relOther', NON_FAMILY]].map(([g, l]) => <optgroup key={g} label={t(g)}>{l.map(v => <option key={v} value={v}>{relLabel(v, t)}</option>)}</optgroup>)
 
 export default function Residents() {
   const { t } = useLang()
@@ -148,22 +151,22 @@ function AddResident({ onClose, onDone }) {
     <Modal title={t('addResident')} onClose={onClose}>
       <form className="form" onSubmit={submit}>
         <Required />
-        <Field label={t('fullName')} wide req><input required minLength="2" value={f.full_name} onChange={set('full_name')} /></Field>
-        <Field label={t('age')} req><input type="number" min="40" max="120" required value={f.age} onChange={set('age')} /></Field>
+        <Field label={t('fullName')} wide req><input required minLength="2" placeholder={t('phName')} value={f.full_name} onChange={set('full_name')} /></Field>
+        <Field label={t('age')} req><input type="number" min="40" max="120" required placeholder={t('phAge')} value={f.age} onChange={set('age')} /></Field>
         <Field label={t('gender')} req><select required value={f.gender} onChange={set('gender')}><option value="Female">{t('female')}</option><option value="Male">{t('male')}</option><option value="Other">{t('other')}</option></select></Field>
         <Field label={t('assignedCaregiver')} req hint={t('assignedHint')}><select required value={f.assigned_caregiver} onChange={set('assigned_caregiver')}><option value="">—</option>{STAFF.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}</select></Field>
         <h3 className="wide form-sec">{t('guardianSec')}</h3>
-        <Field label={t('guardianName')} req><input required minLength="2" value={f.guardian_name} onChange={set('guardian_name')} /></Field>
-        <Field label={t('guardianRelation')} req><select required value={f.guardian_relation} onChange={set('guardian_relation')}><option value="">—</option>{RELATIONS.map(v => <option key={v} value={v}>{relLabel(v, t)}</option>)}</select></Field>
-        <Field label={t('emergencyContact')} req hint={t('phoneHint')}><input type="tel" inputMode="numeric" required pattern="[+]?[0-9 ]{10,15}" title={t('phoneHint')} value={f.emergency_contact} onChange={set('emergency_contact')} /></Field>
-        <Field label={t('familyEmail')} hint={t('familyEmailHint')}><input type="email" value={f.family_email} onChange={set('family_email')} /></Field>
+        <Field label={t('guardianName')} req><input required minLength="2" placeholder={t('phGuardian')} value={f.guardian_name} onChange={set('guardian_name')} /></Field>
+        <Field label={t('guardianRelation')} req><select required value={f.guardian_relation} onChange={set('guardian_relation')}><option value="">—</option><RelationOptions t={t} /></select></Field>
+        <Field label={t('emergencyContact')} req hint={t('phoneHint')}><input type="tel" inputMode="numeric" required pattern="[+]?[0-9 ]{10,15}" title={t('phoneHint')} placeholder={t('phPhone')} value={f.emergency_contact} onChange={set('emergency_contact')} /></Field>
+        <Field label={t('familyEmail')} hint={t('familyEmailHint')}><input type="email" placeholder={t('phEmail')} value={f.family_email} onChange={set('family_email')} /></Field>
         <h3 className="wide form-sec">{t('careSec')}</h3>
         <Field label={t('admissionDate')} req><input type="date" required max={today()} value={f.admission_date} onChange={set('admission_date')} /></Field>
-        <Field label={t('medicalConditions')} wide req hint={t('noneIfNone')}><textarea rows="2" required value={f.medical_conditions} onChange={set('medical_conditions')} /></Field>
-        <Field label={t('allergies')} req hint={t('noneIfNone')}><input required value={f.known_allergies} onChange={set('known_allergies')} /></Field>
-        <Field label={t('medication')} req hint={t('noneIfNone')}><input required value={f.medication_details} onChange={set('medication_details')} /></Field>
-        <Field label={t('careNeeds')} wide req><textarea rows="2" required value={f.care_requirements} onChange={set('care_requirements')} /></Field>
-        <Field label={t('notes')} wide hint={t('optional')}><textarea rows="2" value={f.additional_notes} onChange={set('additional_notes')} /></Field>
+        <Field label={t('medicalConditions')} wide req hint={t('noneIfNone')}><textarea rows="2" required placeholder={t('phCond')} value={f.medical_conditions} onChange={set('medical_conditions')} /></Field>
+        <Field label={t('allergies')} req hint={t('noneIfNone')}><input required placeholder={t('phAllergy')} value={f.known_allergies} onChange={set('known_allergies')} /></Field>
+        <Field label={t('medication')} req hint={t('noneIfNone')}><input required placeholder={t('phMeds')} value={f.medication_details} onChange={set('medication_details')} /></Field>
+        <Field label={t('careNeeds')} wide req><textarea rows="2" required placeholder={t('phCare')} value={f.care_requirements} onChange={set('care_requirements')} /></Field>
+        <Field label={t('notes')} wide hint={t('optional')}><textarea rows="2" placeholder={t('phNotes')} value={f.additional_notes} onChange={set('additional_notes')} /></Field>
         {err && <div className="alert alert-bad wide">{err}</div>}
         <div className="form-actions wide"><button type="button" className="btn btn-ghost" onClick={onClose}>{t('cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('saving') : t('save')}</button></div>
       </form>
